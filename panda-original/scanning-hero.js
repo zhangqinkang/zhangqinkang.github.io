@@ -452,17 +452,20 @@ async function mountNativeScanningHero(canvas, root, colorUrl, depthUrl, options
 }
 
 function mountHomeCoverScan(canvas, root, colorUrl, depthUrl, options, mountNative) {
+  const phone = matchMedia('(max-width:820px)').matches;
+  const chromePhone = phone && navigator.userAgentData?.brands?.some(({brand}) => brand === 'Chromium');
+  const agent = navigator.userAgent;
+  const webKit = agent.includes('AppleWebKit/') && !/Chrome\/|Chromium\/|Edg\/|OPR\//.test(agent);
+  const desktop = !phone && (webKit || agent.includes('Firefox/'));
   if (location.pathname !== '/' || window !== top || !options.fitCover ||
-      options.original21st || options.overlayOnly ||
-      !matchMedia('(max-width:820px)').matches ||
-      !navigator.userAgentData?.brands?.some(({brand}) => brand === 'Chromium') ||
+      options.original21st || options.overlayOnly || (!chromePhone && !desktop) ||
       !window.Worker || !canvas.transferControlToOffscreen) return null;
 
   const display = canvas.cloneNode(false);
   display.style.opacity = '0';
   let worker, surface;
   try {
-    worker = new Worker(new URL('./pages-cover-worker.js', import.meta.url), {type:'module'});
+    worker = new Worker(new URL('./pages-cover-worker.js?v=pages-native-2', import.meta.url), {type:'module'});
     surface = display.transferControlToOffscreen();
   } catch {
     worker?.terminate();
@@ -479,7 +482,7 @@ function mountHomeCoverScan(canvas, root, colorUrl, depthUrl, options, mountNati
     if (!usingWorker || stopped || !width || !height) return;
     const displayedRatio = root.getBoundingClientRect().width / width || 1;
     const visiblePixels = Math.max(.5, displayedRatio * devicePixelRatio);
-    const ratio = Math.min(visiblePixels, 1.25, options.maxPixelRatio ?? 2);
+    const ratio = Math.min(visiblePixels, phone ? 1.25 : 2, options.maxPixelRatio ?? 2);
     const key = `${width}:${height}:${ratio}:${visible}:${targetX}:${targetY}`;
     if (stateKey === key) return;
     stateKey = key;
@@ -536,10 +539,13 @@ function mountHomeCoverScan(canvas, root, colorUrl, depthUrl, options, mountNati
     ready = true;
     clearTimeout(timer);
     display.dataset.scanDisplayMode = 'worker';
+    display.dataset.graphicsBackend = data.backend;
     display.style.opacity = '1';
   });
   canvas.after(display);
-  worker.postMessage({type:'start', canvas:surface, colorUrl, depthUrl, options}, [surface]);
+  worker.postMessage({
+    type:'start', canvas:surface, colorUrl, depthUrl, options:{...options, hostPhone:phone},
+  }, [surface]);
   observe.observe(root);
   resize.observe(root);
   if (!options.lockPosition) addEventListener('pointermove', move, {passive:true});

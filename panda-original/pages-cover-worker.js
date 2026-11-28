@@ -19,7 +19,8 @@ import {
 import { bloom } from './C-MVqCbY.js'
 
 async function launchCover({canvas, colorUrl, depthUrl, options}) {
-  const renderer = new THREE.WebGPURenderer({canvas, antialias:true, alpha:true, forceWebGL:true});
+  const phone = options.hostPhone !== false;
+  const renderer = new THREE.WebGPURenderer({canvas, antialias:true, alpha:true, forceWebGL:phone});
   await renderer.init();
   renderer.setClearColor(0, 0);
 
@@ -91,7 +92,8 @@ async function launchCover({canvas, colorUrl, depthUrl, options}) {
   let targetX = 0, targetY = 0;
   let ready = false, drawing = false, animationFrame = 0, lastRender = 0;
   const startedAt = performance.now();
-  const frameInterval = 1000 / (options.fps > 0 ? options.fps : 30);
+  const framesPerSecond = options.fps > 0 ? options.fps : phone ? 30 : 0;
+  const frameInterval = framesPerSecond ? 1000 / framesPerSecond : 0;
 
   function resize(next) {
     if (width === next.width && height === next.height && ratio === next.ratio) return;
@@ -129,7 +131,8 @@ async function launchCover({canvas, colorUrl, depthUrl, options}) {
       await postProcessing.renderAsync();
       if (!ready) {
         ready = true;
-        postMessage({type:'ready'});
+        const backend = renderer.backend.isWebGLBackend ? 'webgl' : 'webgpu';
+        postMessage({type:'ready', backend});
       }
     } catch {
       postMessage({type:'error'});
