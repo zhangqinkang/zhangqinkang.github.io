@@ -18,7 +18,17 @@ function prepareColdAssets(resources, transfer, signal) {
   }));
 }
 
-function raceColdStartup(entry, assets, archive, resources, transfer, standardTransfer, archiveDelay, needsSupplement, prioritizeArchive) {
+function fetchStartupResource(resource, transfer, signal, prefer = true) {
+  const preferred = prefer && resource.preferred;
+  const request = new Request(preferred || resource.path, {
+    priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
+  });
+  return transfer(request, preferred ? resource.path : resource.mirror, resource.digest,
+    preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0)
+    .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
+}
+
+function raceColdStartup(entry, assets, archive, resources, transfer, standardTransfer, archiveDelay, needsSupplement) {
   let ready = false;
   const archiveTransfer = new AbortController();
   const standard = Promise.all([entry, assets]).then(([html, assets]) => ({html, assets}));
@@ -43,11 +53,8 @@ function raceColdStartup(entry, assets, archive, resources, transfer, standardTr
   };
   const packaged = new Promise(resolve => setTimeout(resolve, archiveDelay)).then(async () => {
     if (ready && !needsSupplement()) throw new Error('Project startup already available');
-    const preferred = prioritizeArchive && archive.preferred;
-    const request = new Request(preferred || archive.path, {priority:'high', credentials:'omit', referrerPolicy:'no-referrer'});
-    const {bytes, source} = await transfer(request, preferred?archive.path:archive.mirror, archive.digest,
-      preferred?1500:300, undefined, archiveTransfer.signal, preferred?archive.size:0);
-    const delivery = await unpack(bytes, preferred&&source==='origin'?'preferred':source);
+    const {bytes, source} = await fetchStartupResource(archive, transfer, archiveTransfer.signal);
+    const delivery = await unpack(bytes, source);
     standardTransfer.abort();
     return delivery;
   });
@@ -142,7 +149,7 @@ async function prepareSharedPandaScan(resource, transfer) {
   if (typeof DecompressionStream !== 'function') return null;
   const urls = new Map();
   try {
-    const {bytes} = await transfer(resource.path, resource.mirror, resource.digest, 350, resource.pack);
+    const {bytes} = await fetchStartupResource(resource, transfer);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const modules = await new Response(stream).json();
     const build = path => {
@@ -330,7 +337,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
             resolve();
           }
         };
-        splitTimer = setTimeout(check, 1250);
+        splitTimer = setTimeout(check, archiveSize ? 3000 : 1250);
       });
       choices.push(wait.then(async () => ({
         bytes: await readPortfolioPack(pack, split.signal, expected), source: 'segments',
@@ -394,19 +401,24 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     .then(bytes=>new TextDecoder().decode(bytes));
   window.__portfolioEntryDocument.catch(()=>{});
   let pandaFrameReady=false;
+  let startPandaFrame;
   if(selected.pandaFrame){
     const frame=selected.pandaFrame;
-    window.__portfolioPandaSource=racePortfolioBytes(frame.path,frame.mirror,frame.digest,350,frame.pack)
-      .then(({bytes})=>{
+    const frameStart=prioritizeArchive?new Promise(resolve=>{startPandaFrame=resolve}):Promise.resolve();
+    window.__portfolioPandaSource=frameStart.then(async archived=>{
+      if(typeof archived==='string'){
         pandaFrameReady=true;
-        return new TextDecoder().decode(bytes);
-      });
+        return archived;
+      }
+      const {bytes}=await fetchStartupResource(frame,racePortfolioBytes);
+      pandaFrameReady=true;
+      return new TextDecoder().decode(bytes);
+    });
     window.__portfolioPandaSource.catch(()=>{});
   }
   if(selected.pandaScan){
     let pending;
     window.__portfolioPandaScan=()=>pending??=prepareSharedPandaScan(selected.pandaScan,racePortfolioBytes);
-    window.__portfolioEntryDocument.then(window.__portfolioPandaScan,()=>{});
   }
   if(selected.coldAssets?.length&&(!serviceWorker?.controller||hasArchive)){
     window.__portfolioColdAssets=startIndividual.then(()=>
@@ -414,8 +426,9 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     if(hasArchive){
       const {startup,packaged}=raceColdStartup(window.__portfolioEntryDocument,window.__portfolioColdAssets,
         selected.coldArchive,selected.coldAssets,racePortfolioBytes,transfer,
-        prioritizeArchive?0:500,()=>Boolean(selected.pandaFrame&&!pandaFrameReady),prioritizeArchive);
+        prioritizeArchive?0:500,()=>Boolean(selected.pandaFrame&&!pandaFrameReady));
       if(selected.pandaFrame){
+        if(startPandaFrame)startup.then(delivery=>startPandaFrame(delivery.pandaDocument),()=>startPandaFrame());
         const packagedFrame=packaged.then(delivery=>{
           if(typeof delivery.pandaDocument!=='string')throw new Error('PandaAI document missing from archive');
           return delivery.pandaDocument;
@@ -429,6 +442,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
       window.__portfolioColdAssets.catch(()=>{});
     }
   }
+  if(selected.pandaScan)window.__portfolioPandaSource?.then(window.__portfolioPandaScan,()=>{});
   for(const url of selected.resources){
     if(prioritizeArchive)break;
     if(window.__portfolioColdAssets&&selected.coldAssets.some(asset=>asset.url===url))continue;

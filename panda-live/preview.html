@@ -164,7 +164,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
             resolve();
           }
         };
-        splitTimer = setTimeout(check, 1250);
+        splitTimer = setTimeout(check, archiveSize ? 3000 : 1250);
       });
       choices.push(wait.then(async () => ({
         bytes: await readPortfolioPack(pack, split.signal, expected), source: 'segments',
