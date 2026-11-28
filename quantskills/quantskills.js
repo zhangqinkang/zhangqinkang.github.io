@@ -171,9 +171,10 @@
     'footer .grid a'
   ].join(',');
   const syncAuthEntrances = () => {
+    const mobile = authMedia.matches;
     document.querySelectorAll(authSelectors).forEach(control => {
       control.dataset.qsAuthEntry = 'true';
-      if (authMedia.matches) {
+      if (mobile) {
         delete control.dataset.pandaUnavailable;
         control.dataset.pandaMobileLogin = 'true';
         control.removeAttribute('aria-disabled');
