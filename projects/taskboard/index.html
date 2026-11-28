@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
 <title>张勤康 · 作品集</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>html{background:#0a0a0a;color:#fff}body{margin:0}a{color:inherit}</style>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin><script>
 (() => {
@@ -112,6 +113,8 @@ async function recoverStalledPortfolioEntry(archive, response) {
   const started = () => Boolean(window.__portfolioNormalBoot);
   let delay;
   let timeout;
+  let claimed = false;
+  let frameSource;
   const backup = new AbortController();
   const read = async pending => {
     const original = await pending;
@@ -136,8 +139,9 @@ async function recoverStalledPortfolioEntry(archive, response) {
       });
       attempts.push(read(alternate));
     }
-    const {html, sources} = await Promise.any(attempts);
+    const {html, sources, pandaDocument} = await Promise.any(attempts);
     if (typeof html !== 'string' || !sources || started()) return;
+    if (archive.requiresFrame && typeof pandaDocument !== 'string') return;
     const modules = new Set(Array.from(html.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"/gi),
       match => match[1]));
     if (!modules.size || [...modules].some(url => typeof sources[url] !== 'string')) return;
@@ -148,10 +152,19 @@ async function recoverStalledPortfolioEntry(archive, response) {
     // The complete entry wins if it arrives while the archive is being verified.
     if (started()) return;
     window.__portfolioNormalBoot = true;
-    if (!await mountColdDocument(html, Promise.resolve(assets))) delete window.__portfolioNormalBoot;
+    claimed = true;
+    if (archive.requiresFrame) {
+      frameSource = Promise.resolve(pandaDocument);
+      window.__portfolioPandaSource = frameSource;
+    }
+    if (await mountColdDocument(html, Promise.resolve(assets))) claimed = false;
   } catch {
     // Let the normal entry handle a cancelled or incomplete recovery transfer.
   } finally {
+    if (claimed) {
+      delete window.__portfolioNormalBoot;
+      if (frameSource === window.__portfolioPandaSource) delete window.__portfolioPandaSource;
+    }
     clearTimeout(delay);
     clearTimeout(timeout);
     backup.abort();
@@ -530,7 +543,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
   entryKey.searchParams.set('entry-v',selected.digest.slice(0,16));
   const cachedEntry=startIndividual.then(()=>{
     transfer?.signal.throwIfAborted();
-    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-d8acf6c51754e479"}).catch(()=>null):null;
+    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-7774ed8184a1b33d"}).catch(()=>null):null;
   });
   window.__portfolioEntryDocument=cachedEntry.then(cached=>cached
       ? cached.arrayBuffer().then(bytes=>({bytes,cached:true}))
@@ -538,7 +551,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     .then(({bytes,cached})=>{
       if(window.caches&&!cached){
         const original=new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}});
-        caches.open("portfolio-original-entries-d8acf6c51754e479").then(cache=>cache.put(entryKey,original)).catch(()=>{});
+        caches.open("portfolio-original-entries-7774ed8184a1b33d").then(cache=>cache.put(entryKey,original)).catch(()=>{});
       }
       return bytes;
     })
