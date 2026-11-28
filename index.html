@@ -23,6 +23,7 @@
     document.head.append(link);
   }
   try { if(sessionStorage.getItem(archive.path)===archive.digest)return; } catch {}
+  if(archive.pandaFrame)window.__portfolioEarlyPanda=archive;
   const controller=new AbortController();
   const deadline=setTimeout(()=>controller.abort(),8000);
   const response=fetch(archive.preferred,{
@@ -131,7 +132,6 @@ async function recoverStalledPortfolioEntry(archive, response) {
   let delay;
   let timeout;
   let claimed = false;
-  let frameSource;
   const backup = new AbortController();
   const read = async pending => {
     const original = await pending;
@@ -154,9 +154,8 @@ async function recoverStalledPortfolioEntry(archive, response) {
       });
       attempts.push(read(alternate));
     }
-    const {html, sources, pandaDocument} = await Promise.any(attempts);
+    const {html, sources} = await Promise.any(attempts);
     if (typeof html !== 'string' || !sources || started()) return;
-    if (archive.requiresFrame && typeof pandaDocument !== 'string') return;
     const modules = new Set(Array.from(html.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"/gi),
       match => match[1]));
     if (!modules.size || [...modules].some(url => typeof sources[url] !== 'string')) return;
@@ -168,155 +167,17 @@ async function recoverStalledPortfolioEntry(archive, response) {
     if (started()) return;
     window.__portfolioNormalBoot = true;
     claimed = true;
-    if (archive.requiresFrame) {
-      frameSource = Promise.resolve(pandaDocument);
-      window.__portfolioPandaSource = frameSource;
-    }
     if (await mountColdDocument(html, Promise.resolve(assets))) claimed = false;
   } catch {
     // Let the normal entry handle a cancelled or incomplete recovery transfer.
   } finally {
-    if (claimed) {
-      delete window.__portfolioNormalBoot;
-      if (frameSource === window.__portfolioPandaSource) delete window.__portfolioPandaSource;
-    }
+    if (claimed) delete window.__portfolioNormalBoot;
     clearTimeout(delay);
     clearTimeout(timeout);
     backup.abort();
   }
 }
-const projectArchiveCache = 'portfolio-project-startup-v1';
-
-async function primeProjectArchive(archive, signal) {
-  if (!window.caches || !archive?.preferred) return;
-  const key = new URL(archive.path, location.origin);
-  const stored = await caches.match(key, {cacheName: projectArchiveCache});
-  if (stored?.headers.get('X-Portfolio-Archive') !== archive.digest) {
-    const deadline = AbortSignal.any?.([signal, AbortSignal.timeout(5500)]) ?? signal;
-    const response = await fetch(archive.preferred, {
-      priority: 'low', credentials: 'omit', referrerPolicy: 'no-referrer', signal: deadline,
-    });
-    if (!response.ok) throw new Error('Project preview preparation failed');
-    const bytes = await verifyPortfolioBytes(await response.arrayBuffer(), archive.digest);
-    deadline.throwIfAborted();
-    const cache = await caches.open(projectArchiveCache);
-    await cache.put(key, new Response(bytes, {headers:{'X-Portfolio-Archive':archive.digest}}));
-  }
-  try { sessionStorage.setItem(key.pathname, archive.digest); } catch {}
-}
-
-function initializePortfolioCardWarmup(projectArchives) {
-  if (!projectArchives) return;
-  const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
-  const prefetched=new Set();
-  window.__portfolioWarmProject=(variant,signal)=>{
-    const archive=projectArchives[variant];
-    const page=destinations[variant.split('-')[0]];
-    if(archive&&page&&!navigator.serviceWorker?.controller&&!prefetched.has(page)&&HTMLScriptElement.supports?.('speculationrules')){
-      prefetched.add(page);
-      const rules=document.createElement('script');
-      rules.type='speculationrules';
-      rules.textContent=JSON.stringify({prefetch:[{urls:[page],eagerness:'immediate'}]});
-      document.head.append(rules);
-    }
-    return primeProjectArchive(archive,signal);
-  };
-}
-
-initializePortfolioCardWarmup({"panda-desktop":{"path":"/__entries/panda-desktop-startup.gz","digest":"e6b9ea6f775f95298e096d87c05ecbe8a9545847bd0e75e6b8b5ed1f6ca011e8","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-desktop-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@41d0543dd7526966344a896c7ddbbb66c7c49e23/__entries/panda-desktop-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@41d0543dd7526966344a896c7ddbbb66c7c49e23/__entries/panda-desktop-startup.gz","size":758450},"panda-mobile":{"path":"/__entries/panda-mobile-startup.gz","digest":"78fe00b6073b892caba4e67902525baa9154d814e254c64b6899f547c5efb79e","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-mobile-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/panda-mobile-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/panda-mobile-startup.gz","size":555022},"llm-desktop":{"path":"/__entries/llm-desktop-startup.gz","digest":"634b1624694c03948c32d02dceef042aac4c0a81a4115cb9c8c081c3b51296a6","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@72d3dbc9945364e0c56744766070e9234ffa5863/__entries/llm-desktop-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@72d3dbc9945364e0c56744766070e9234ffa5863/__entries/llm-desktop-startup.gz","size":307785},"llm-mobile":{"path":"/__entries/llm-mobile-startup.gz","digest":"98d3ca6c2909ca904f611be9909b837da8242b999995933080f80849b822a13d","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/llm-mobile-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/llm-mobile-startup.gz","size":245801},"tqx":{"path":"/__entries/tqx-startup.gz","digest":"f7159b577966f5d1eab068ca305d6f60a695e5bc338060b2b5cc57d0f168e7f6","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/tqx-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/tqx-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/tqx-startup.gz","size":699383},"taskboard-desktop":{"path":"/__entries/taskboard-desktop-startup.gz","digest":"55ac8570591c37a234d7c2a0d1870cd4104131c38f287457b583f48d190c6058","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz","size":389656},"taskboard-mobile":{"path":"/__entries/taskboard-mobile-startup.gz","digest":"a519be1645521f56047efae75a66f4f67304589de8f87001433b7ff7e26f0591","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz","size":390196}});</script><script>
-function prepareColdAssets(resources, transfer, signal) {
-  return Promise.all(resources.map(async resource => {
-    if (resource.text !== undefined) return {...resource, source:'inline'};
-    try {
-      const {bytes, source} = await transfer(resource.url, resource.mirror, resource.digest, 350, resource.pack, signal);
-      return {...resource, text:new TextDecoder().decode(bytes), source};
-    } catch {
-      return resource;
-    }
-  }));
-}
-
-function fetchStartupResource(resource, transfer, signal, prefer = true) {
-  const preferred = prefer && resource.preferred;
-  const request = new Request(preferred || resource.path, {
-    priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
-  });
-  return transfer(request, preferred ? resource.path : resource.mirror, resource.digest,
-    preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
-    preferred ? resource.reserve : undefined)
-    .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
-}
-
-async function readProjectArchive(archive, verify) {
-  if (!window.caches) return null;
-  try {
-    const key = new URL(archive.path, location.origin);
-    const response = await caches.match(key, {cacheName: projectArchiveCache});
-    if (response?.headers.get('X-Portfolio-Archive') !== archive.digest) return null;
-    return {bytes:await verify(await response.arrayBuffer(), archive.digest), source:'prepared'};
-  } catch { return null; }
-}
-
-function raceColdStartup(entry, assets, archive, resources, transfer, verify, standardTransfer, archiveDelay, needsSupplement) {
-  let ready = false;
-  const archiveTransfer = new AbortController();
-  const standard = Promise.all([entry, assets]).then(([html, assets]) => ({html, assets}));
-  const verified = standard.then(delivery => {
-    if (delivery.assets.some(asset => asset.text === undefined)) {
-      throw new Error('Project startup needs the archive');
-    }
-    ready = true;
-    if (!needsSupplement()) archiveTransfer.abort();
-    return delivery;
-  });
-  const unpack = async (bytes, source) => {
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const delivery = await new Response(stream).json();
-    if (typeof delivery.html !== 'string') throw new Error('Missing original project document');
-    const assets = resources.map(resource => {
-      const text = delivery.sources[resource.url];
-      if (typeof text !== 'string') throw new Error('Missing original project resource');
-      return {...resource, text, source:`archive-${source}`};
-    });
-    return {html:delivery.html, assets, pandaDocument:delivery.pandaDocument};
-  };
-  const packaged = new Promise(resolve => setTimeout(resolve, archiveDelay)).then(async () => {
-    if (ready && !needsSupplement()) throw new Error('Project startup already available');
-    const {bytes, source} = await readProjectArchive(archive, verify) ??
-      await fetchStartupResource(archive, transfer, archiveTransfer.signal);
-    const delivery = await unpack(bytes, source);
-    standardTransfer.abort();
-    return delivery;
-  });
-  return {startup:Promise.any([verified, packaged]).catch(() => standard), packaged};
-}
-async function prepareSharedPandaScan(resource, transfer) {
-  if (typeof DecompressionStream !== 'function') return null;
-  const urls = new Map();
-  try {
-    const {bytes} = await fetchStartupResource(resource, transfer);
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const modules = await new Response(stream).json();
-    const build = path => {
-      if (urls.has(path)) return urls.get(path);
-      const source = modules[path];
-      if (typeof source !== 'string') throw new Error('Missing scan module');
-      const url = new URL(path, location.origin);
-      const rewritten = source.replace(/(\b(?:from|import)\s*)(["'])(\.\/[^"']+)\2/g,
-        (match, prefix, quote, relative) => `${prefix}${quote}${build(new URL(relative, url).pathname)}${quote}`);
-      const objectUrl = URL.createObjectURL(new Blob([rewritten], {type:'text/javascript'}));
-      urls.set(path, objectUrl);
-      return objectUrl;
-    };
-    return build('/panda-original/scanning-hero.js');
-  } catch {
-    for (const url of urls.values()) URL.revokeObjectURL(url);
-    return null;
-  }
-}
-
-(() => {
-  async function collectPortfolioBytes(response, beforeRead) {
+async function collectPortfolioBytes(response, beforeRead) {
   const reader = response.body.getReader();
   const chunks = [];
   let length = 0;
@@ -526,7 +387,153 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     cancel();
   }
 }
+function prepareColdAssets(resources, transfer, signal) {
+  return Promise.all(resources.map(async resource => {
+    if (resource.text !== undefined) return {...resource, source:'inline'};
+    try {
+      const {bytes, source} = await transfer(resource.url, resource.mirror, resource.digest, 350, resource.pack, signal);
+      return {...resource, text:new TextDecoder().decode(bytes), source};
+    } catch {
+      return resource;
+    }
+  }));
+}
 
+function fetchStartupResource(resource, transfer, signal, prefer = true) {
+  const preferred = prefer && resource.preferred;
+  const request = new Request(preferred || resource.path, {
+    priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
+  });
+  return transfer(request, preferred ? resource.path : resource.mirror, resource.digest,
+    preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
+    preferred ? resource.reserve : undefined)
+    .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
+}
+
+function preparePortfolioPandaFrame(resource) {
+  const pending = window.__portfolioPandaSource ??= fetchStartupResource(resource, racePortfolioBytes)
+    .then(({bytes}) => new TextDecoder().decode(bytes));
+  pending.catch(() => {});
+}
+
+async function readProjectArchive(archive, verify) {
+  if (!window.caches) return null;
+  try {
+    const key = new URL(archive.path, location.origin);
+    const response = await caches.match(key, {cacheName: projectArchiveCache});
+    if (response?.headers.get('X-Portfolio-Archive') !== archive.digest) return null;
+    return {bytes:await verify(await response.arrayBuffer(), archive.digest), source:'prepared'};
+  } catch { return null; }
+}
+
+function raceColdStartup(entry, assets, archive, resources, transfer, verify, standardTransfer, archiveDelay) {
+  let ready = false;
+  const archiveTransfer = new AbortController();
+  const standard = Promise.all([entry, assets]).then(([html, assets]) => ({html, assets}));
+  const verified = standard.then(delivery => {
+    if (delivery.assets.some(asset => asset.text === undefined)) {
+      throw new Error('Project startup needs the archive');
+    }
+    ready = true;
+    archiveTransfer.abort();
+    return delivery;
+  });
+  const unpack = async (bytes, source) => {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const delivery = await new Response(stream).json();
+    if (typeof delivery.html !== 'string') throw new Error('Missing original project document');
+    const assets = resources.map(resource => {
+      const text = delivery.sources[resource.url];
+      if (typeof text !== 'string') throw new Error('Missing original project resource');
+      return {...resource, text, source:`archive-${source}`};
+    });
+    return {html:delivery.html, assets};
+  };
+  const packaged = new Promise(resolve => setTimeout(resolve, archiveDelay)).then(async () => {
+    if (ready) throw new Error('Project startup already available');
+    const {bytes, source} = await readProjectArchive(archive, verify) ??
+      await fetchStartupResource(archive, transfer, archiveTransfer.signal);
+    const delivery = await unpack(bytes, source);
+    standardTransfer.abort();
+    return delivery;
+  });
+  return Promise.any([verified, packaged]).catch(() => standard);
+}
+function installPortfolioPandaScan(resource) {
+  if (window.__portfolioPandaScan) return;
+  let pending;
+  window.__portfolioPandaScan = () => pending ??= prepareSharedPandaScan(resource, racePortfolioBytes);
+}
+
+async function prepareSharedPandaScan(resource, transfer) {
+  if (typeof DecompressionStream !== 'function') return null;
+  const urls = new Map();
+  try {
+    const {bytes} = await fetchStartupResource(resource, transfer);
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const modules = await new Response(stream).json();
+    const build = path => {
+      if (urls.has(path)) return urls.get(path);
+      const source = modules[path];
+      if (typeof source !== 'string') throw new Error('Missing scan module');
+      const url = new URL(path, location.origin);
+      const rewritten = source.replace(/(\b(?:from|import)\s*)(["'])(\.\/[^"']+)\2/g,
+        (match, prefix, quote, relative) => `${prefix}${quote}${build(new URL(relative, url).pathname)}${quote}`);
+      const objectUrl = URL.createObjectURL(new Blob([rewritten], {type:'text/javascript'}));
+      urls.set(path, objectUrl);
+      return objectUrl;
+    };
+    return build('/panda-original/scanning-hero.js');
+  } catch {
+    for (const url of urls.values()) URL.revokeObjectURL(url);
+    return null;
+  }
+}
+const projectArchiveCache = 'portfolio-project-startup-v1';
+
+async function primeProjectArchive(archive, signal) {
+  if (!window.caches || !archive?.preferred) return;
+  const key = new URL(archive.path, location.origin);
+  const stored = await caches.match(key, {cacheName: projectArchiveCache});
+  if (stored?.headers.get('X-Portfolio-Archive') !== archive.digest) {
+    const deadline = AbortSignal.any?.([signal, AbortSignal.timeout(5500)]) ?? signal;
+    const response = await fetch(archive.preferred, {
+      priority: 'low', credentials: 'omit', referrerPolicy: 'no-referrer', signal: deadline,
+    });
+    if (!response.ok) throw new Error('Project preview preparation failed');
+    const bytes = await verifyPortfolioBytes(await response.arrayBuffer(), archive.digest);
+    deadline.throwIfAborted();
+    const cache = await caches.open(projectArchiveCache);
+    await cache.put(key, new Response(bytes, {headers:{'X-Portfolio-Archive':archive.digest}}));
+  }
+  try { sessionStorage.setItem(key.pathname, archive.digest); } catch {}
+}
+
+function initializePortfolioCardWarmup(projectArchives) {
+  if (!projectArchives) return;
+  const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
+  const prefetched=new Set();
+  window.__portfolioWarmProject=(variant,signal)=>{
+    const archive=projectArchives[variant];
+    const page=destinations[variant.split('-')[0]];
+    if(archive&&page&&!navigator.serviceWorker?.controller&&!prefetched.has(page)&&HTMLScriptElement.supports?.('speculationrules')){
+      prefetched.add(page);
+      const rules=document.createElement('script');
+      rules.type='speculationrules';
+      rules.textContent=JSON.stringify({prefetch:[{urls:[page],eagerness:'immediate'}]});
+      document.head.append(rules);
+    }
+    return primeProjectArchive(archive,signal);
+  };
+}
+
+initializePortfolioCardWarmup({"panda-desktop":{"path":"/__entries/panda-desktop-startup.gz","digest":"f18a7363301b4c3603e5a983273f051aa973bdadde5949b9d900ecf77abc87be","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-desktop-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-desktop-startup.gz","size":576312},"panda-mobile":{"path":"/__entries/panda-mobile-startup.gz","digest":"78fe00b6073b892caba4e67902525baa9154d814e254c64b6899f547c5efb79e","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-mobile-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/panda-mobile-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/panda-mobile-startup.gz","size":555022},"llm-desktop":{"path":"/__entries/llm-desktop-startup.gz","digest":"634b1624694c03948c32d02dceef042aac4c0a81a4115cb9c8c081c3b51296a6","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@72d3dbc9945364e0c56744766070e9234ffa5863/__entries/llm-desktop-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@72d3dbc9945364e0c56744766070e9234ffa5863/__entries/llm-desktop-startup.gz","size":307785},"llm-mobile":{"path":"/__entries/llm-mobile-startup.gz","digest":"98d3ca6c2909ca904f611be9909b837da8242b999995933080f80849b822a13d","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/llm-mobile-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/llm-mobile-startup.gz","size":245801},"tqx":{"path":"/__entries/tqx-startup.gz","digest":"f7159b577966f5d1eab068ca305d6f60a695e5bc338060b2b5cc57d0f168e7f6","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/tqx-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/tqx-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/tqx-startup.gz","size":699383},"taskboard-desktop":{"path":"/__entries/taskboard-desktop-startup.gz","digest":"55ac8570591c37a234d7c2a0d1870cd4104131c38f287457b583f48d190c6058","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz","size":389656},"taskboard-mobile":{"path":"/__entries/taskboard-mobile-startup.gz","digest":"a519be1645521f56047efae75a66f4f67304589de8f87001433b7ff7e26f0591","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz","size":390196}});
+if(window.__portfolioEarlyPanda){
+  preparePortfolioPandaFrame(window.__portfolioEarlyPanda.pandaFrame);
+  installPortfolioPandaScan(window.__portfolioEarlyPanda.pandaScan);
+}
+</script><script>
+(() => {
   if(window.__portfolioNormalBoot)return;
   window.__portfolioNormalBoot=true;
   const variants=[{"resources": ["/assets/index-C_YUaifs.js?v=pages-edge-4", "/assets/index-aRib4OP-.css"], "path": "/__entries/home-desktop.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/home-desktop.html", "digest": "ff5312a6e854c9519cd5e9dafabfa1575a4aac449c08738b5d10d668f9416a94", "pack": {"path": "/__startup-packs/ff5312a6e854c9519cd5e9da/", "parts": 3}, "coldAssets": [{"kind": "module", "url": "/assets/index-C_YUaifs.js?v=pages-edge-4", "digest": "93fe3d0b2fba6016449e2f60070587ba6da2d62c005b570e68d8815f94c6c14e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-C_YUaifs.js", "pack": {"path": "/__startup-packs/93fe3d0b2fba6016449e2f60/", "parts": 7}}, {"kind": "style", "url": "/assets/index-aRib4OP-.css", "digest": "e8f37fffdfbc3c40574cee3009edb7107e53c051951e78502ebeb5c81c61a9ca", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-aRib4OP-.css"}], "coldArchive": {"path": "/__entries/home-desktop-startup.gz", "digest": "6494e93afd77735fd9f9847acc36bac480b99731955dfe3e3ffadf8670e7669b", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/home-desktop-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a3ae7da740e5dcd16dc3a821900d16b0def4c535/__entries/home-desktop-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a3ae7da740e5dcd16dc3a821900d16b0def4c535/__entries/home-desktop-startup.gz", "size": 407575}, "archiveFirst": true}, {"resources": ["/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css", "/assets/index-CJiVI02r.css"], "path": "/__entries/home-mobile.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/home-mobile.html", "digest": "3e770d13940e2ae725cf40dbaaf896a56fa3351a54105898ae225c2cd633ce6e", "pack": {"path": "/__startup-packs/3e770d13940e2ae725cf40db/", "parts": 3}, "coldAssets": [{"kind": "module", "url": "/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "digest": "ddf41fab9cd54558842eecfb559a25451cc71dd2510d82e6d56f6278b6d6f911", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-B4cBenVn-pages-live.js", "pack": {"path": "/__startup-packs/ddf41fab9cd54558842eecfb/", "parts": 4}}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "6f808ce9878065eaa0989c5e2428df9e335ec1088239d12625e05aa852a45324", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/6f808ce9878065eaa0989c5e/", "parts": 3}}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-_UQREVRZ.css"}, {"kind": "style", "url": "/assets/index-CJiVI02r.css", "digest": "efdfe9b9341d32f14402c07857fdfd819493b4d971cbba28265727ba1c77aaff", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-CJiVI02r.css"}], "coldArchive": {"path": "/__entries/home-mobile-startup.gz", "digest": "4362fcb01c7014d91d70588fffa68a817639a39863ad476cb2c6bb7828b06fdc", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/home-mobile-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/home-mobile-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9c5c8ef7eaf17a998830b4adf822e6324659c3d5/__entries/home-mobile-startup.gz", "size": 513789}, "archiveFirst": true}];
@@ -580,49 +587,23 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     })
     .then(bytes=>new TextDecoder().decode(bytes));
   window.__portfolioEntryDocument.catch(()=>{});
-  let pandaFrameReady=false;
-  let startPandaFrame;
-  if(selected.pandaFrame){
-    const frame=selected.pandaFrame;
-    const frameStart=prioritizeArchive?new Promise(resolve=>{startPandaFrame=resolve}):Promise.resolve();
-    window.__portfolioPandaSource=frameStart.then(async archived=>{
-      if(typeof archived==='string'){
-        pandaFrameReady=true;
-        return archived;
-      }
-      const {bytes}=await fetchStartupResource(frame,racePortfolioBytes);
-      pandaFrameReady=true;
-      return new TextDecoder().decode(bytes);
-    });
-    window.__portfolioPandaSource.catch(()=>{});
-  }
-  if(selected.pandaScan){
-    let pending;
-    window.__portfolioPandaScan=()=>pending??=prepareSharedPandaScan(selected.pandaScan,racePortfolioBytes);
-  }
+  if(selected.pandaFrame)preparePortfolioPandaFrame(selected.pandaFrame);
+  if(selected.pandaScan)installPortfolioPandaScan(selected.pandaScan);
   if(selected.coldAssets?.length&&(!serviceWorker?.controller||hasArchive)){
     window.__portfolioColdAssets=startIndividual.then(()=>
       prepareColdAssets(selected.coldAssets,racePortfolioBytes,transfer?.signal));
     if(hasArchive){
-      const {startup,packaged}=raceColdStartup(window.__portfolioEntryDocument,window.__portfolioColdAssets,
+      const startup=raceColdStartup(window.__portfolioEntryDocument,window.__portfolioColdAssets,
         selected.coldArchive,selected.coldAssets,racePortfolioBytes,verifyPortfolioBytes,transfer,
-        prioritizeArchive?0:500,()=>Boolean(selected.pandaFrame&&!pandaFrameReady));
-      if(selected.pandaFrame){
-        if(startPandaFrame)startup.then(delivery=>startPandaFrame(delivery.pandaDocument),()=>startPandaFrame());
-        const packagedFrame=packaged.then(delivery=>{
-          if(typeof delivery.pandaDocument!=='string')throw new Error('PandaAI document missing from archive');
-          return delivery.pandaDocument;
-        });
-        window.__portfolioPandaSource=Promise.any([window.__portfolioPandaSource,packagedFrame]);
-        window.__portfolioPandaSource.catch(()=>{});
-      }
+        prioritizeArchive?0:500);
       window.__portfolioEntryDocument=startup.then(delivery=>delivery.html);
       window.__portfolioColdAssets=startup.then(delivery=>delivery.assets);
       window.__portfolioEntryDocument.catch(()=>{});
       window.__portfolioColdAssets.catch(()=>{});
     }
   }
-  if(selected.pandaScan)window.__portfolioPandaSource?.then(window.__portfolioPandaScan,()=>{});
+  if(selected.pandaScan)Promise.all([window.__portfolioEntryDocument,window.__portfolioPandaSource])
+    .then(()=>window.__portfolioPandaScan(),()=>{});
   for(const url of selected.resources){
     if(prioritizeArchive)break;
     if(window.__portfolioColdAssets&&selected.coldAssets.some(asset=>asset.url===url))continue;
