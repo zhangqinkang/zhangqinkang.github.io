@@ -7,7 +7,7 @@
 <style>html{background:#0a0a0a;color:#fff}body{margin:0}a{color:inherit}</style>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin><script>
 (() => {
-  const archives=[{"path":"/__entries/taskboard-desktop-startup.gz","digest":"55ac8570591c37a234d7c2a0d1870cd4104131c38f287457b583f48d190c6058","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/taskboard-desktop-startup.gz"},{"path":"/__entries/taskboard-mobile-startup.gz","digest":"a519be1645521f56047efae75a66f4f67304589de8f87001433b7ff7e26f0591","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/taskboard-mobile-startup.gz"}];
+  const archives=[{"path":"/__entries/taskboard-desktop-startup.gz","digest":"55ac8570591c37a234d7c2a0d1870cd4104131c38f287457b583f48d190c6058","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz"},{"path":"/__entries/taskboard-mobile-startup.gz","digest":"a519be1645521f56047efae75a66f4f67304589de8f87001433b7ff7e26f0591","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz"}];
   if(!archives||navigator.serviceWorker?.controller||typeof DecompressionStream!=='function')return;
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const archive=archives[mobile&&archives.length===2?1:0];
@@ -38,7 +38,8 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
     priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
   });
   return transfer(request, preferred ? resource.path : resource.mirror, resource.digest,
-    preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0)
+    preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
+    preferred ? resource.reserve : undefined)
     .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
 }
 
@@ -301,7 +302,7 @@ async function readPortfolioPack(pack, signal, expected) {
   return verifyPortfolioBytes(await new Response(stream).arrayBuffer(), expected);
 }
 
-async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pack, signal, archiveSize = 0) {
+async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pack, signal, archiveSize = 0, reserve) {
   const primary = new AbortController();
   const backup = new AbortController();
   const split = new AbortController();
@@ -334,6 +335,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     split.abort();
   }, 12000);
   let splitTimer;
+  let reserveTimer;
   let lastProgress = 0;
 
   async function verify(url, options, controller, source) {
@@ -376,9 +378,23 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
       launchBackup();
       throw error;
     });
-    const alternate = headStart.then(() => verify(mirror, {
+    const backupOptions = {
       mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer',
-    }, backup, 'mirror'));
+    };
+    const alternate = headStart.then(() => {
+      if (!reserve) return verify(mirror, backupOptions, backup, 'mirror');
+      let startOrigin;
+      const originReady = new Promise(resolve => {
+        startOrigin = resolve;
+        reserveTimer = setTimeout(resolve, 2300);
+      });
+      const secondary = verify(reserve, backupOptions, backup, 'mirror').catch(error => {
+        clearTimeout(reserveTimer);
+        startOrigin();
+        throw error;
+      });
+      return Promise.any([secondary, originReady.then(() => verify(mirror, backupOptions, backup, 'mirror'))]);
+    });
     const choices = [original, alternate];
     if (pack && typeof DecompressionStream === 'function') {
       const wait = new Promise(resolve => {
@@ -403,12 +419,13 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     clearTimeout(hedge);
     clearTimeout(deadline);
     clearTimeout(splitTimer);
+    clearTimeout(reserveTimer);
     signal?.removeEventListener('abort', cancel);
     cancel();
   }
 }
 
-  const variants=[{"resources": ["/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "/assets/index-aRib4OP-.css"], "path": "/__entries/taskboard-desktop.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/taskboard-desktop.html", "digest": "b7ce64dd6764385830ecc51e0da43b51bb2d9670b95acdf12c2ddd14432b4fcb", "pack": {"path": "/__startup-packs/b7ce64dd6764385830ecc51e/", "parts": 4}, "coldAssets": [{"kind": "module", "url": "/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "digest": "df78fb6f4a98fe48b85068b275e723bb31a646a242da18fd98b43693088a9f1e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/assets/taskboard-entry-pages.js", "pack": {"path": "/__startup-packs/df78fb6f4a98fe48b85068b2/", "parts": 3}}, {"kind": "style", "url": "/assets/index-aRib4OP-.css", "digest": "e8f37fffdfbc3c40574cee3009edb7107e53c051951e78502ebeb5c81c61a9ca", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/assets/index-aRib4OP-.css"}], "coldArchive": {"path": "/__entries/taskboard-desktop-startup.gz", "digest": "55ac8570591c37a234d7c2a0d1870cd4104131c38f287457b583f48d190c6058", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/taskboard-desktop-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/taskboard-desktop-startup.gz", "size": 389656}, "archiveFirst": true}, {"resources": ["/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "/assets/index-CK9MGcAo.css"], "path": "/__entries/taskboard-mobile.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/taskboard-mobile.html", "digest": "1571e2fd9c39b1e931dc7947f449012182bdbe405fdfe23855339de4d4429ad2", "pack": {"path": "/__startup-packs/1571e2fd9c39b1e931dc7947/", "parts": 4}, "coldAssets": [{"kind": "module", "url": "/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "digest": "df78fb6f4a98fe48b85068b275e723bb31a646a242da18fd98b43693088a9f1e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/assets/taskboard-entry-pages.js", "pack": {"path": "/__startup-packs/df78fb6f4a98fe48b85068b2/", "parts": 3}}, {"kind": "style", "url": "/assets/index-CK9MGcAo.css", "digest": "d13dbc1fa0ca28fdddeeb686c6425c6db53d022901d1a0d4192f0964b4abd642", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/assets/index-CK9MGcAo.css"}], "coldArchive": {"path": "/__entries/taskboard-mobile-startup.gz", "digest": "a519be1645521f56047efae75a66f4f67304589de8f87001433b7ff7e26f0591", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/taskboard-mobile-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/taskboard-mobile-startup.gz", "size": 390196}, "archiveFirst": true}];
+  const variants=[{"resources": ["/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "/assets/index-aRib4OP-.css"], "path": "/__entries/taskboard-desktop.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop.html", "digest": "b7ce64dd6764385830ecc51e0da43b51bb2d9670b95acdf12c2ddd14432b4fcb", "pack": {"path": "/__startup-packs/b7ce64dd6764385830ecc51e/", "parts": 4}, "coldAssets": [{"kind": "module", "url": "/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "digest": "df78fb6f4a98fe48b85068b275e723bb31a646a242da18fd98b43693088a9f1e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/taskboard-entry-pages.js", "pack": {"path": "/__startup-packs/df78fb6f4a98fe48b85068b2/", "parts": 3}}, {"kind": "style", "url": "/assets/index-aRib4OP-.css", "digest": "e8f37fffdfbc3c40574cee3009edb7107e53c051951e78502ebeb5c81c61a9ca", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-aRib4OP-.css"}], "coldArchive": {"path": "/__entries/taskboard-desktop-startup.gz", "digest": "55ac8570591c37a234d7c2a0d1870cd4104131c38f287457b583f48d190c6058", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz", "size": 389656}, "archiveFirst": true}, {"resources": ["/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "/assets/index-CK9MGcAo.css"], "path": "/__entries/taskboard-mobile.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile.html", "digest": "1571e2fd9c39b1e931dc7947f449012182bdbe405fdfe23855339de4d4429ad2", "pack": {"path": "/__startup-packs/1571e2fd9c39b1e931dc7947/", "parts": 4}, "coldAssets": [{"kind": "module", "url": "/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "digest": "df78fb6f4a98fe48b85068b275e723bb31a646a242da18fd98b43693088a9f1e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/taskboard-entry-pages.js", "pack": {"path": "/__startup-packs/df78fb6f4a98fe48b85068b2/", "parts": 3}}, {"kind": "style", "url": "/assets/index-CK9MGcAo.css", "digest": "d13dbc1fa0ca28fdddeeb686c6425c6db53d022901d1a0d4192f0964b4abd642", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-CK9MGcAo.css"}], "coldArchive": {"path": "/__entries/taskboard-mobile-startup.gz", "digest": "a519be1645521f56047efae75a66f4f67304589de8f87001433b7ff7e26f0591", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz", "size": 390196}, "archiveFirst": true}];
   const projectArchives=null;
   if(projectArchives){
     const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};

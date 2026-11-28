@@ -38,7 +38,8 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
     priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
   });
   return transfer(request, preferred ? resource.path : resource.mirror, resource.digest,
-    preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0)
+    preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
+    preferred ? resource.reserve : undefined)
     .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
 }
 
@@ -301,7 +302,7 @@ async function readPortfolioPack(pack, signal, expected) {
   return verifyPortfolioBytes(await new Response(stream).arrayBuffer(), expected);
 }
 
-async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pack, signal, archiveSize = 0) {
+async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pack, signal, archiveSize = 0, reserve) {
   const primary = new AbortController();
   const backup = new AbortController();
   const split = new AbortController();
@@ -334,6 +335,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     split.abort();
   }, 12000);
   let splitTimer;
+  let reserveTimer;
   let lastProgress = 0;
 
   async function verify(url, options, controller, source) {
@@ -376,9 +378,23 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
       launchBackup();
       throw error;
     });
-    const alternate = headStart.then(() => verify(mirror, {
+    const backupOptions = {
       mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer',
-    }, backup, 'mirror'));
+    };
+    const alternate = headStart.then(() => {
+      if (!reserve) return verify(mirror, backupOptions, backup, 'mirror');
+      let startOrigin;
+      const originReady = new Promise(resolve => {
+        startOrigin = resolve;
+        reserveTimer = setTimeout(resolve, 2300);
+      });
+      const secondary = verify(reserve, backupOptions, backup, 'mirror').catch(error => {
+        clearTimeout(reserveTimer);
+        startOrigin();
+        throw error;
+      });
+      return Promise.any([secondary, originReady.then(() => verify(mirror, backupOptions, backup, 'mirror'))]);
+    });
     const choices = [original, alternate];
     if (pack && typeof DecompressionStream === 'function') {
       const wait = new Promise(resolve => {
@@ -403,12 +419,13 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     clearTimeout(hedge);
     clearTimeout(deadline);
     clearTimeout(splitTimer);
+    clearTimeout(reserveTimer);
     signal?.removeEventListener('abort', cancel);
     cancel();
   }
 }
 
-  const variants=[{"resources": ["/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css", "/assets/index-CJiVI02r.css"], "path": "/__entries/tqx.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/tqx.html", "digest": "c3eff0e86f7976c8c64f003d871e63623216cdfa432b4e938c5b0783c69bafe0", "pack": {"path": "/__startup-packs/c3eff0e86f7976c8c64f003d/", "parts": 7}, "coldAssets": [{"kind": "module", "url": "/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "digest": "ddf41fab9cd54558842eecfb559a25451cc71dd2510d82e6d56f6278b6d6f911", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/assets/index-B4cBenVn-pages-live.js", "pack": {"path": "/__startup-packs/ddf41fab9cd54558842eecfb/", "parts": 4}}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "25c0b480cfc8efd519412f62fe9c3f72f0efa5494bf8114ce8aba78ccd5b58a2", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/25c0b480cfc8efd519412f62/", "parts": 3}}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/assets/src-_UQREVRZ.css"}, {"kind": "style", "url": "/assets/index-CJiVI02r.css", "digest": "efdfe9b9341d32f14402c07857fdfd819493b4d971cbba28265727ba1c77aaff", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/assets/index-CJiVI02r.css"}], "coldArchive": {"path": "/__entries/tqx-startup.gz", "digest": "959bb88cca80cf376d433ad8a1028a1f76d2bb1e81c8ddf498de7df3496af97d", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@2b370f62ad85563730cf04dbc2f56f658629f51a/__entries/tqx-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@269dfda14695784368ec3cd5c15c30b3eb10e3da/__entries/tqx-startup.gz", "size": 738558}, "archiveFirst": true}];
+  const variants=[{"resources": ["/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css", "/assets/index-CJiVI02r.css"], "path": "/__entries/tqx.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/tqx.html", "digest": "c3eff0e86f7976c8c64f003d871e63623216cdfa432b4e938c5b0783c69bafe0", "pack": {"path": "/__startup-packs/c3eff0e86f7976c8c64f003d/", "parts": 7}, "coldAssets": [{"kind": "module", "url": "/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "digest": "ddf41fab9cd54558842eecfb559a25451cc71dd2510d82e6d56f6278b6d6f911", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-B4cBenVn-pages-live.js", "pack": {"path": "/__startup-packs/ddf41fab9cd54558842eecfb/", "parts": 4}}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "25c0b480cfc8efd519412f62fe9c3f72f0efa5494bf8114ce8aba78ccd5b58a2", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/25c0b480cfc8efd519412f62/", "parts": 3}}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-_UQREVRZ.css"}, {"kind": "style", "url": "/assets/index-CJiVI02r.css", "digest": "efdfe9b9341d32f14402c07857fdfd819493b4d971cbba28265727ba1c77aaff", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-CJiVI02r.css"}], "coldArchive": {"path": "/__entries/tqx-startup.gz", "digest": "959bb88cca80cf376d433ad8a1028a1f76d2bb1e81c8ddf498de7df3496af97d", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/tqx-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@269dfda14695784368ec3cd5c15c30b3eb10e3da/__entries/tqx-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@269dfda14695784368ec3cd5c15c30b3eb10e3da/__entries/tqx-startup.gz", "size": 738558}, "archiveFirst": true}];
   const projectArchives=null;
   if(projectArchives){
     const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
