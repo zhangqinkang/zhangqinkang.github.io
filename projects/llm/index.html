@@ -12,6 +12,16 @@
   if(!archives||navigator.serviceWorker?.controller||typeof DecompressionStream!=='function')return;
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const archive=archives[mobile&&archives.length===2?1:0];
+  for(const url of archive.fonts||[]){
+    const link=document.createElement('link');
+    link.rel='preload';
+    link.as='font';
+    link.type='font/woff2';
+    link.crossOrigin='anonymous';
+    link.fetchPriority='low';
+    link.href=url;
+    document.head.append(link);
+  }
   try { if(sessionStorage.getItem(archive.path)===archive.digest)return; } catch {}
   const controller=new AbortController();
   const deadline=setTimeout(()=>controller.abort(),8000);
