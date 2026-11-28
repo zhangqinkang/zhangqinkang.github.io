@@ -7,7 +7,7 @@
 <style>html{background:#0a0a0a;color:#fff}body{margin:0}a{color:inherit}</style>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin><script>
 (() => {
-  const archives=[{"path":"/__entries/llm-desktop-startup.gz","digest":"702cf37f4cc1959daa397bf0d37846eb44d5a71bd292803f50840ae306144a69","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-desktop-startup.gz"},{"path":"/__entries/llm-mobile-startup.gz","digest":"d627cdc16b7bdec62a0a6b06649c5ad5fb58cec052023086d059a58792488fba","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-mobile-startup.gz"}];
+  const archives=[{"path":"/__entries/llm-desktop-startup.gz","digest":"702cf37f4cc1959daa397bf0d37846eb44d5a71bd292803f50840ae306144a69","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-desktop-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-desktop-startup.gz","recovery":true},{"path":"/__entries/llm-mobile-startup.gz","digest":"d627cdc16b7bdec62a0a6b06649c5ad5fb58cec052023086d059a58792488fba","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-mobile-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-mobile-startup.gz","recovery":true}];
   if(!archives||navigator.serviceWorker?.controller||typeof DecompressionStream!=='function')return;
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const archive=archives[mobile&&archives.length===2?1:0];
@@ -18,7 +18,145 @@
     priority:'high',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
   }).catch(()=>null);
   window.__portfolioEarlyArchive={url:new URL(archive.preferred,location.href).href,response,controller,deadline};
+  if(archive.recovery)setTimeout(()=>{
+    if(!window.__portfolioNormalBoot&&typeof recoverStalledPortfolioEntry==='function'){
+      void recoverStalledPortfolioEntry(archive,response);
+    }
+  },1100);
 })();
+</script><script>async function mountColdDocument(html, pending) {
+  if (!pending) return false;
+  const assets = await pending;
+  if (!assets.some(asset => asset.text !== undefined)) return false;
+  const tags = new Map();
+  const annotated = html.replace(/<(script|link)\b[^>]*>/gi, tag => {
+    const url = tag.match(/\b(?:src|href)="([^"]+)"/)?.[1];
+    const asset = assets.find(entry => entry.url === url);
+    if (!asset) return tag;
+    if (asset.kind === 'dependency' && asset.text !== undefined &&
+        /\brel="modulepreload"/.test(tag) && HTMLScriptElement.supports?.('importmap')) return '';
+    if (asset.kind === 'dependency' || (asset.kind === 'module'
+      ? !/\btype="module"/.test(tag) : !/\brel="stylesheet"/.test(tag))) return tag;
+    tags.set(asset.url, asset);
+    return asset.kind === 'module'
+      ? `<script type="application/x-portfolio-module" data-portfolio-cold="${asset.url}">`
+      : `<style data-portfolio-cold="${asset.url}"></style>`;
+  });
+  if (assets.some(asset => asset.kind !== 'dependency' && !tags.has(asset.url))) return false;
+
+  document.open();
+  document.write(annotated);
+  document.close();
+
+  if (HTMLScriptElement.supports?.('importmap')) {
+    const imports = {};
+    for (const asset of assets) {
+      if (asset.kind !== 'dependency' || asset.text === undefined) continue;
+      imports[new URL(asset.url, location.href).href] = URL.createObjectURL(new Blob(
+        [coldModuleSource(asset)], {type:'text/javascript'}
+      ));
+    }
+    if (Object.keys(imports).length) {
+      const map = document.createElement('script');
+      map.type = 'importmap';
+      map.textContent = JSON.stringify({imports});
+      document.head.appendChild(map);
+    }
+  }
+
+  const styles = [];
+  const modules = [];
+  for (const marker of document.querySelectorAll('[data-portfolio-cold]')) {
+    const asset = tags.get(marker.dataset.portfolioCold);
+    if (asset.kind === 'module') {
+      modules.push([marker,asset]);
+    } else if (asset.text !== undefined) {
+      marker.textContent = asset.text;
+    } else {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.crossOrigin = 'anonymous';
+      styles.push(new Promise(resolve => {
+        link.onload = link.onerror = resolve;
+      }));
+      link.href = asset.url;
+      marker.replaceWith(link);
+    }
+  }
+  await Promise.all(styles);
+  for (const [marker,asset] of modules) {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.async = false;
+    if (asset.text === undefined) {
+      script.crossOrigin = 'anonymous';
+      script.src = asset.url;
+    } else {
+      script.textContent = coldModuleSource(asset);
+      script.dataset.portfolioAssetSource = asset.source;
+    }
+    marker.replaceWith(script);
+  }
+  return true;
+}
+
+function coldModuleSource(asset) {
+  const moduleURL = new URL(asset.url, location.href).href;
+  const source = asset.text.replace(/(\b(?:from|import)\s*)(["'])(\.[^"']+)\2/g,
+    (match, prefix, quote, path) => `${prefix}${quote}${new URL(path, moduleURL).href}${quote}`);
+  // Vite's dependency preloader resolves against the original module URL.
+  return source.replace('import.meta.resolve?import.meta.resolve(e):new URL(e,import.meta.url).href',
+    `new URL(e,${JSON.stringify(moduleURL)}).href`);
+}
+async function recoverStalledPortfolioEntry(archive, response) {
+  const started = () => Boolean(window.__portfolioNormalBoot);
+  let delay;
+  let timeout;
+  const backup = new AbortController();
+  const read = async pending => {
+    const original = await pending;
+    if (started() || !original?.ok) throw new Error('Early entry no longer available');
+    const bytes = await original.arrayBuffer();
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    const digest = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (digest !== archive.digest || started()) throw new Error('Early entry changed');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).json();
+  };
+  try {
+    const original = response.then(result => started() ? null : result?.clone());
+    const attempts = [read(original)];
+    if (archive.reserve) {
+      const alternate = new Promise(resolve => { delay = setTimeout(resolve, 1750); }).then(() => {
+        if (started()) return null;
+        timeout = setTimeout(() => backup.abort(), 5000);
+        return fetch(archive.reserve, {
+          priority:'high', credentials:'omit', referrerPolicy:'no-referrer', signal:backup.signal,
+        });
+      });
+      attempts.push(read(alternate));
+    }
+    const {html, sources} = await Promise.any(attempts);
+    if (typeof html !== 'string' || !sources || started()) return;
+    const modules = new Set(Array.from(html.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"/gi),
+      match => match[1]));
+    if (!modules.size || [...modules].some(url => typeof sources[url] !== 'string')) return;
+    const assets = Object.entries(sources).map(([url, text]) => ({
+      url, text, source:'archive-recovery',
+      kind:modules.has(url) ? 'module' : url.split('?')[0].endsWith('.css') ? 'style' : 'dependency',
+    }));
+    // The complete entry wins if it arrives while the archive is being verified.
+    if (started()) return;
+    window.__portfolioNormalBoot = true;
+    if (!await mountColdDocument(html, Promise.resolve(assets))) delete window.__portfolioNormalBoot;
+  } catch {
+    // Let the normal entry handle a cancelled or incomplete recovery transfer.
+  } finally {
+    clearTimeout(delay);
+    clearTimeout(timeout);
+    backup.abort();
+  }
+}
 </script><script>
 function prepareColdAssets(resources, transfer, signal) {
   return Promise.all(resources.map(async resource => {
@@ -105,91 +243,6 @@ function raceColdStartup(entry, assets, archive, resources, transfer, verify, st
     return delivery;
   });
   return {startup:Promise.any([verified, packaged]).catch(() => standard), packaged};
-}
-
-async function mountColdDocument(html, pending) {
-  if (!pending) return false;
-  const assets = await pending;
-  if (!assets.some(asset => asset.text !== undefined)) return false;
-  const tags = new Map();
-  const annotated = html.replace(/<(script|link)\b[^>]*>/gi, tag => {
-    const url = tag.match(/\b(?:src|href)="([^"]+)"/)?.[1];
-    const asset = assets.find(entry => entry.url === url);
-    if (!asset) return tag;
-    if (asset.kind === 'dependency' && asset.text !== undefined &&
-        /\brel="modulepreload"/.test(tag) && HTMLScriptElement.supports?.('importmap')) return '';
-    if (asset.kind === 'dependency' || (asset.kind === 'module'
-      ? !/\btype="module"/.test(tag) : !/\brel="stylesheet"/.test(tag))) return tag;
-    tags.set(asset.url, asset);
-    return asset.kind === 'module'
-      ? `<script type="application/x-portfolio-module" data-portfolio-cold="${asset.url}">`
-      : `<style data-portfolio-cold="${asset.url}"></style>`;
-  });
-  if (assets.some(asset => asset.kind !== 'dependency' && !tags.has(asset.url))) return false;
-
-  document.open();
-  document.write(annotated);
-  document.close();
-
-  if (HTMLScriptElement.supports?.('importmap')) {
-    const imports = {};
-    for (const asset of assets) {
-      if (asset.kind !== 'dependency' || asset.text === undefined) continue;
-      imports[new URL(asset.url, location.href).href] = URL.createObjectURL(new Blob(
-        [coldModuleSource(asset)], {type:'text/javascript'}
-      ));
-    }
-    if (Object.keys(imports).length) {
-      const map = document.createElement('script');
-      map.type = 'importmap';
-      map.textContent = JSON.stringify({imports});
-      document.head.appendChild(map);
-    }
-  }
-
-  const styles = [];
-  const modules = [];
-  for (const marker of document.querySelectorAll('[data-portfolio-cold]')) {
-    const asset = tags.get(marker.dataset.portfolioCold);
-    if (asset.kind === 'module') {
-      modules.push([marker,asset]);
-    } else if (asset.text !== undefined) {
-      marker.textContent = asset.text;
-    } else {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.crossOrigin = 'anonymous';
-      styles.push(new Promise(resolve => {
-        link.onload = link.onerror = resolve;
-      }));
-      link.href = asset.url;
-      marker.replaceWith(link);
-    }
-  }
-  await Promise.all(styles);
-  for (const [marker,asset] of modules) {
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.async = false;
-    if (asset.text === undefined) {
-      script.crossOrigin = 'anonymous';
-      script.src = asset.url;
-    } else {
-      script.textContent = coldModuleSource(asset);
-      script.dataset.portfolioAssetSource = asset.source;
-    }
-    marker.replaceWith(script);
-  }
-  return true;
-}
-
-function coldModuleSource(asset) {
-  const moduleURL = new URL(asset.url, location.href).href;
-  const source = asset.text.replace(/(\b(?:from|import)\s*)(["'])(\.[^"']+)\2/g,
-    (match, prefix, quote, path) => `${prefix}${quote}${new URL(path, moduleURL).href}${quote}`);
-  // Vite's dependency preloader resolves against the original module URL.
-  return source.replace('import.meta.resolve?import.meta.resolve(e):new URL(e,import.meta.url).href',
-    `new URL(e,${JSON.stringify(moduleURL)}).href`);
 }
 async function prepareSharedPandaScan(resource, transfer) {
   if (typeof DecompressionStream !== 'function') return null;
@@ -425,7 +478,9 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
   }
 }
 
-  const variants=[{"resources": ["/assets/index-C_YUaifs.js?v=pages-edge-4", "/assets/index-aRib4OP-.css"], "path": "/__entries/llm-desktop.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop.html", "digest": "e70570686b5fc51be084aed505ab2a050ec8466958877e86c2ca048fdab2c1ff", "coldAssets": [{"kind": "module", "url": "/assets/index-C_YUaifs.js?v=pages-edge-4", "digest": "93fe3d0b2fba6016449e2f60070587ba6da2d62c005b570e68d8815f94c6c14e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-C_YUaifs.js", "pack": {"path": "/__startup-packs/93fe3d0b2fba6016449e2f60/", "parts": 7}}, {"kind": "style", "url": "/assets/index-aRib4OP-.css", "digest": "e8f37fffdfbc3c40574cee3009edb7107e53c051951e78502ebeb5c81c61a9ca", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-aRib4OP-.css"}], "coldArchive": {"path": "/__entries/llm-desktop-startup.gz", "digest": "702cf37f4cc1959daa397bf0d37846eb44d5a71bd292803f50840ae306144a69", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-desktop-startup.gz", "size": 447922}, "archiveFirst": true}, {"resources": ["/assets/city-boot-B_pVCvK7.js", "/assets/llm-DXWFBEq6.js", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css"], "path": "/__entries/llm-mobile.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile.html", "digest": "8c77f5c6358360c9546edf2652053cb7d677d0f7227cc849c3302c564382bcad", "coldAssets": [{"kind": "module", "url": "/assets/city-boot-B_pVCvK7.js", "digest": "707d8638f5dad68a0c93e157c33d4f222b6e9c2d10f272a22d76c70bd86573c1", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/city-boot-B_pVCvK7.js"}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "module", "url": "/assets/llm-DXWFBEq6.js", "digest": "85f0ac062e0b8fe71c528a9ca174c3cbcae8882e7ea4c356aa35f774fe37acb8", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/llm-DXWFBEq6.js"}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "25c0b480cfc8efd519412f62fe9c3f72f0efa5494bf8114ce8aba78ccd5b58a2", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/25c0b480cfc8efd519412f62/", "parts": 3}}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-_UQREVRZ.css"}], "coldArchive": {"path": "/__entries/llm-mobile-startup.gz", "digest": "d627cdc16b7bdec62a0a6b06649c5ad5fb58cec052023086d059a58792488fba", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-mobile-startup.gz", "size": 245810}, "archiveFirst": true}];
+  if(window.__portfolioNormalBoot)return;
+  window.__portfolioNormalBoot=true;
+  const variants=[{"resources": ["/assets/index-C_YUaifs.js?v=pages-edge-4", "/assets/index-aRib4OP-.css"], "path": "/__entries/llm-desktop.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop.html", "digest": "e70570686b5fc51be084aed505ab2a050ec8466958877e86c2ca048fdab2c1ff", "coldAssets": [{"kind": "module", "url": "/assets/index-C_YUaifs.js?v=pages-edge-4", "digest": "93fe3d0b2fba6016449e2f60070587ba6da2d62c005b570e68d8815f94c6c14e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-C_YUaifs.js", "pack": {"path": "/__startup-packs/93fe3d0b2fba6016449e2f60/", "parts": 7}}, {"kind": "style", "url": "/assets/index-aRib4OP-.css", "digest": "e8f37fffdfbc3c40574cee3009edb7107e53c051951e78502ebeb5c81c61a9ca", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-aRib4OP-.css"}], "coldArchive": {"path": "/__entries/llm-desktop-startup.gz", "digest": "702cf37f4cc1959daa397bf0d37846eb44d5a71bd292803f50840ae306144a69", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-desktop-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-desktop-startup.gz", "size": 447922}, "archiveFirst": true}, {"resources": ["/assets/city-boot-B_pVCvK7.js", "/assets/llm-DXWFBEq6.js", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css"], "path": "/__entries/llm-mobile.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile.html", "digest": "8c77f5c6358360c9546edf2652053cb7d677d0f7227cc849c3302c564382bcad", "coldAssets": [{"kind": "module", "url": "/assets/city-boot-B_pVCvK7.js", "digest": "707d8638f5dad68a0c93e157c33d4f222b6e9c2d10f272a22d76c70bd86573c1", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/city-boot-B_pVCvK7.js"}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "module", "url": "/assets/llm-DXWFBEq6.js", "digest": "85f0ac062e0b8fe71c528a9ca174c3cbcae8882e7ea4c356aa35f774fe37acb8", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/llm-DXWFBEq6.js"}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "25c0b480cfc8efd519412f62fe9c3f72f0efa5494bf8114ce8aba78ccd5b58a2", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/25c0b480cfc8efd519412f62/", "parts": 3}}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-_UQREVRZ.css"}], "coldArchive": {"path": "/__entries/llm-mobile-startup.gz", "digest": "d627cdc16b7bdec62a0a6b06649c5ad5fb58cec052023086d059a58792488fba", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-mobile-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-mobile-startup.gz", "size": 245810}, "archiveFirst": true}];
   const projectArchives=null;
   if(projectArchives){
     const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
@@ -553,9 +608,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     startingHead.appendChild(element);
   }
 })();
-</script>
-<body>
-<script>(async () => {
+(async () => {
   function mount(html) {
     document.open();
     document.write(html);
@@ -598,9 +651,11 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     const link = document.createElement('a');
     link.href = 'https://e1fc82ea.zhangqinkang.pages.dev' + location.pathname + location.search + location.hash;
     link.textContent = '打开首发作品集';
-    document.body.append(link);
+    (document.body || document.documentElement).append(link);
   }
 })();
+
 </script>
+<body>
 <noscript>请启用 JavaScript。<a href="https://e1fc82ea.zhangqinkang.pages.dev/">打开首发作品集</a></noscript>
 </html>

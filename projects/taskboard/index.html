@@ -7,7 +7,7 @@
 <style>html{background:#0a0a0a;color:#fff}body{margin:0}a{color:inherit}</style>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin><script>
 (() => {
-  const archives=[{"path":"/__entries/taskboard-desktop-startup.gz","digest":"55ac8570591c37a234d7c2a0d1870cd4104131c38f287457b583f48d190c6058","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz"},{"path":"/__entries/taskboard-mobile-startup.gz","digest":"a519be1645521f56047efae75a66f4f67304589de8f87001433b7ff7e26f0591","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz"}];
+  const archives=[{"path":"/__entries/taskboard-desktop-startup.gz","digest":"55ac8570591c37a234d7c2a0d1870cd4104131c38f287457b583f48d190c6058","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz","recovery":true},{"path":"/__entries/taskboard-mobile-startup.gz","digest":"a519be1645521f56047efae75a66f4f67304589de8f87001433b7ff7e26f0591","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz","recovery":true}];
   if(!archives||navigator.serviceWorker?.controller||typeof DecompressionStream!=='function')return;
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const archive=archives[mobile&&archives.length===2?1:0];
@@ -18,7 +18,145 @@
     priority:'high',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
   }).catch(()=>null);
   window.__portfolioEarlyArchive={url:new URL(archive.preferred,location.href).href,response,controller,deadline};
+  if(archive.recovery)setTimeout(()=>{
+    if(!window.__portfolioNormalBoot&&typeof recoverStalledPortfolioEntry==='function'){
+      void recoverStalledPortfolioEntry(archive,response);
+    }
+  },1100);
 })();
+</script><script>async function mountColdDocument(html, pending) {
+  if (!pending) return false;
+  const assets = await pending;
+  if (!assets.some(asset => asset.text !== undefined)) return false;
+  const tags = new Map();
+  const annotated = html.replace(/<(script|link)\b[^>]*>/gi, tag => {
+    const url = tag.match(/\b(?:src|href)="([^"]+)"/)?.[1];
+    const asset = assets.find(entry => entry.url === url);
+    if (!asset) return tag;
+    if (asset.kind === 'dependency' && asset.text !== undefined &&
+        /\brel="modulepreload"/.test(tag) && HTMLScriptElement.supports?.('importmap')) return '';
+    if (asset.kind === 'dependency' || (asset.kind === 'module'
+      ? !/\btype="module"/.test(tag) : !/\brel="stylesheet"/.test(tag))) return tag;
+    tags.set(asset.url, asset);
+    return asset.kind === 'module'
+      ? `<script type="application/x-portfolio-module" data-portfolio-cold="${asset.url}">`
+      : `<style data-portfolio-cold="${asset.url}"></style>`;
+  });
+  if (assets.some(asset => asset.kind !== 'dependency' && !tags.has(asset.url))) return false;
+
+  document.open();
+  document.write(annotated);
+  document.close();
+
+  if (HTMLScriptElement.supports?.('importmap')) {
+    const imports = {};
+    for (const asset of assets) {
+      if (asset.kind !== 'dependency' || asset.text === undefined) continue;
+      imports[new URL(asset.url, location.href).href] = URL.createObjectURL(new Blob(
+        [coldModuleSource(asset)], {type:'text/javascript'}
+      ));
+    }
+    if (Object.keys(imports).length) {
+      const map = document.createElement('script');
+      map.type = 'importmap';
+      map.textContent = JSON.stringify({imports});
+      document.head.appendChild(map);
+    }
+  }
+
+  const styles = [];
+  const modules = [];
+  for (const marker of document.querySelectorAll('[data-portfolio-cold]')) {
+    const asset = tags.get(marker.dataset.portfolioCold);
+    if (asset.kind === 'module') {
+      modules.push([marker,asset]);
+    } else if (asset.text !== undefined) {
+      marker.textContent = asset.text;
+    } else {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.crossOrigin = 'anonymous';
+      styles.push(new Promise(resolve => {
+        link.onload = link.onerror = resolve;
+      }));
+      link.href = asset.url;
+      marker.replaceWith(link);
+    }
+  }
+  await Promise.all(styles);
+  for (const [marker,asset] of modules) {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.async = false;
+    if (asset.text === undefined) {
+      script.crossOrigin = 'anonymous';
+      script.src = asset.url;
+    } else {
+      script.textContent = coldModuleSource(asset);
+      script.dataset.portfolioAssetSource = asset.source;
+    }
+    marker.replaceWith(script);
+  }
+  return true;
+}
+
+function coldModuleSource(asset) {
+  const moduleURL = new URL(asset.url, location.href).href;
+  const source = asset.text.replace(/(\b(?:from|import)\s*)(["'])(\.[^"']+)\2/g,
+    (match, prefix, quote, path) => `${prefix}${quote}${new URL(path, moduleURL).href}${quote}`);
+  // Vite's dependency preloader resolves against the original module URL.
+  return source.replace('import.meta.resolve?import.meta.resolve(e):new URL(e,import.meta.url).href',
+    `new URL(e,${JSON.stringify(moduleURL)}).href`);
+}
+async function recoverStalledPortfolioEntry(archive, response) {
+  const started = () => Boolean(window.__portfolioNormalBoot);
+  let delay;
+  let timeout;
+  const backup = new AbortController();
+  const read = async pending => {
+    const original = await pending;
+    if (started() || !original?.ok) throw new Error('Early entry no longer available');
+    const bytes = await original.arrayBuffer();
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    const digest = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (digest !== archive.digest || started()) throw new Error('Early entry changed');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).json();
+  };
+  try {
+    const original = response.then(result => started() ? null : result?.clone());
+    const attempts = [read(original)];
+    if (archive.reserve) {
+      const alternate = new Promise(resolve => { delay = setTimeout(resolve, 1750); }).then(() => {
+        if (started()) return null;
+        timeout = setTimeout(() => backup.abort(), 5000);
+        return fetch(archive.reserve, {
+          priority:'high', credentials:'omit', referrerPolicy:'no-referrer', signal:backup.signal,
+        });
+      });
+      attempts.push(read(alternate));
+    }
+    const {html, sources} = await Promise.any(attempts);
+    if (typeof html !== 'string' || !sources || started()) return;
+    const modules = new Set(Array.from(html.matchAll(/<script\b[^>]*\btype="module"[^>]*\bsrc="([^"]+)"/gi),
+      match => match[1]));
+    if (!modules.size || [...modules].some(url => typeof sources[url] !== 'string')) return;
+    const assets = Object.entries(sources).map(([url, text]) => ({
+      url, text, source:'archive-recovery',
+      kind:modules.has(url) ? 'module' : url.split('?')[0].endsWith('.css') ? 'style' : 'dependency',
+    }));
+    // The complete entry wins if it arrives while the archive is being verified.
+    if (started()) return;
+    window.__portfolioNormalBoot = true;
+    if (!await mountColdDocument(html, Promise.resolve(assets))) delete window.__portfolioNormalBoot;
+  } catch {
+    // Let the normal entry handle a cancelled or incomplete recovery transfer.
+  } finally {
+    clearTimeout(delay);
+    clearTimeout(timeout);
+    backup.abort();
+  }
+}
 </script><script>
 function prepareColdAssets(resources, transfer, signal) {
   return Promise.all(resources.map(async resource => {
@@ -105,91 +243,6 @@ function raceColdStartup(entry, assets, archive, resources, transfer, verify, st
     return delivery;
   });
   return {startup:Promise.any([verified, packaged]).catch(() => standard), packaged};
-}
-
-async function mountColdDocument(html, pending) {
-  if (!pending) return false;
-  const assets = await pending;
-  if (!assets.some(asset => asset.text !== undefined)) return false;
-  const tags = new Map();
-  const annotated = html.replace(/<(script|link)\b[^>]*>/gi, tag => {
-    const url = tag.match(/\b(?:src|href)="([^"]+)"/)?.[1];
-    const asset = assets.find(entry => entry.url === url);
-    if (!asset) return tag;
-    if (asset.kind === 'dependency' && asset.text !== undefined &&
-        /\brel="modulepreload"/.test(tag) && HTMLScriptElement.supports?.('importmap')) return '';
-    if (asset.kind === 'dependency' || (asset.kind === 'module'
-      ? !/\btype="module"/.test(tag) : !/\brel="stylesheet"/.test(tag))) return tag;
-    tags.set(asset.url, asset);
-    return asset.kind === 'module'
-      ? `<script type="application/x-portfolio-module" data-portfolio-cold="${asset.url}">`
-      : `<style data-portfolio-cold="${asset.url}"></style>`;
-  });
-  if (assets.some(asset => asset.kind !== 'dependency' && !tags.has(asset.url))) return false;
-
-  document.open();
-  document.write(annotated);
-  document.close();
-
-  if (HTMLScriptElement.supports?.('importmap')) {
-    const imports = {};
-    for (const asset of assets) {
-      if (asset.kind !== 'dependency' || asset.text === undefined) continue;
-      imports[new URL(asset.url, location.href).href] = URL.createObjectURL(new Blob(
-        [coldModuleSource(asset)], {type:'text/javascript'}
-      ));
-    }
-    if (Object.keys(imports).length) {
-      const map = document.createElement('script');
-      map.type = 'importmap';
-      map.textContent = JSON.stringify({imports});
-      document.head.appendChild(map);
-    }
-  }
-
-  const styles = [];
-  const modules = [];
-  for (const marker of document.querySelectorAll('[data-portfolio-cold]')) {
-    const asset = tags.get(marker.dataset.portfolioCold);
-    if (asset.kind === 'module') {
-      modules.push([marker,asset]);
-    } else if (asset.text !== undefined) {
-      marker.textContent = asset.text;
-    } else {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.crossOrigin = 'anonymous';
-      styles.push(new Promise(resolve => {
-        link.onload = link.onerror = resolve;
-      }));
-      link.href = asset.url;
-      marker.replaceWith(link);
-    }
-  }
-  await Promise.all(styles);
-  for (const [marker,asset] of modules) {
-    const script = document.createElement('script');
-    script.type = 'module';
-    script.async = false;
-    if (asset.text === undefined) {
-      script.crossOrigin = 'anonymous';
-      script.src = asset.url;
-    } else {
-      script.textContent = coldModuleSource(asset);
-      script.dataset.portfolioAssetSource = asset.source;
-    }
-    marker.replaceWith(script);
-  }
-  return true;
-}
-
-function coldModuleSource(asset) {
-  const moduleURL = new URL(asset.url, location.href).href;
-  const source = asset.text.replace(/(\b(?:from|import)\s*)(["'])(\.[^"']+)\2/g,
-    (match, prefix, quote, path) => `${prefix}${quote}${new URL(path, moduleURL).href}${quote}`);
-  // Vite's dependency preloader resolves against the original module URL.
-  return source.replace('import.meta.resolve?import.meta.resolve(e):new URL(e,import.meta.url).href',
-    `new URL(e,${JSON.stringify(moduleURL)}).href`);
 }
 async function prepareSharedPandaScan(resource, transfer) {
   if (typeof DecompressionStream !== 'function') return null;
@@ -425,6 +478,8 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
   }
 }
 
+  if(window.__portfolioNormalBoot)return;
+  window.__portfolioNormalBoot=true;
   const variants=[{"resources": ["/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "/assets/index-aRib4OP-.css"], "path": "/__entries/taskboard-desktop.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop.html", "digest": "b7ce64dd6764385830ecc51e0da43b51bb2d9670b95acdf12c2ddd14432b4fcb", "pack": {"path": "/__startup-packs/b7ce64dd6764385830ecc51e/", "parts": 4}, "coldAssets": [{"kind": "module", "url": "/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "digest": "df78fb6f4a98fe48b85068b275e723bb31a646a242da18fd98b43693088a9f1e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/taskboard-entry-pages.js", "pack": {"path": "/__startup-packs/df78fb6f4a98fe48b85068b2/", "parts": 3}}, {"kind": "style", "url": "/assets/index-aRib4OP-.css", "digest": "e8f37fffdfbc3c40574cee3009edb7107e53c051951e78502ebeb5c81c61a9ca", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-aRib4OP-.css"}], "coldArchive": {"path": "/__entries/taskboard-desktop-startup.gz", "digest": "55ac8570591c37a234d7c2a0d1870cd4104131c38f287457b583f48d190c6058", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-desktop-startup.gz", "size": 389656}, "archiveFirst": true}, {"resources": ["/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "/assets/index-CK9MGcAo.css"], "path": "/__entries/taskboard-mobile.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile.html", "digest": "1571e2fd9c39b1e931dc7947f449012182bdbe405fdfe23855339de4d4429ad2", "pack": {"path": "/__startup-packs/1571e2fd9c39b1e931dc7947/", "parts": 4}, "coldAssets": [{"kind": "module", "url": "/assets/taskboard-entry-pages.js?v=df78fb6f4a98fe48", "digest": "df78fb6f4a98fe48b85068b275e723bb31a646a242da18fd98b43693088a9f1e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/taskboard-entry-pages.js", "pack": {"path": "/__startup-packs/df78fb6f4a98fe48b85068b2/", "parts": 3}}, {"kind": "style", "url": "/assets/index-CK9MGcAo.css", "digest": "d13dbc1fa0ca28fdddeeb686c6425c6db53d022901d1a0d4192f0964b4abd642", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-CK9MGcAo.css"}], "coldArchive": {"path": "/__entries/taskboard-mobile-startup.gz", "digest": "a519be1645521f56047efae75a66f4f67304589de8f87001433b7ff7e26f0591", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/taskboard-mobile-startup.gz", "size": 390196}, "archiveFirst": true}];
   const projectArchives=null;
   if(projectArchives){
@@ -553,9 +608,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     startingHead.appendChild(element);
   }
 })();
-</script>
-<body>
-<script>(async () => {
+(async () => {
   function mount(html) {
     document.open();
     document.write(html);
@@ -598,9 +651,11 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     const link = document.createElement('a');
     link.href = 'https://e1fc82ea.zhangqinkang.pages.dev' + location.pathname + location.search + location.hash;
     link.textContent = '打开首发作品集';
-    document.body.append(link);
+    (document.body || document.documentElement).append(link);
   }
 })();
+
 </script>
+<body>
 <noscript>请启用 JavaScript。<a href="https://e1fc82ea.zhangqinkang.pages.dev/">打开首发作品集</a></noscript>
 </html>
