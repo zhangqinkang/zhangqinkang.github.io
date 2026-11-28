@@ -25,7 +25,14 @@
     }
   },1100);
 })();
-</script><script>async function mountColdDocument(html, pending) {
+</script><script>async function verifyPortfolioBytes(bytes, expected) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const checksum = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+  if (checksum !== expected) throw new Error('Portfolio resource changed');
+  return bytes;
+}
+
+async function mountColdDocument(html, pending) {
   if (!pending) return false;
   const assets = await pending;
   if (!assets.some(asset => asset.text !== undefined)) return false;
@@ -119,10 +126,8 @@ async function recoverStalledPortfolioEntry(archive, response) {
   const read = async pending => {
     const original = await pending;
     if (started() || !original?.ok) throw new Error('Early entry no longer available');
-    const bytes = await original.arrayBuffer();
-    const hash = await crypto.subtle.digest('SHA-256', bytes);
-    const digest = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
-    if (digest !== archive.digest || started()) throw new Error('Early entry changed');
+    const bytes = await verifyPortfolioBytes(await original.arrayBuffer(), archive.digest);
+    if (started()) throw new Error('Early entry changed');
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream).json();
   };
@@ -170,7 +175,45 @@ async function recoverStalledPortfolioEntry(archive, response) {
     backup.abort();
   }
 }
-</script><script>
+const projectArchiveCache = 'portfolio-project-startup-v1';
+
+async function primeProjectArchive(archive, signal) {
+  if (!window.caches || !archive?.preferred) return;
+  const key = new URL(archive.path, location.origin);
+  const stored = await caches.match(key, {cacheName: projectArchiveCache});
+  if (stored?.headers.get('X-Portfolio-Archive') !== archive.digest) {
+    const deadline = AbortSignal.any?.([signal, AbortSignal.timeout(5500)]) ?? signal;
+    const response = await fetch(archive.preferred, {
+      priority: 'low', credentials: 'omit', referrerPolicy: 'no-referrer', signal: deadline,
+    });
+    if (!response.ok) throw new Error('Project preview preparation failed');
+    const bytes = await verifyPortfolioBytes(await response.arrayBuffer(), archive.digest);
+    deadline.throwIfAborted();
+    const cache = await caches.open(projectArchiveCache);
+    await cache.put(key, new Response(bytes, {headers:{'X-Portfolio-Archive':archive.digest}}));
+  }
+  try { sessionStorage.setItem(key.pathname, archive.digest); } catch {}
+}
+
+function initializePortfolioCardWarmup(projectArchives) {
+  if (!projectArchives) return;
+  const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
+  const prefetched=new Set();
+  window.__portfolioWarmProject=(variant,signal)=>{
+    const archive=projectArchives[variant];
+    const page=destinations[variant.split('-')[0]];
+    if(archive&&page&&!navigator.serviceWorker?.controller&&!prefetched.has(page)&&HTMLScriptElement.supports?.('speculationrules')){
+      prefetched.add(page);
+      const rules=document.createElement('script');
+      rules.type='speculationrules';
+      rules.textContent=JSON.stringify({prefetch:[{urls:[page],eagerness:'immediate'}]});
+      document.head.append(rules);
+    }
+    return primeProjectArchive(archive,signal);
+  };
+}
+
+initializePortfolioCardWarmup(null);</script><script>
 function prepareColdAssets(resources, transfer, signal) {
   return Promise.all(resources.map(async resource => {
     if (resource.text !== undefined) return {...resource, source:'inline'};
@@ -192,26 +235,6 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
     preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
     preferred ? resource.reserve : undefined)
     .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
-}
-
-const projectArchiveCache = 'portfolio-project-startup-v1';
-
-async function primeProjectArchive(archive, verify, signal) {
-  if (!window.caches || !archive?.preferred) return;
-  const key = new URL(archive.path, location.origin);
-  const stored = await caches.match(key, {cacheName: projectArchiveCache});
-  if (stored?.headers.get('X-Portfolio-Archive') !== archive.digest) {
-    const deadline = AbortSignal.any?.([signal, AbortSignal.timeout(5500)]) ?? signal;
-    const response = await fetch(archive.preferred, {
-      priority: 'low', credentials: 'omit', referrerPolicy: 'no-referrer', signal: deadline,
-    });
-    if (!response.ok) throw new Error('Project preview preparation failed');
-    const bytes = await verify(await response.arrayBuffer(), archive.digest);
-    deadline.throwIfAborted();
-    const cache = await caches.open(projectArchiveCache);
-    await cache.put(key, new Response(bytes, {headers:{'X-Portfolio-Archive':archive.digest}}));
-  }
-  try { sessionStorage.setItem(key.pathname, archive.digest); } catch {}
 }
 
 async function readProjectArchive(archive, verify) {
@@ -329,13 +352,6 @@ async function readPortfolioEntry(url) {
       clearTimeout(timeout);
     }
   }
-}
-
-async function verifyPortfolioBytes(bytes, expected) {
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  const checksum = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
-  if (checksum !== expected) throw new Error('Portfolio resource changed');
-  return bytes;
 }
 
 async function readPortfolioPack(pack, signal, expected) {
@@ -494,23 +510,6 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
   if(window.__portfolioNormalBoot)return;
   window.__portfolioNormalBoot=true;
   const variants=[{"resources": ["/assets/index-C_YUaifs.js?v=pages-edge-4", "/assets/index-aRib4OP-.css"], "path": "/__entries/llm-desktop.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop.html", "digest": "e70570686b5fc51be084aed505ab2a050ec8466958877e86c2ca048fdab2c1ff", "coldAssets": [{"kind": "module", "url": "/assets/index-C_YUaifs.js?v=pages-edge-4", "digest": "93fe3d0b2fba6016449e2f60070587ba6da2d62c005b570e68d8815f94c6c14e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-C_YUaifs.js", "pack": {"path": "/__startup-packs/93fe3d0b2fba6016449e2f60/", "parts": 7}}, {"kind": "style", "url": "/assets/index-aRib4OP-.css", "digest": "e8f37fffdfbc3c40574cee3009edb7107e53c051951e78502ebeb5c81c61a9ca", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-aRib4OP-.css"}], "coldArchive": {"path": "/__entries/llm-desktop-startup.gz", "digest": "702cf37f4cc1959daa397bf0d37846eb44d5a71bd292803f50840ae306144a69", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-desktop-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-desktop-startup.gz", "size": 447922}, "archiveFirst": true}, {"resources": ["/assets/city-boot-B_pVCvK7.js", "/assets/llm-DXWFBEq6.js", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css"], "path": "/__entries/llm-mobile.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile.html", "digest": "8c77f5c6358360c9546edf2652053cb7d677d0f7227cc849c3302c564382bcad", "coldAssets": [{"kind": "module", "url": "/assets/city-boot-B_pVCvK7.js", "digest": "707d8638f5dad68a0c93e157c33d4f222b6e9c2d10f272a22d76c70bd86573c1", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/city-boot-B_pVCvK7.js"}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "module", "url": "/assets/llm-DXWFBEq6.js", "digest": "85f0ac062e0b8fe71c528a9ca174c3cbcae8882e7ea4c356aa35f774fe37acb8", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/llm-DXWFBEq6.js"}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "25c0b480cfc8efd519412f62fe9c3f72f0efa5494bf8114ce8aba78ccd5b58a2", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/25c0b480cfc8efd519412f62/", "parts": 3}}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-_UQREVRZ.css"}], "coldArchive": {"path": "/__entries/llm-mobile-startup.gz", "digest": "d627cdc16b7bdec62a0a6b06649c5ad5fb58cec052023086d059a58792488fba", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-mobile-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/llm-mobile-startup.gz", "size": 245810}, "archiveFirst": true}];
-  const projectArchives=null;
-  if(projectArchives){
-    const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
-    const prefetched=new Set();
-    window.__portfolioWarmProject=(variant,signal)=>{
-      const archive=projectArchives[variant];
-      const page=destinations[variant.split('-')[0]];
-      if(archive&&page&&!navigator.serviceWorker?.controller&&!prefetched.has(page)&&HTMLScriptElement.supports?.('speculationrules')){
-        prefetched.add(page);
-        const rules=document.createElement('script');
-        rules.type='speculationrules';
-        rules.textContent=JSON.stringify({prefetch:[{urls:[page],eagerness:'immediate'}]});
-        document.head.append(rules);
-      }
-      return primeProjectArchive(archive,verifyPortfolioBytes,signal);
-    };
-  }
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const selected=variants[mobile&&variants.length===2?1:0];
   const serviceWorker=navigator.serviceWorker;

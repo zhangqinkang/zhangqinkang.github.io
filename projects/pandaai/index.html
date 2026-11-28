@@ -25,7 +25,14 @@
     }
   },1100);
 })();
-</script><script>async function mountColdDocument(html, pending) {
+</script><script>async function verifyPortfolioBytes(bytes, expected) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const checksum = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+  if (checksum !== expected) throw new Error('Portfolio resource changed');
+  return bytes;
+}
+
+async function mountColdDocument(html, pending) {
   if (!pending) return false;
   const assets = await pending;
   if (!assets.some(asset => asset.text !== undefined)) return false;
@@ -119,10 +126,8 @@ async function recoverStalledPortfolioEntry(archive, response) {
   const read = async pending => {
     const original = await pending;
     if (started() || !original?.ok) throw new Error('Early entry no longer available');
-    const bytes = await original.arrayBuffer();
-    const hash = await crypto.subtle.digest('SHA-256', bytes);
-    const digest = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
-    if (digest !== archive.digest || started()) throw new Error('Early entry changed');
+    const bytes = await verifyPortfolioBytes(await original.arrayBuffer(), archive.digest);
+    if (started()) throw new Error('Early entry changed');
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(stream).json();
   };
@@ -170,7 +175,45 @@ async function recoverStalledPortfolioEntry(archive, response) {
     backup.abort();
   }
 }
-</script><script>
+const projectArchiveCache = 'portfolio-project-startup-v1';
+
+async function primeProjectArchive(archive, signal) {
+  if (!window.caches || !archive?.preferred) return;
+  const key = new URL(archive.path, location.origin);
+  const stored = await caches.match(key, {cacheName: projectArchiveCache});
+  if (stored?.headers.get('X-Portfolio-Archive') !== archive.digest) {
+    const deadline = AbortSignal.any?.([signal, AbortSignal.timeout(5500)]) ?? signal;
+    const response = await fetch(archive.preferred, {
+      priority: 'low', credentials: 'omit', referrerPolicy: 'no-referrer', signal: deadline,
+    });
+    if (!response.ok) throw new Error('Project preview preparation failed');
+    const bytes = await verifyPortfolioBytes(await response.arrayBuffer(), archive.digest);
+    deadline.throwIfAborted();
+    const cache = await caches.open(projectArchiveCache);
+    await cache.put(key, new Response(bytes, {headers:{'X-Portfolio-Archive':archive.digest}}));
+  }
+  try { sessionStorage.setItem(key.pathname, archive.digest); } catch {}
+}
+
+function initializePortfolioCardWarmup(projectArchives) {
+  if (!projectArchives) return;
+  const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
+  const prefetched=new Set();
+  window.__portfolioWarmProject=(variant,signal)=>{
+    const archive=projectArchives[variant];
+    const page=destinations[variant.split('-')[0]];
+    if(archive&&page&&!navigator.serviceWorker?.controller&&!prefetched.has(page)&&HTMLScriptElement.supports?.('speculationrules')){
+      prefetched.add(page);
+      const rules=document.createElement('script');
+      rules.type='speculationrules';
+      rules.textContent=JSON.stringify({prefetch:[{urls:[page],eagerness:'immediate'}]});
+      document.head.append(rules);
+    }
+    return primeProjectArchive(archive,signal);
+  };
+}
+
+initializePortfolioCardWarmup(null);</script><script>
 function prepareColdAssets(resources, transfer, signal) {
   return Promise.all(resources.map(async resource => {
     if (resource.text !== undefined) return {...resource, source:'inline'};
@@ -192,26 +235,6 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
     preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
     preferred ? resource.reserve : undefined)
     .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
-}
-
-const projectArchiveCache = 'portfolio-project-startup-v1';
-
-async function primeProjectArchive(archive, verify, signal) {
-  if (!window.caches || !archive?.preferred) return;
-  const key = new URL(archive.path, location.origin);
-  const stored = await caches.match(key, {cacheName: projectArchiveCache});
-  if (stored?.headers.get('X-Portfolio-Archive') !== archive.digest) {
-    const deadline = AbortSignal.any?.([signal, AbortSignal.timeout(5500)]) ?? signal;
-    const response = await fetch(archive.preferred, {
-      priority: 'low', credentials: 'omit', referrerPolicy: 'no-referrer', signal: deadline,
-    });
-    if (!response.ok) throw new Error('Project preview preparation failed');
-    const bytes = await verify(await response.arrayBuffer(), archive.digest);
-    deadline.throwIfAborted();
-    const cache = await caches.open(projectArchiveCache);
-    await cache.put(key, new Response(bytes, {headers:{'X-Portfolio-Archive':archive.digest}}));
-  }
-  try { sessionStorage.setItem(key.pathname, archive.digest); } catch {}
 }
 
 async function readProjectArchive(archive, verify) {
@@ -329,13 +352,6 @@ async function readPortfolioEntry(url) {
       clearTimeout(timeout);
     }
   }
-}
-
-async function verifyPortfolioBytes(bytes, expected) {
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  const checksum = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
-  if (checksum !== expected) throw new Error('Portfolio resource changed');
-  return bytes;
 }
 
 async function readPortfolioPack(pack, signal, expected) {
@@ -494,23 +510,6 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
   if(window.__portfolioNormalBoot)return;
   window.__portfolioNormalBoot=true;
   const variants=[{"resources": ["/assets/index-BtTUqiWb-pages-live.js?v=pages-native-9", "/assets/index-D-bYn1Q5.css"], "path": "/__entries/panda-desktop.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-desktop.html", "digest": "997c274d1c30d0c5d3f88752c68b9f3abe4c6e99d2a0d97237fa32c3aefd1b4e", "pack": {"path": "/__startup-packs/997c274d1c30d0c5d3f88752/", "parts": 9}, "coldAssets": [{"kind": "module", "url": "/assets/index-BtTUqiWb-pages-live.js?v=pages-native-9", "digest": "43a3ee834f48b3eebf28a2be954616e118098d36a09bc49d419b8ea0c4d84a0b", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-BtTUqiWb-pages-live.js", "pack": {"path": "/__startup-packs/43a3ee834f48b3eebf28a2be/", "parts": 6}}, {"kind": "style", "url": "/assets/index-D-bYn1Q5.css", "digest": "d0c0cff23d134a07baddd610158272abeb6b92c60f3483ee9e4ba0f1bff737d3", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-D-bYn1Q5.css"}], "coldArchive": {"path": "/__entries/panda-desktop-startup.gz", "digest": "df3c0ea1ff4d1333eb5237e6b47b2146f6bb425ddbe1d2cae8a8998aa5c39427", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-desktop-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a96b324d76ebd291f4baebfeb1b139731640c7ec/__entries/panda-desktop-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a96b324d76ebd291f4baebfeb1b139731640c7ec/__entries/panda-desktop-startup.gz", "size": 891922}, "archiveFirst": true, "pandaFrame": {"path": "/__entries/panda-mockup-index.html", "digest": "f14ea156dcce0619ad67254732558f5677d95ab58518c461e5069b5196b50e32", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-mockup-index.html", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/__entries/panda-mockup-index.html", "size": 431393, "pack": {"path": "/__startup-packs/f14ea156dcce0619ad672547/", "parts": 3}}, "pandaScan": {"path": "/panda-original/pages-scan-modules.gz", "digest": "0bd7eeff21fab96c048c72f9ba35deb7f40bafca3b9adb65e09e1b7a1a0b87d1", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/panda-original/pages-scan-modules.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@fb58216ef96cf8f42c32f04fa3a5b45467dd6270/panda-original/pages-scan-modules.gz", "size": 270709, "pack": {"path": "/__startup-packs/0bd7eeff21fab96c048c72f9/", "parts": 6}}}, {"resources": ["/assets/index-B4cBenVn-pages-panda-mobile.js?v=pages-native-4", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css", "/assets/index-CJiVI02r.css"], "path": "/__entries/panda-mobile.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-mobile.html", "digest": "611cb6baac55cf45e0d286573f73c522084d081947c5b93c7f74a741b023682b", "pack": {"path": "/__startup-packs/611cb6baac55cf45e0d28657/", "parts": 3}, "coldAssets": [{"kind": "module", "url": "/assets/index-B4cBenVn-pages-panda-mobile.js?v=pages-native-4", "digest": "526cf2a577d2ed14cddfeefdc91b13b5fd945cb45e584c6f62542b14cc716e44", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-B4cBenVn-pages-panda-mobile.js", "pack": {"path": "/__startup-packs/526cf2a577d2ed14cddfeefd/", "parts": 4}}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "25c0b480cfc8efd519412f62fe9c3f72f0efa5494bf8114ce8aba78ccd5b58a2", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/25c0b480cfc8efd519412f62/", "parts": 3}}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-_UQREVRZ.css"}, {"kind": "style", "url": "/assets/index-CJiVI02r.css", "digest": "efdfe9b9341d32f14402c07857fdfd819493b4d971cbba28265727ba1c77aaff", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-CJiVI02r.css"}], "coldArchive": {"path": "/__entries/panda-mobile-startup.gz", "digest": "2a97871e1bca669268c8c0ac443d240b41f8b56dafb7b2df0cddf2ccddd7f48f", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-mobile-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a2eaf6c48c59ee5234da4bb59513c465b5dd63f5/__entries/panda-mobile-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a2eaf6c48c59ee5234da4bb59513c465b5dd63f5/__entries/panda-mobile-startup.gz", "size": 555031}, "archiveFirst": true}];
-  const projectArchives=null;
-  if(projectArchives){
-    const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
-    const prefetched=new Set();
-    window.__portfolioWarmProject=(variant,signal)=>{
-      const archive=projectArchives[variant];
-      const page=destinations[variant.split('-')[0]];
-      if(archive&&page&&!navigator.serviceWorker?.controller&&!prefetched.has(page)&&HTMLScriptElement.supports?.('speculationrules')){
-        prefetched.add(page);
-        const rules=document.createElement('script');
-        rules.type='speculationrules';
-        rules.textContent=JSON.stringify({prefetch:[{urls:[page],eagerness:'immediate'}]});
-        document.head.append(rules);
-      }
-      return primeProjectArchive(archive,verifyPortfolioBytes,signal);
-    };
-  }
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const selected=variants[mobile&&variants.length===2?1:0];
   const serviceWorker=navigator.serviceWorker;
