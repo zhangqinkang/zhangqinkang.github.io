@@ -562,7 +562,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
   entryKey.searchParams.set('entry-v',selected.digest.slice(0,16));
   const cachedEntry=startIndividual.then(()=>{
     transfer?.signal.throwIfAborted();
-    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-7774ed8184a1b33d"}).catch(()=>null):null;
+    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-82d93e8c72741ddd"}).catch(()=>null):null;
   });
   window.__portfolioEntryDocument=cachedEntry.then(cached=>cached
       ? cached.arrayBuffer().then(bytes=>({bytes,cached:true}))
@@ -570,7 +570,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     .then(({bytes,cached})=>{
       if(window.caches&&!cached){
         const original=new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}});
-        caches.open("portfolio-original-entries-7774ed8184a1b33d").then(cache=>cache.put(entryKey,original)).catch(()=>{});
+        caches.open("portfolio-original-entries-82d93e8c72741ddd").then(cache=>cache.put(entryKey,original)).catch(()=>{});
       }
       return bytes;
     })
