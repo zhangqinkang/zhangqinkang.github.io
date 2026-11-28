@@ -96,16 +96,25 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
   let launchBackup;
   const headStart = new Promise(resolve => { launchBackup = resolve; });
   const started = performance.now();
+  let firstOriginData;
   let lastOriginProgress;
   let originBytes = 0;
   let hedge;
   const startBackup = () => {
     const now = performance.now();
     const elapsed = now - started;
-    if (archiveSize && originBytes && now - lastOriginProgress < 900 && elapsed < 6800 &&
-        (elapsed < 3000 || originBytes / elapsed * 6800 >= archiveSize)) {
-      hedge = setTimeout(startBackup, 650);
-      return;
+    if (archiveSize && originBytes && now - lastOriginProgress < 900 && elapsed < 6800) {
+      // Measure from the first received bytes so DNS and headers do not distort the throughput estimate.
+      const observed = now - firstOriginData.at;
+      const received = originBytes - firstOriginData.bytes;
+      const remaining = received ? (archiveSize - originBytes) * observed / received : Infinity;
+      const finishingSoon = reserve
+        ? observed < 450 || remaining <= 2700
+        : elapsed < 3000 || originBytes / elapsed * 6800 >= archiveSize;
+      if (finishingSoon) {
+        hedge = setTimeout(startBackup, 650);
+        return;
+      }
     }
     launchBackup();
   };
@@ -142,6 +151,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
       const bytes = await verifyPortfolioBytes(await collectPortfolioBytes(response, length => {
         lastProgress = performance.now();
         if (source === 'origin') {
+          if (length && !firstOriginData) firstOriginData = {at:lastProgress, bytes:length};
           lastOriginProgress = lastProgress;
           originBytes = length;
         }
