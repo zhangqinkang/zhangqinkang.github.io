@@ -324,7 +324,7 @@ return t.observe(e),()=>t.disconnect()},[o,f,a,m,p]),(0,S.useEffect)(()=>{if(!i.
     const bytes=await response.arrayBuffer();
     const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))]
       .map(byte=>byte.toString(16).padStart(2,'0')).join('');
-    if(digest!=='6a3f61cda507dd883f93d6447fbba473170a32075863193825eb658801a5053d')throw Error('Reference checksum mismatch');
+    if(digest!=='ec3b9f0b44c10e4a06eca2982a52d23729df824c003615815c96563c7a429010')throw Error('Reference checksum mismatch');
     return new TextDecoder().decode(bytes);
   };
   const startBackup=(url,delay)=>new Promise(resolve=>{
@@ -340,7 +340,7 @@ return t.observe(e),()=>t.disconnect()},[o,f,a,m,p]),(0,S.useEffect)(()=>{if(!i.
     }
     timers.push(setTimeout(()=>controller.abort(),8000));
     const attempts=[getDocument(g)];
-    const mirrors=["https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a2e8ce22ed527ba738812fa164ce16927d066981/reference-sites/motionsites/dark-preview.html", "https://raw.githubusercontent.com/zhangqinkang/zhangqinkang.github.io/a2e8ce22ed527ba738812fa164ce16927d066981/reference-sites/motionsites/dark-preview.html"];
+    const mirrors=["https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/reference-sites/motionsites/dark-preview.html", "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/reference-sites/motionsites/dark-preview.html"];
     if(mirrors.length){
       attempts.push(startBackup(mirrors[0],550),startBackup(mirrors[1],1700));
     }
