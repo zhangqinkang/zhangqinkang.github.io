@@ -226,7 +226,13 @@ function preparePortfolioTqxHome(snapshot) {
     const {bytes} = await racePortfolioBytes(original, snapshot.path, snapshot.digest,
       320, null, null, 0, snapshot.reserve);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).text();
+    const release = await new Response(stream).json();
+    let document = release.html;
+    for (const [source, image] of Object.entries(release.artwork)) {
+      document = document.replaceAll(` src="${source}"`, ` src="${image}"`)
+        .replaceAll(` srcset="${source}"`, ` srcset="${image}"`);
+    }
+    return document;
   })();
   window.__portfolioTqxHome = {digest:snapshot.digest, html};
   html.catch(() => {
@@ -235,7 +241,7 @@ function preparePortfolioTqxHome(snapshot) {
   return html;
 }
 (async () => {
-  const snapshot = {"path":"/__entries/tqx-hk-home.gz","digest":"694ca3da4c627ed6450279b1bb313214b131d99b2d43146db5c3a19ac6d50e37","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@d1005da55bdce0217954e5240180bd6b9f884297/__entries/tqx-hk-home.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@d1005da55bdce0217954e5240180bd6b9f884297/__entries/tqx-hk-home.gz"};
+  const snapshot = {"path":"/__entries/tqx-hk-home.gz","digest":"c21247fd899a6450652b28b770e26bd8e4a081d1a3c023ed5f01474be5e4eee3","preferred":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/__entries/tqx-hk-home.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/__entries/tqx-hk-home.gz"};
   const mount = html => {
     document.open();
     document.write(html);

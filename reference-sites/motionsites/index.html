@@ -34,6 +34,17 @@ const displayScale=()=>{
  const exactGallerySource='https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff';
  const rawGallerySource='https://raw.githubusercontent.com/zhangqinkang/zhangqinkang.github.io/34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff';
 
+ function viewportClipsForGallery() {
+   try {
+     let host=window;
+     while(true){
+       if(host.__portfolioMotionViewportClips)return host.__portfolioMotionViewportClips;
+       if(host===host.parent)break;
+       host=host.parent;
+     }
+   } catch {}
+ }
+
  function loadGalleryClip(source) {
    if(source.startsWith('data:'))return Promise.resolve(source);
    const address=new URL(source,document.baseURI);
@@ -77,10 +88,42 @@ const displayScale=()=>{
    const source=video.dataset.selectedClip;
    video.dataset.preparingClip=source;
    video.preload='auto';
+   const viewport=viewportClipsForGallery()?.[source.split('/').pop().split(/[.-]/)[0]];
+   if(viewport){
+     video.src=viewport;
+     setTimeout(()=>{
+       if(video.isConnected)loadGalleryClip(source).then(prepared=>upgradeGalleryClip(video,prepared),()=>{});
+     },750);
+     return;
+   }
    loadGalleryClip(source).then(
      prepared=>{video.src=prepared;},
      ()=>{video.src=source;},
    );
+ }
+
+ function upgradeGalleryClip(video, source) {
+   if(!video.isConnected)return;
+   const next=video.cloneNode(false);
+   next.preload='auto';
+   next.muted=true;
+   const replace=()=>{
+     if(next.seeking||next.readyState<2||!video.isConnected)return;
+     const index=videos.indexOf(video);
+     if(index<0)return;
+     next.removeEventListener('canplay',replace);
+     next.removeEventListener('seeked',replace);
+     if(!video.paused)void next.play().catch(()=>{});
+     video.pause();
+     video.replaceWith(next);
+     videos[index]=next;
+   };
+   next.addEventListener('loadedmetadata',()=>{
+     next.currentTime=Math.min(video.currentTime,Math.max(0,next.duration-.075));
+   },{once:true});
+   next.addEventListener('canplay',replace);
+   next.addEventListener('seeked',replace);
+   next.src=source;
  }
 
  addEventListener('resize',()=>videos.filter(video=>!video.dataset.preparingClip).forEach(selectSource));

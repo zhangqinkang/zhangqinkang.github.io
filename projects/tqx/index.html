@@ -8,17 +8,26 @@
 <style>html{background:#0a0a0a;color:#fff}body{margin:0}a{color:inherit}</style>
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin><script>
 (() => {
-  const archives=[{"path":"/__entries/tqx-startup.gz","digest":"df756ab052872ea9ab0073d47e2547b03d2403d728eec0b0bb266979228b9e38","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/tqx-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/tqx-startup.gz","recovery":true,"artwork":"/__entries/tqx-scroll-posters.json?v=86aba67c9110"}];
+  const archives=[{"path":"/__entries/tqx-startup.gz","digest":"df756ab052872ea9ab0073d47e2547b03d2403d728eec0b0bb266979228b9e38","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/tqx-startup.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/tqx-startup.gz","recovery":true,"artwork":"/__entries/tqx-scroll-posters.json?v=86aba67c9110","scrollArtwork":{"path":"/__entries/tqx-scroll-posters.json?v=86aba67c9110","digest":"86aba67c9110eb0965c44eee0a731252825b667c9227f0f3038b23cd0d56a04e","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json"}}];
   if(!archives)return;
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const archive=archives[mobile&&archives.length===2?1:0];
-  if(archive.homeArtwork)window.__portfolioEarlyHomeArtwork=archive.homeArtwork;
+  if(archive.scrollArtwork)window.__portfolioEarlyScrollArtwork=archive.scrollArtwork;
   else if(archive.artwork){
     const request=fetch(archive.artwork,{priority:'low'});
     request.catch(()=>{});
     window.__portfolioEarlyArtwork={url:archive.artwork,request};
   }
   if(navigator.serviceWorker?.controller||typeof DecompressionStream!=='function')return;
+  const origins=new Set([archive.preferred,archive.reserve].filter(Boolean).map(url=>new URL(url,location.href).origin));
+  for(const origin of origins){
+    if(origin===location.origin||origin==='https://gcore.jsdelivr.net')continue;
+    const link=document.createElement('link');
+    link.rel='preconnect';
+    link.crossOrigin='anonymous';
+    link.href=origin;
+    document.head.append(link);
+  }
   for(const url of archive.fonts||[]){
     const link=document.createElement('link');
     link.rel='preload';
@@ -31,6 +40,7 @@
   }
   try { if(sessionStorage.getItem(archive.path)===archive.digest)return; } catch {}
   if(archive.pandaFrame)window.__portfolioEarlyPanda=archive;
+  if(archive.motionViewport)window.__portfolioEarlyMotionViewport=archive.motionViewport;
   const controller=new AbortController();
   const deadline=setTimeout(()=>controller.abort(),8000);
   const response=fetch(archive.preferred,{
@@ -423,6 +433,18 @@ function preparePortfolioPandaFrame(resource) {
   pending.catch(() => {});
 }
 
+function prepareMotionViewportClips(resource) {
+  if (!resource || window.__portfolioMotionViewportRequest || typeof DecompressionStream !== 'function' ||
+      !navigator.userAgent.includes('Safari') || /Chrome|Chromium|Edg/i.test(navigator.userAgent)) return;
+  window.__portfolioMotionViewportRequest = fetchStartupResource(resource, racePortfolioBytes)
+    .then(({bytes}) => {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).json();
+    })
+    .then(clips => { window.__portfolioMotionViewportClips = clips; })
+    .catch(() => { delete window.__portfolioMotionViewportRequest; });
+}
+
 async function readProjectArchive(archive, verify) {
   if (!window.caches) return null;
   try {
@@ -507,7 +529,13 @@ function preparePortfolioTqxHome(snapshot) {
     const {bytes} = await racePortfolioBytes(original, snapshot.path, snapshot.digest,
       320, null, null, 0, snapshot.reserve);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).text();
+    const release = await new Response(stream).json();
+    let document = release.html;
+    for (const [source, image] of Object.entries(release.artwork)) {
+      document = document.replaceAll(` src="${source}"`, ` src="${image}"`)
+        .replaceAll(` srcset="${source}"`, ` srcset="${image}"`);
+    }
+    return document;
   })();
   window.__portfolioTqxHome = {digest:snapshot.digest, html};
   html.catch(() => {
@@ -552,7 +580,7 @@ function initializePortfolioCardWarmup(projectArchives) {
     return primeProjectArchive(archive,signal);
   };
 }
-function warmPortfolioHomeArtwork(artwork) {
+function warmPortfolioScrollArtwork(artwork) {
   if (!artwork || window.__portfolioEarlyArtwork?.url === artwork.path) return;
   const original = new Request(artwork.preferred, {
     priority:'low', credentials:'omit', referrerPolicy:'no-referrer',
@@ -565,7 +593,8 @@ function warmPortfolioHomeArtwork(artwork) {
 
 
 initializePortfolioCardWarmup(null);
-warmPortfolioHomeArtwork(window.__portfolioEarlyHomeArtwork);
+warmPortfolioScrollArtwork(window.__portfolioEarlyScrollArtwork);
+prepareMotionViewportClips(window.__portfolioEarlyMotionViewport);
 if(window.__portfolioEarlyPanda){
   preparePortfolioPandaFrame(window.__portfolioEarlyPanda.pandaFrame);
   installPortfolioPandaScan(window.__portfolioEarlyPanda.pandaScan);
@@ -574,10 +603,10 @@ if(window.__portfolioEarlyPanda){
 (() => {
   if(window.__portfolioNormalBoot)return;
   window.__portfolioNormalBoot=true;
-  const variants=[{"resources": ["/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css", "/assets/index-CJiVI02r.css"], "path": "/__entries/tqx.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/tqx.html", "digest": "a4bb7989b5f4f98bc486ad92159a9b53af4bf99b3db98ce9d8e14f6f6964f1f3", "pack": {"path": "/__startup-packs/a4bb7989b5f4f98bc486ad92/", "parts": 8}, "coldAssets": [{"kind": "module", "url": "/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "digest": "053afd5e66c6de6719c26cce7aa3c250c3a1938f4847bba5e4519e0c5bbe866c", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-B4cBenVn-pages-live.js", "pack": {"path": "/__startup-packs/053afd5e66c6de6719c26cce/", "parts": 4}}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "df8e5f54c5b6f5bfc4f8c34ecb87a20ca26249a6cf6218a2ad7ac9f52795ec53", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/df8e5f54c5b6f5bfc4f8c34e/", "parts": 3}}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-_UQREVRZ.css"}, {"kind": "style", "url": "/assets/index-CJiVI02r.css", "digest": "efdfe9b9341d32f14402c07857fdfd819493b4d971cbba28265727ba1c77aaff", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-CJiVI02r.css"}], "coldArchive": {"path": "/__entries/tqx-startup.gz", "digest": "df756ab052872ea9ab0073d47e2547b03d2403d728eec0b0bb266979228b9e38", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/tqx-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/tqx-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/tqx-startup.gz", "size": 688106}, "archiveFirst": true, "tqxHome": {"path": "/__entries/tqx-hk-home.gz", "digest": "694ca3da4c627ed6450279b1bb313214b131d99b2d43146db5c3a19ac6d50e37", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@d1005da55bdce0217954e5240180bd6b9f884297/__entries/tqx-hk-home.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@d1005da55bdce0217954e5240180bd6b9f884297/__entries/tqx-hk-home.gz"}}];
+  const variants=[{"resources": ["/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css", "/assets/index-CJiVI02r.css"], "path": "/__entries/tqx.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/tqx.html", "digest": "a4bb7989b5f4f98bc486ad92159a9b53af4bf99b3db98ce9d8e14f6f6964f1f3", "pack": {"path": "/__startup-packs/a4bb7989b5f4f98bc486ad92/", "parts": 8}, "coldAssets": [{"kind": "module", "url": "/assets/index-B4cBenVn-pages-live.js?v=pages-native-4", "digest": "053afd5e66c6de6719c26cce7aa3c250c3a1938f4847bba5e4519e0c5bbe866c", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-B4cBenVn-pages-live.js", "pack": {"path": "/__startup-packs/053afd5e66c6de6719c26cce/", "parts": 4}}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "df8e5f54c5b6f5bfc4f8c34ecb87a20ca26249a6cf6218a2ad7ac9f52795ec53", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/df8e5f54c5b6f5bfc4f8c34e/", "parts": 3}}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-_UQREVRZ.css"}, {"kind": "style", "url": "/assets/index-CJiVI02r.css", "digest": "efdfe9b9341d32f14402c07857fdfd819493b4d971cbba28265727ba1c77aaff", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-CJiVI02r.css"}], "coldArchive": {"path": "/__entries/tqx-startup.gz", "digest": "df756ab052872ea9ab0073d47e2547b03d2403d728eec0b0bb266979228b9e38", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/tqx-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/tqx-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/tqx-startup.gz", "size": 688106}, "archiveFirst": true, "tqxHome": {"path": "/__entries/tqx-hk-home.gz", "digest": "c21247fd899a6450652b28b770e26bd8e4a081d1a3c023ed5f01474be5e4eee3", "preferred": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/__entries/tqx-hk-home.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/__entries/tqx-hk-home.gz"}, "scrollArtwork": {"path": "/__entries/tqx-scroll-posters.json?v=86aba67c9110", "digest": "86aba67c9110eb0965c44eee0a731252825b667c9227f0f3038b23cd0d56a04e", "preferred": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json", "reserve": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json"}}];
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const selected=variants[mobile&&variants.length===2?1:0];
-  warmPortfolioHomeArtwork(selected.homeArtwork);
+  warmPortfolioScrollArtwork(selected.scrollArtwork);
   const serviceWorker=navigator.serviceWorker;
   if(selected.tqxHome&&innerWidth>820){
     void preparePortfolioTqxHome(selected.tqxHome);
@@ -632,6 +661,7 @@ if(window.__portfolioEarlyPanda){
   window.__portfolioEntryDocument.catch(()=>{});
   if(selected.pandaFrame)preparePortfolioPandaFrame(selected.pandaFrame);
   if(selected.pandaScan)installPortfolioPandaScan(selected.pandaScan);
+  if(selected.motionViewport)prepareMotionViewportClips(selected.motionViewport);
   if(selected.coldAssets?.length&&(!serviceWorker?.controller||hasArchive)){
     window.__portfolioColdAssets=startIndividual.then(()=>
       prepareColdAssets(selected.coldAssets,racePortfolioBytes,transfer?.signal));

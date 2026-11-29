@@ -12,13 +12,22 @@
   if(!archives)return;
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const archive=archives[mobile&&archives.length===2?1:0];
-  if(archive.homeArtwork)window.__portfolioEarlyHomeArtwork=archive.homeArtwork;
+  if(archive.scrollArtwork)window.__portfolioEarlyScrollArtwork=archive.scrollArtwork;
   else if(archive.artwork){
     const request=fetch(archive.artwork,{priority:'low'});
     request.catch(()=>{});
     window.__portfolioEarlyArtwork={url:archive.artwork,request};
   }
   if(navigator.serviceWorker?.controller||typeof DecompressionStream!=='function')return;
+  const origins=new Set([archive.preferred,archive.reserve].filter(Boolean).map(url=>new URL(url,location.href).origin));
+  for(const origin of origins){
+    if(origin===location.origin||origin==='https://gcore.jsdelivr.net')continue;
+    const link=document.createElement('link');
+    link.rel='preconnect';
+    link.crossOrigin='anonymous';
+    link.href=origin;
+    document.head.append(link);
+  }
   for(const url of archive.fonts||[]){
     const link=document.createElement('link');
     link.rel='preload';
@@ -31,6 +40,7 @@
   }
   try { if(sessionStorage.getItem(archive.path)===archive.digest)return; } catch {}
   if(archive.pandaFrame)window.__portfolioEarlyPanda=archive;
+  if(archive.motionViewport)window.__portfolioEarlyMotionViewport=archive.motionViewport;
   const controller=new AbortController();
   const deadline=setTimeout(()=>controller.abort(),8000);
   const response=fetch(archive.preferred,{
@@ -423,6 +433,18 @@ function preparePortfolioPandaFrame(resource) {
   pending.catch(() => {});
 }
 
+function prepareMotionViewportClips(resource) {
+  if (!resource || window.__portfolioMotionViewportRequest || typeof DecompressionStream !== 'function' ||
+      !navigator.userAgent.includes('Safari') || /Chrome|Chromium|Edg/i.test(navigator.userAgent)) return;
+  window.__portfolioMotionViewportRequest = fetchStartupResource(resource, racePortfolioBytes)
+    .then(({bytes}) => {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).json();
+    })
+    .then(clips => { window.__portfolioMotionViewportClips = clips; })
+    .catch(() => { delete window.__portfolioMotionViewportRequest; });
+}
+
 async function readProjectArchive(archive, verify) {
   if (!window.caches) return null;
   try {
@@ -507,7 +529,13 @@ function preparePortfolioTqxHome(snapshot) {
     const {bytes} = await racePortfolioBytes(original, snapshot.path, snapshot.digest,
       320, null, null, 0, snapshot.reserve);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).text();
+    const release = await new Response(stream).json();
+    let document = release.html;
+    for (const [source, image] of Object.entries(release.artwork)) {
+      document = document.replaceAll(` src="${source}"`, ` src="${image}"`)
+        .replaceAll(` srcset="${source}"`, ` srcset="${image}"`);
+    }
+    return document;
   })();
   window.__portfolioTqxHome = {digest:snapshot.digest, html};
   html.catch(() => {
@@ -552,7 +580,7 @@ function initializePortfolioCardWarmup(projectArchives) {
     return primeProjectArchive(archive,signal);
   };
 }
-function warmPortfolioHomeArtwork(artwork) {
+function warmPortfolioScrollArtwork(artwork) {
   if (!artwork || window.__portfolioEarlyArtwork?.url === artwork.path) return;
   const original = new Request(artwork.preferred, {
     priority:'low', credentials:'omit', referrerPolicy:'no-referrer',
@@ -565,7 +593,8 @@ function warmPortfolioHomeArtwork(artwork) {
 
 
 initializePortfolioCardWarmup(null);
-warmPortfolioHomeArtwork(window.__portfolioEarlyHomeArtwork);
+warmPortfolioScrollArtwork(window.__portfolioEarlyScrollArtwork);
+prepareMotionViewportClips(window.__portfolioEarlyMotionViewport);
 if(window.__portfolioEarlyPanda){
   preparePortfolioPandaFrame(window.__portfolioEarlyPanda.pandaFrame);
   installPortfolioPandaScan(window.__portfolioEarlyPanda.pandaScan);
@@ -577,7 +606,7 @@ if(window.__portfolioEarlyPanda){
   const variants=[{"resources": ["/assets/index-C_YUaifs.js?v=pages-edge-4", "/assets/index-aRib4OP-.css"], "path": "/__entries/llm-desktop.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop.html", "digest": "e70570686b5fc51be084aed505ab2a050ec8466958877e86c2ca048fdab2c1ff", "coldAssets": [{"kind": "module", "url": "/assets/index-C_YUaifs.js?v=pages-edge-4", "digest": "93fe3d0b2fba6016449e2f60070587ba6da2d62c005b570e68d8815f94c6c14e", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-C_YUaifs.js", "pack": {"path": "/__startup-packs/93fe3d0b2fba6016449e2f60/", "parts": 7}}, {"kind": "style", "url": "/assets/index-aRib4OP-.css", "digest": "e8f37fffdfbc3c40574cee3009edb7107e53c051951e78502ebeb5c81c61a9ca", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/index-aRib4OP-.css"}], "coldArchive": {"path": "/__entries/llm-desktop-startup.gz", "digest": "634b1624694c03948c32d02dceef042aac4c0a81a4115cb9c8c081c3b51296a6", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-desktop-startup.gz", "preferred": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@72d3dbc9945364e0c56744766070e9234ffa5863/__entries/llm-desktop-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@72d3dbc9945364e0c56744766070e9234ffa5863/__entries/llm-desktop-startup.gz", "size": 307785}, "archiveFirst": true}, {"resources": ["/assets/city-boot-B_pVCvK7.js", "/assets/llm-DXWFBEq6.js", "/assets/pixel-city-renderer-CcLwTB12.js", "/assets/src-4DghefQ5.js", "/assets/src-_UQREVRZ.css"], "path": "/__entries/llm-mobile.html", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile.html", "digest": "1bd9196653940a50283d7f847dbabf3168e59a1b3b130414f5be054d48c8e127", "pack": {"path": "/__startup-packs/1bd9196653940a50283d7f84/", "parts": 3}, "coldAssets": [{"kind": "module", "url": "/assets/city-boot-B_pVCvK7.js", "digest": "707d8638f5dad68a0c93e157c33d4f222b6e9c2d10f272a22d76c70bd86573c1", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/city-boot-B_pVCvK7.js"}, {"kind": "dependency", "url": "/assets/pixel-city-renderer-CcLwTB12.js", "digest": "443bf7742495c620e90d83d61d2edeecbe7d7cd7be40d606fbd794d733f781aa", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/pixel-city-renderer-CcLwTB12.js"}, {"kind": "module", "url": "/assets/llm-DXWFBEq6.js", "digest": "85f0ac062e0b8fe71c528a9ca174c3cbcae8882e7ea4c356aa35f774fe37acb8", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/llm-DXWFBEq6.js"}, {"kind": "dependency", "url": "/assets/src-4DghefQ5.js", "digest": "df8e5f54c5b6f5bfc4f8c34ecb87a20ca26249a6cf6218a2ad7ac9f52795ec53", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-4DghefQ5.js", "pack": {"path": "/__startup-packs/df8e5f54c5b6f5bfc4f8c34e/", "parts": 3}}, {"kind": "style", "url": "/assets/src-_UQREVRZ.css", "digest": "789255caa5c2c3bf0cd9a6af878fd9582d24ffcd9eea36266c91653250ca9f80", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/assets/src-_UQREVRZ.css"}], "coldArchive": {"path": "/__entries/llm-mobile-startup.gz", "digest": "41331c452fb3b9dff7515f1f39f917a6eb2ae71aae5291d6af7b94e064022c92", "mirror": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/llm-mobile-startup.gz", "preferred": "https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/llm-mobile-startup.gz", "reserve": "https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1a7bd70bd5f5e96ac848bbf4d85913180dcd5447/__entries/llm-mobile-startup.gz", "size": 344362}, "archiveFirst": true}];
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const selected=variants[mobile&&variants.length===2?1:0];
-  warmPortfolioHomeArtwork(selected.homeArtwork);
+  warmPortfolioScrollArtwork(selected.scrollArtwork);
   const serviceWorker=navigator.serviceWorker;
   if(selected.tqxHome&&innerWidth>820){
     void preparePortfolioTqxHome(selected.tqxHome);
@@ -632,6 +661,7 @@ if(window.__portfolioEarlyPanda){
   window.__portfolioEntryDocument.catch(()=>{});
   if(selected.pandaFrame)preparePortfolioPandaFrame(selected.pandaFrame);
   if(selected.pandaScan)installPortfolioPandaScan(selected.pandaScan);
+  if(selected.motionViewport)prepareMotionViewportClips(selected.motionViewport);
   if(selected.coldAssets?.length&&(!serviceWorker?.controller||hasArchive)){
     window.__portfolioColdAssets=startIndividual.then(()=>
       prepareColdAssets(selected.coldAssets,racePortfolioBytes,transfer?.signal));
