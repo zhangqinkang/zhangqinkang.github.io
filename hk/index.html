@@ -252,7 +252,14 @@ function preparePortfolioTqxHome(snapshot) {
     let prepared;
     try { prepared = parent.__portfolioTqxHome; } catch {}
     const html = prepared?.digest === snapshot.digest ? prepared.html : preparePortfolioTqxHome(snapshot);
-    mount(await html);
+    // Firefox can defer lazy inline images until a scaled iframe has
+    // already scrolled them into the viewer. Decode the three original
+    // institutional icons from startup alongside their existing markup.
+    const snapshotHtml = (await html).replace(
+      /<img\b(?=[^>]*\bsrc="data:image\/webp;base64,)(?=[^>]*\bwidth="160")(?=[^>]*\bheight="160")[^>]*>/g,
+      image => image.replace('loading="lazy"', 'loading="eager"')
+    );
+    mount(snapshotHtml);
   } catch {
     try {
       const url = 'https://design-ui-tqx.pages.dev/hk/';
