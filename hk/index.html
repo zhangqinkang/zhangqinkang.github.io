@@ -256,6 +256,53 @@ function preparePortfolioTqxHome(snapshot) {
     document.write(html);
     document.close();
   };
+  function preserveResearchCube(preview) {
+    if (!preview) return;
+    const selector = 'img.product-stage__media';
+    const path = '/_nuxt/qube-research-cube.DXJxHew8.png';
+    let ready, started = false;
+    const repair = image => {
+      const source = image.getAttribute('src');
+      if (!source || (source !== preview && new URL(source, location.href).pathname !== path)) return;
+      if (source !== preview) void loadOriginal();
+      const next = ready || preview;
+      if (source === next) return;
+      if (ready) image.crossOrigin = 'anonymous';
+      image.src = next;
+    };
+    const inspect = element => {
+      if (!(element instanceof Element)) return;
+      if (element.matches(selector)) repair(element);
+      else element.querySelectorAll(selector).forEach(repair);
+    };
+    async function loadOriginal() {
+      if (started) return;
+      started = true;
+      for (const origin of ['https://e1fc82ea.zhangqinkang.pages.dev', 'https://design-ui-tqx.pages.dev']) {
+        const full = new Image();
+        full.crossOrigin = 'anonymous';
+        full.fetchPriority = 'low';
+        full.src = origin + path;
+        try {
+          await full.decode();
+          ready = full.src;
+          document.querySelectorAll(selector).forEach(repair);
+          return;
+        } catch {}
+      }
+    }
+    new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'attributes') {
+          if (record.target.matches(selector)) repair(record.target);
+        } else {
+          record.addedNodes.forEach(inspect);
+        }
+      }
+    }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['src']});
+    inspect(document.documentElement);
+    if (innerWidth > 820) void loadOriginal();
+  }
   try {
     let prepared;
     try { prepared = parent.__portfolioTqxHome; } catch {}
@@ -276,6 +323,7 @@ function preparePortfolioTqxHome(snapshot) {
       ' href="'+source+'">'
     ).join('');
     mount(snapshotHtml.replace(/<head\b[^>]*>/i, head => head + early), artwork);
+    preserveResearchCube(artwork['/qube-research-mobile.webp']);
   } catch {
     try {
       const url = 'https://design-ui-tqx.pages.dev/hk/';
