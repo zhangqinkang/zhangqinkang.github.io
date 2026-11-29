@@ -651,7 +651,8 @@ function warmPortfolioScrollArtwork(artwork, key = '__portfolioEarlyArtwork') {
   const original = new Request(artwork.preferred, {
     priority:'low', credentials:'omit', referrerPolicy:'no-referrer',
   });
-  const request = racePortfolioBytes(original, artwork.path, artwork.digest, 320, null, null, 0, artwork.reserve)
+  const request = racePortfolioBytes(original, artwork.path, artwork.digest, artwork.hedgeDelay ?? 320,
+    null, null, artwork.size ?? 0, artwork.reserve, artwork.sameOriginHedge)
     .then(({bytes}) => new Response(bytes));
   request.catch(() => {});
   window[key] = {url:artwork.path, request};

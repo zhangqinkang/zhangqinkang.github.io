@@ -258,7 +258,13 @@ function preparePortfolioTqxHome(snapshot) {
       /<img\b[^>]*(?:\bsrc="data:image\/[^"]+"|\bclass="page5-card-cover-img")[^>]*>/g,
       image => image.replace('loading="lazy"', 'loading="eager"')
     );
-    mount(snapshotHtml);
+    const inlineArt = new Set([...snapshotHtml.matchAll(
+      /<img\b[^>]*\bsrc="(data:image\/[^"]+)"[^>]*>/g
+    )].map(match => match[1]));
+    const early = [...inlineArt].map(source =>
+      '<link rel="preload" as="image" href="'+source+'">'
+    ).join('');
+    mount(snapshotHtml.replace(/<head\b[^>]*>/i, head => head + early));
   } catch {
     try {
       const url = 'https://design-ui-tqx.pages.dev/hk/';
