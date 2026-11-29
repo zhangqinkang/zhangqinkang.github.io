@@ -269,14 +269,14 @@
 
   function nativePlayback(video, original) {
     video.dataset.portfolioLiveTransport = 'native';
-    const sources = [...mirrors.map(host => host + release + original), original];
+    const sources = [mirrors[0] + release + original, original, mirrors[1] + release + original];
     let index = -1;
     let timer;
 
     function watch() {
       clearTimeout(timer);
       if (index >= sources.length - 1 || !video.isConnected) return;
-      timer = setTimeout(nextSource, 6500);
+      timer = setTimeout(nextSource, video.currentTime > 0 ? 6500 : 2900);
     }
 
     function nextSource() {
