@@ -155,6 +155,11 @@
       .catch(() => {});
   }
 })();
+</script><style>
+html[data-portfolio-android-scroll],
+html[data-portfolio-android-scroll] body{overscroll-behavior-y:contain}
+</style><script>
+if(navigator.userAgent.includes('Android'))document.documentElement.dataset.portfolioAndroidScroll='true';
 </script></head>
   <body>
     <div id="root"></div>
