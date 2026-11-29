@@ -341,13 +341,25 @@ function preparePortfolioTqxHome(snapshot) {
       ? prepared.release : preparePortfolioTqxHome(snapshot));
     // Firefox can defer lazy images until a scaled iframe has scrolled
     // them into view. Use the snapshot and archived market art eagerly.
-    const snapshotHtml = html.replace(
+    const snapshotHtml = html.replace('src="/_nuxt/one-tap-background.DOvoAmzI.mp4"',
+      'src="/projects/tqx/mobile-source/assets/446a9fd20334f1f8.mp4"').replace(
       /<img\b[^>]*(?:\bsrc="data:image\/[^"]+"|\bclass="page5-card-cover-img")[^>]*>/g,
       image => image.replace('loading="lazy"', 'loading="eager"').replace('decoding="async"', 'decoding="sync"')
     );
     const inlineArt = new Set([...snapshotHtml.matchAll(
       /<img\b[^>]*\bsrc="(data:image\/[^"]+)"[^>]*>/g
     )].map(match => match[1]));
+    const buttonArt = new Set([...snapshotHtml.matchAll(
+      /<img\b[^>]*\bclass="hero-(?:mobile__)?cta-png"[^>]*\bsrc="(data:image\/png;[^"]+)"/g
+    )].map(match => match[1]));
+    const buttons = [...buttonArt].map(source => {
+      const image = new Image();
+      image.decoding = 'sync';
+      image.src = source;
+      return image;
+    });
+    await Promise.allSettled(buttons.map(image => image.decode()));
+    window.__portfolioTqxCriticalImages = buttons;
     const early = [...new Set([...inlineArt, ...Object.values(artwork)])].map(source =>
       '<link rel="preload" as="image"' +
       (source === artwork['/qube-research-mobile.webp'] ? ' fetchpriority="high"' : '') +
