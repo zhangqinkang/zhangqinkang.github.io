@@ -566,13 +566,15 @@ async function prepareSharedPandaScan(resource, transfer) {
 }
 function preparePortfolioTqxHome(snapshot) {
   const pending = window.__portfolioTqxHome;
-  if (pending?.digest === snapshot.digest) return pending.html;
+  if (pending?.digest === snapshot.digest) return pending.release;
 
-  const html = (async () => {
+  const release = (async () => {
     if (typeof DecompressionStream !== 'function') throw new Error('TQX snapshot requires gzip');
-    const url = new URL(snapshot.preferred || snapshot.path, location.href);
+    const canonical = new URL(snapshot.path, location.href);
+    canonical.searchParams.set('v', snapshot.digest.slice(0, 16));
+    const url = snapshot.preferred || canonical;
     const original = new Request(url, {priority:'high', credentials:'omit', referrerPolicy:'no-referrer'});
-    const {bytes} = await racePortfolioBytes(original, snapshot.path, snapshot.digest,
+    const {bytes} = await racePortfolioBytes(original, canonical, snapshot.digest,
       320, null, null, 0, snapshot.reserve);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const release = await new Response(stream).json();
@@ -581,13 +583,13 @@ function preparePortfolioTqxHome(snapshot) {
       document = document.replaceAll(` src="${source}"`, ` src="${image}"`)
         .replaceAll(` srcset="${source}"`, ` srcset="${image}"`);
     }
-    return document;
+    return {html:document, artwork:release.artwork};
   })();
-  window.__portfolioTqxHome = {digest:snapshot.digest, html};
-  html.catch(() => {
-    if (window.__portfolioTqxHome?.html === html) delete window.__portfolioTqxHome;
+  window.__portfolioTqxHome = {digest:snapshot.digest, release};
+  release.catch(() => {
+    if (window.__portfolioTqxHome?.release === release) delete window.__portfolioTqxHome;
   });
-  return html;
+  return release;
 }
 const projectArchiveCache = 'portfolio-project-startup-v1';
 

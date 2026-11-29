@@ -218,13 +218,15 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
 }
 function preparePortfolioTqxHome(snapshot) {
   const pending = window.__portfolioTqxHome;
-  if (pending?.digest === snapshot.digest) return pending.html;
+  if (pending?.digest === snapshot.digest) return pending.release;
 
-  const html = (async () => {
+  const release = (async () => {
     if (typeof DecompressionStream !== 'function') throw new Error('TQX snapshot requires gzip');
-    const url = new URL(snapshot.preferred || snapshot.path, location.href);
+    const canonical = new URL(snapshot.path, location.href);
+    canonical.searchParams.set('v', snapshot.digest.slice(0, 16));
+    const url = snapshot.preferred || canonical;
     const original = new Request(url, {priority:'high', credentials:'omit', referrerPolicy:'no-referrer'});
-    const {bytes} = await racePortfolioBytes(original, snapshot.path, snapshot.digest,
+    const {bytes} = await racePortfolioBytes(original, canonical, snapshot.digest,
       320, null, null, 0, snapshot.reserve);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     const release = await new Response(stream).json();
@@ -233,38 +235,42 @@ function preparePortfolioTqxHome(snapshot) {
       document = document.replaceAll(` src="${source}"`, ` src="${image}"`)
         .replaceAll(` srcset="${source}"`, ` srcset="${image}"`);
     }
-    return document;
+    return {html:document, artwork:release.artwork};
   })();
-  window.__portfolioTqxHome = {digest:snapshot.digest, html};
-  html.catch(() => {
-    if (window.__portfolioTqxHome?.html === html) delete window.__portfolioTqxHome;
+  window.__portfolioTqxHome = {digest:snapshot.digest, release};
+  release.catch(() => {
+    if (window.__portfolioTqxHome?.release === release) delete window.__portfolioTqxHome;
   });
-  return html;
+  return release;
 }
 (async () => {
-  const snapshot = {"path":"/__entries/tqx-hk-home.gz","digest":"c21247fd899a6450652b28b770e26bd8e4a081d1a3c023ed5f01474be5e4eee3","preferred":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/__entries/tqx-hk-home.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/__entries/tqx-hk-home.gz"};
-  const mount = html => {
+  const snapshot = {"path":"/__entries/tqx-hk-home.gz","digest":"06227a76bf36134cb15001bae0f7d996ce80c4977d79d2a6bb3002b42d41bb2d","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@0bcb0ddc2e4f4dad97b433b1a5e3f6ae5db39399/__entries/tqx-hk-home.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@0bcb0ddc2e4f4dad97b433b1a5e3f6ae5db39399/__entries/tqx-hk-home.gz"};
+  const mount = (html, artwork) => {
     document.open();
+    if (artwork) window.__portfolioTqxArtwork = artwork;
     document.write(html);
     document.close();
   };
   try {
     let prepared;
     try { prepared = parent.__portfolioTqxHome; } catch {}
-    const html = prepared?.digest === snapshot.digest ? prepared.html : preparePortfolioTqxHome(snapshot);
+    const {html, artwork} = await (prepared?.digest === snapshot.digest
+      ? prepared.release : preparePortfolioTqxHome(snapshot));
     // Firefox can defer lazy images until a scaled iframe has scrolled
     // them into view. Use the snapshot and archived market art eagerly.
-    const snapshotHtml = (await html).replace(
+    const snapshotHtml = html.replace(
       /<img\b[^>]*(?:\bsrc="data:image\/[^"]+"|\bclass="page5-card-cover-img")[^>]*>/g,
-      image => image.replace('loading="lazy"', 'loading="eager"')
+      image => image.replace('loading="lazy"', 'loading="eager"').replace('decoding="async"', 'decoding="sync"')
     );
     const inlineArt = new Set([...snapshotHtml.matchAll(
       /<img\b[^>]*\bsrc="(data:image\/[^"]+)"[^>]*>/g
     )].map(match => match[1]));
-    const early = [...inlineArt].map(source =>
-      '<link rel="preload" as="image" href="'+source+'">'
+    const early = [...new Set([...inlineArt, ...Object.values(artwork)])].map(source =>
+      '<link rel="preload" as="image"' +
+      (source === artwork['/qube-research-mobile.webp'] ? ' fetchpriority="high"' : '') +
+      ' href="'+source+'">'
     ).join('');
-    mount(snapshotHtml.replace(/<head\b[^>]*>/i, head => head + early));
+    mount(snapshotHtml.replace(/<head\b[^>]*>/i, head => head + early), artwork);
   } catch {
     try {
       const url = 'https://design-ui-tqx.pages.dev/hk/';
