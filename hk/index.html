@@ -83,7 +83,8 @@ async function readPortfolioPack(pack, signal, expected) {
   return verifyPortfolioBytes(await new Response(stream).arrayBuffer(), expected);
 }
 
-async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pack, signal, archiveSize = 0, reserve) {
+async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pack, signal, archiveSize = 0, reserve,
+                                  sameOriginHedge = 2300) {
   const primary = new AbortController();
   const backup = new AbortController();
   const split = new AbortController();
@@ -177,7 +178,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
       let startOrigin;
       const originReady = new Promise(resolve => {
         startOrigin = resolve;
-        reserveTimer = setTimeout(resolve, 2300);
+        reserveTimer = setTimeout(resolve, sameOriginHedge);
       });
       const secondary = verify(reserve, backupOptions, backup, 'mirror').catch(error => {
         clearTimeout(reserveTimer);

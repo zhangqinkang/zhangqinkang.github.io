@@ -41,6 +41,7 @@
   try { if(sessionStorage.getItem(archive.path)===archive.digest)return; } catch {}
   if(archive.pandaFrame)window.__portfolioEarlyPanda=archive;
   if(archive.motionViewport)window.__portfolioEarlyMotionViewport=archive.motionViewport;
+  if(archive.mobileReference)window.__portfolioEarlyPandaMobileReference=archive.mobileReference;
   const controller=new AbortController();
   const deadline=setTimeout(()=>controller.abort(),8000);
   const response=fetch(archive.preferred,{
@@ -272,7 +273,8 @@ async function readPortfolioPack(pack, signal, expected) {
   return verifyPortfolioBytes(await new Response(stream).arrayBuffer(), expected);
 }
 
-async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pack, signal, archiveSize = 0, reserve) {
+async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pack, signal, archiveSize = 0, reserve,
+                                  sameOriginHedge = 2300) {
   const primary = new AbortController();
   const backup = new AbortController();
   const split = new AbortController();
@@ -366,7 +368,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
       let startOrigin;
       const originReady = new Promise(resolve => {
         startOrigin = resolve;
-        reserveTimer = setTimeout(resolve, 2300);
+        reserveTimer = setTimeout(resolve, sameOriginHedge);
       });
       const secondary = verify(reserve, backupOptions, backup, 'mirror').catch(error => {
         clearTimeout(reserveTimer);
@@ -423,7 +425,7 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
   });
   return transfer(request, preferred ? resource.path : resource.mirror, resource.digest,
     preferred ? resource.hedgeDelay ?? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
-    preferred ? resource.reserve : undefined)
+    preferred ? resource.reserve : undefined, preferred ? resource.sameOriginHedge : undefined)
     .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
 }
 
@@ -455,6 +457,18 @@ async function readProjectArchive(archive, verify) {
   } catch { return null; }
 }
 
+function rememberVerifiedHomeArchive(archive, bytes, source) {
+  if (source === 'prepared' || !window.caches || !archive.path.startsWith('/__entries/home-')) return;
+  const key = new URL(archive.path, location.origin);
+  const response = new Response(bytes, {headers:{'X-Portfolio-Archive':archive.digest}});
+  void caches.open(projectArchiveCache)
+    .then(cache => cache.put(key,response))
+    .then(() => {
+      try { sessionStorage.setItem(archive.path,archive.digest); } catch {}
+    })
+    .catch(() => {});
+}
+
 function raceColdStartup(entry, assets, archive, resources, transfer, verify, standardTransfer, archiveDelay) {
   let ready = false;
   const archiveTransfer = new AbortController();
@@ -483,6 +497,7 @@ function raceColdStartup(entry, assets, archive, resources, transfer, verify, st
     const {bytes, source} = await readProjectArchive(archive, verify) ??
       await fetchStartupResource(archive, transfer, archiveTransfer.signal);
     const delivery = await unpack(bytes, source);
+    rememberVerifiedHomeArchive(archive, bytes, source);
     standardTransfer.abort();
     return delivery;
   });
@@ -545,6 +560,25 @@ function preparePortfolioTqxHome(snapshot) {
 }
 const projectArchiveCache = 'portfolio-project-startup-v1';
 
+function warmPortfolioMobileReference(reference) {
+  if (!reference || window.__portfolioPreparedPandaReference) return;
+  const controller = new AbortController();
+  const deadline = setTimeout(() => controller.abort(), 4300);
+  const request = new Request(reference.preferred, {
+    priority:'low', credentials:'omit', referrerPolicy:'no-referrer',
+  });
+  const pending = racePortfolioBytes(request, reference.path, reference.digest, 220,
+    null, controller.signal, 0, reference.reserve)
+    .then(({bytes}) => bytes)
+    .finally(() => clearTimeout(deadline));
+  window.__portfolioPreparedPandaReference = pending;
+  pending.catch(() => {
+    if (window.__portfolioPreparedPandaReference === pending) {
+      delete window.__portfolioPreparedPandaReference;
+    }
+  });
+}
+
 async function primeProjectArchive(archive, signal) {
   if (!window.caches || !archive?.preferred) return;
   const key = new URL(archive.path, location.origin);
@@ -563,13 +597,14 @@ async function primeProjectArchive(archive, signal) {
   try { sessionStorage.setItem(key.pathname, archive.digest); } catch {}
 }
 
-function initializePortfolioCardWarmup(projectArchives) {
+function initializePortfolioCardWarmup(projectArchives, mobileReference) {
   if (!projectArchives) return;
   const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
   const prefetched=new Set();
   window.__portfolioWarmProject=(variant,signal)=>{
     const archive=projectArchives[variant];
     const page=destinations[variant.split('-')[0]];
+    if (variant === 'panda-mobile') warmPortfolioMobileReference(mobileReference);
     if(archive&&page&&!navigator.serviceWorker?.controller&&!prefetched.has(page)&&HTMLScriptElement.supports?.('speculationrules')){
       prefetched.add(page);
       const rules=document.createElement('script');
@@ -592,9 +627,10 @@ function warmPortfolioScrollArtwork(artwork, key = '__portfolioEarlyArtwork') {
 }
 
 
-initializePortfolioCardWarmup(null);
+initializePortfolioCardWarmup(null, {"path":"/reference-sites/foreword-frames/player.js?v=pages-native-2","digest":"5dc40921c78b92ea6a02703ea29bf2bad8e1f3744ba8029d18512a54ee8a9d5b","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14361b48b3f49c1ce77e0523f7dbd6c99cfcc08f/reference-sites/foreword-frames/player.js","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14361b48b3f49c1ce77e0523f7dbd6c99cfcc08f/reference-sites/foreword-frames/player.js"});
 warmPortfolioScrollArtwork(window.__portfolioEarlyScrollArtwork);
 prepareMotionViewportClips(window.__portfolioEarlyMotionViewport);
+warmPortfolioMobileReference(window.__portfolioEarlyPandaMobileReference);
 if(window.__portfolioEarlyPanda){
   warmPortfolioScrollArtwork(window.__portfolioEarlyPanda.pandaField,'__portfolioEarlyPandaField');
   preparePortfolioPandaFrame(window.__portfolioEarlyPanda.pandaFrame);
@@ -609,6 +645,7 @@ if(window.__portfolioEarlyPanda){
   const selected=variants[mobile&&variants.length===2?1:0];
   warmPortfolioScrollArtwork(selected.scrollArtwork);
   warmPortfolioScrollArtwork(selected.pandaField,'__portfolioEarlyPandaField');
+  warmPortfolioMobileReference(selected.mobileReference);
   const serviceWorker=navigator.serviceWorker;
   if(selected.tqxHome&&innerWidth>820){
     void preparePortfolioTqxHome(selected.tqxHome);
