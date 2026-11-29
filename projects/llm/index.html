@@ -460,7 +460,7 @@ async function fetchStartupParts(resource, transfer, signal, fetchWhole) {
     const request = new Request(part.preferred, {
       priority:'high', credentials:'omit', referrerPolicy:'no-referrer',
     });
-    return transfer(request, part.reserve, part.digest, 1150, undefined, parts.signal, part.size)
+    return transfer(request, part.local, part.digest, 1150, undefined, parts.signal, part.size, part.reserve, 950)
       .then(({bytes}) => new Uint8Array(bytes));
   })).then(async fragments => {
     const archive = new Uint8Array(resource.size);
