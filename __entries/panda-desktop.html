@@ -248,23 +248,29 @@
   const fieldWatcher = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
     fieldWatcher.disconnect();
-    const transfer = new AbortController();
-    const prepare = url => fetch(url, {priority:'high', signal:transfer.signal})
-      .then(response => {
-        if (!response.ok) throw new Error('Field photos unavailable');
-        return response.json();
-      });
-    let backup;
-    const ready = definition.dataset.fieldEdge
-      ? Promise.any([prepare(definition.dataset.fieldEdge),
-        new Promise(resolve => { backup = setTimeout(resolve, 240); }).then(() => prepare(definition.dataset.field))])
-      : prepare(definition.dataset.field);
+    const fallback = () => {
+      const transfer = new AbortController();
+      const prepare = url => fetch(url, {priority:'high', signal:transfer.signal})
+        .then(response => {
+          if (!response.ok) throw new Error('Field photos unavailable');
+          return response.json();
+        });
+      let backup;
+      const ready = definition.dataset.fieldEdge
+        ? Promise.any([prepare(definition.dataset.fieldEdge),
+          new Promise(resolve => { backup = setTimeout(resolve, 240); }).then(() => prepare(definition.dataset.field))])
+        : prepare(definition.dataset.field);
+      return ready.finally(() => { clearTimeout(backup); transfer.abort(); });
+    };
+    const early = window.__portfolioEarlyPandaField;
+    const ready = early?.url === definition.dataset.field
+      ? early.request.then(response => response.json()).catch(fallback)
+      : fallback();
     ready.then(photos => {
       Object.assign(previews, photos);
       document.querySelectorAll('#field-notes img[src]').forEach(display);
     })
-      .catch(() => {})
-      .finally(() => { clearTimeout(backup); transfer.abort(); });
+      .catch(() => {});
   }, { rootMargin: '25000px 0px' });
   const registerField = () => {
     const field = document.getElementById('field-notes');
