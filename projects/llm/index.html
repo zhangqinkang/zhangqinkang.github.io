@@ -856,7 +856,7 @@ if(window.__portfolioEarlyPanda){
   entryKey.searchParams.set('entry-v',selected.digest.slice(0,16));
   const cachedEntry=startIndividual.then(()=>{
     transfer?.signal.throwIfAborted();
-    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-1183c59226319958"}).catch(()=>null):null;
+    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-64903279df87bcd9"}).catch(()=>null):null;
   });
   window.__portfolioEntryDocument=cachedEntry.then(cached=>cached
       ? cached.arrayBuffer().then(bytes=>({bytes,cached:true}))
@@ -864,7 +864,7 @@ if(window.__portfolioEarlyPanda){
     .then(({bytes,cached})=>{
       if(window.caches&&!cached){
         const original=new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}});
-        caches.open("portfolio-original-entries-1183c59226319958").then(cache=>cache.put(entryKey,original)).catch(()=>{});
+        caches.open("portfolio-original-entries-64903279df87bcd9").then(cache=>cache.put(entryKey,original)).catch(()=>{});
       }
       return bytes;
     })

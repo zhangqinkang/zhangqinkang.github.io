@@ -720,23 +720,29 @@ function start(canvas) {
     shaders.add(shader);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || "Shader error");
     return shader;
   };
+  const shaderUniforms = source => Array.from(
+    source.matchAll(/\buniform\s+(?:(?:lowp|mediump|highp)\s+)?\w+\s+(\w+)\s*;/g),
+    match => match[1],
+  );
+  const vertex = compile(gl.VERTEX_SHADER, vertexShader);
+  const vertexUniforms = shaderUniforms(vertexShader);
   const createProgram = (fragment) => {
     const program = gl.createProgram();
+    const fragmentStage = compile(gl.FRAGMENT_SHADER, fragment);
     programs.add(program);
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexShader));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragmentStage);
     gl.bindAttribLocation(program, 0, "aPosition");
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Program error");
     const uniforms = {};
-    const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < count; i++) {
-      const name = gl.getActiveUniform(program, i)?.name;
-      if (name) uniforms[name] = gl.getUniformLocation(program, name);
+    for (const name of new Set([...vertexUniforms, ...shaderUniforms(fragment)])) {
+      uniforms[name] = gl.getUniformLocation(program, name);
     }
+    gl.detachShader(program, vertex);
+    gl.detachShader(program, fragmentStage);
     return { program, uniforms };
   };
   const splatProgram = createProgram(splatShader);
@@ -748,6 +754,7 @@ function start(canvas) {
   const gradientProgram = createProgram(gradientSubtractShader);
   const advectionProgram = createProgram(advectionShader);
   const displayProgram = createProgram(displayShader);
+  postMessage({type:"programs-ready"});
   const createFBO = (w, h, internalFormat, format, type, filtering) => {
     gl.activeTexture(gl.TEXTURE0);
     const texture = gl.createTexture();
