@@ -955,7 +955,218 @@ html[data-portfolio-android-scroll],
 html[data-portfolio-android-scroll] body{overscroll-behavior-y:contain}
 </style><script>
 if(navigator.userAgent.includes('Android'))document.documentElement.dataset.portfolioAndroidScroll='true';
-</script></head>
+</script>
+<script>(() => {
+  const {parts, codec, release, poster, source, originalOrigin} = {"codec":"avc1.640028","size":45589820,"parts":[[159455,"5ba76e393a46ce37f08038956d96b4165bf4089b8a4955d45fe27187f0741630"],[510319,"85e3cbb1c42df4fa2a3c6bd8c2e8b62cdd54357f1cc0cd5e5350127982211523"],[676969,"dca1aa487b53749a185cfda20edc5de50757b51f9c1f9252fcbbcc97a7f6266f"],[509539,"e2db47e6e6db2230ecd9190e650cf29681a02457d9cc215300fdffbf5e81f29c"],[860637,"27583e289d9a3acbf837454496f1d9f736b9491be9f28bfaaa2f51a1b1a3d807"],[778384,"714c914d8ca75183a73e750227084bb622317d60eeca6010ccd134b24c0bee71"],[628774,"0512aaef58b01160fb55cc05d8de3ab9a0e49bdc95443ddbb2a4163223d59f9c"],[916596,"aa5c936f64ea57556e8564100a7a3d51cd49e6f2f96759ac4265f36c4ce9a560"],[684298,"83c2200178bf4d7ff88df703e63c88e77bf3301deaccfce751aa521548edde6e"],[1072140,"a1e2a898826644acb8b74562f6f2365521dbf516834af8edeca1a0dbcbc12ce3"],[750091,"032020c92c8ae03e6c2a61809f12707c0375a18f37c540cf3001b57c4e3bbdf1"],[563984,"1356671ca6b481903f2179b33d48444d88c4d6f8894a2b90d7029f64cf1868f4"],[707810,"08726742fa5287f7699e5c1ae0d915743cf0713d02742942fb0ad21c53cc7f0e"],[713536,"85f53de50724f1ff206f257898ea0c2c7f4121501abf40064d812055df707867"],[565639,"031c57761dd51acf777976bae3fbcdc95f5680fe999d33d85217f95eb27661f0"],[627414,"860a39cd6a80071799e8f1bbfb7e5f99677abc66e5e9d2c0a0c9e2a98ec6c703"],[827723,"360ce5c24d3a2e39105d0343933eee76fa24b7a95ab5b5da2cce3642efb1151d"],[693818,"bf8a6f1985575a6dc37378e56ea36614a0bc0bf9c64c08e27680f14f58dd6f3f"],[535528,"23d0919cdd074c28314f71adb23d2bcbc727c427e4895413ef4f4d9d55e35e99"],[888492,"2ae0eca69ab55a32b0a9d998282647ec47c7fa59df35fdac9fc905c25b60baa2"],[542151,"d51fa24ad9e78f1f6f7e006c959f638eb66825661bd43ab89e6d667f67e195a6"],[717185,"4172d4e15ce338955848744436747709d260e71f0b4123ec85052369cac9493b"],[515170,"64d5a9631abfcac8b0cee06b6b4d7c9d680101dad1e3383e424caeb8c66738b7"],[479716,"590c9a3c8b9b5a59fa320fbfe2f95fd07090c4fc4d96320c67ae87b10f7490da"],[754455,"7e61d612ef488e783f03c3bde684aa5e39785d7aa6a27d46b8f257665379cc19"],[696366,"7d3cfabf91e0a991c5045bb4f3929a6f00bdcfdc82e062f30f8cd706b993c5d2"],[460286,"d27041df70af5afa8933dc4fb32319bcb8fa8a4ab21ec409b3b815be2a9370f1"],[468387,"e60d91a215ce7b5165f04fd8cd0f7f66bd556908d59dd4f2324325c5f8375ead"],[818148,"f2e67abc4125e74d985ed231e1136b16cc75b7e88554b0c91f983cdd5a53ea1a"],[692824,"33270ce18a16cd23963494dd7902e1373f9c79808f5619aca02c99341fa1bb9e"],[743420,"41c71e5d904d13c05370968659b26c999c100f8a5501b97ef974182684f1614e"],[807487,"822aaab0a1cbc7dc37676f3e813d55f07e8681dc839e6c171330c8ddc84f1c31"],[603233,"feae8a4628678ea001142dd91f29c40b18ff732d8532cae767badbdebd49f305"],[732276,"b20ca861a6235bc5dfe7be10e794420117404d6fd1e5094a9a0cd3f54178422c"],[507867,"af1c7c0fc38116c89fa33c99cbe5688b3b48616c4ad17cd02f323d6e0a13753d"],[589153,"7e699ce1fa5c01f6903d45a17a9b1d7014670e875aeb1ed1b7d4a0910d0cffd9"],[568354,"e2812fe105692db579029c234363867dd2518b8955f8e1e92d7cb804566e0969"],[645257,"316df2480d15f194c96a4f4f835ba708fce855b4201b3e47b9a2a29098897729"],[843954,"69ecf3ef7fda4653cbbb3fb1a2803b2cae16adc2fd8df3d1daaccc492e04878f"],[465795,"3929ae1960250dad5275fe181c01b24d5f0201af3f3be1a8a66021ae8a51df48"],[467634,"7a34b7ffaf5e3a61b8ae3c2039903bcb2c49d44d37bcbcda785182aaff8acd31"],[559224,"df916d2f85cfa5c0d29bfa5fe76ad1aad659a640ef3bcbff2134ca2c7f04e7c7"],[609678,"8a615cb0bbe649fcf0b0e5c8ddb492f699a2e23c5acb9ba4950f332ac2f59505"],[463084,"c5ac228bc53f554d1ab80686d357e226a49aa4c592d9082ae8a5a5a19071c65c"],[555866,"9bc5b0f4bf9a59a85f8537d572837ad5ca19093889508ab72304940eee389362"],[625886,"e68c30ff8398c9febb26b737277cd0b1d1b2f548497f255ffe28471a0a7bf16d"],[502208,"17bab6df32b0f123d37dfad0c005e91bd92a3c610b73d892dbe40afd56692e11"],[690662,"b49ac40edd0f3a83b09c5b9d0317d968be16ed26724ef75c5a46915832181709"],[630908,"df9e702f79f001c6cd8f00c2a4db232675d00a5e3e3d80b1aff235f78bbaf77e"],[608897,"0d6759e454dce524c1f45dadae8db935e1cce734ab7ca1ca3bf05e7a207a7591"],[884672,"2ee790ccf408f53728251e1a4b26ade790bcd0c06ef8e93e4b736ae06432bcba"],[806438,"82df6978e4104a723093675a458d1c69d7575cb9bf72f264f62985d2af25227e"],[739036,"cb111bf363c31cdd7a26f92e236527f2c5f8d4d3e1129ad6e209d511fac48377"],[574742,"a3dfaa60f5a4268b8427a4f07b06a619d1fdef6ccb677a4db23e127cb68d41cd"],[731950,"7518619174ad03bfd2bfc075b9c480f254c6dba43ccd106d6b7e342273920263"],[618219,"4475b1f202360eb3cdd8738cf5cf00c88f09dd157ab5657134cebfa4fd120ce8"],[750044,"6a4162db0e052f171f20bb7d3fde921b5a449230f35795de5e2173d2e1bc4b61"],[557824,"09b917af07ce5840c479123140a5271cad219363ead8d9f59a075e603c0453e4"],[689266,"bec104fd5cab26e57266c20fcd17c5d600ec436a44dc2ed7e101592f3106558e"],[594645,"6c94923d94f96a2a29724a664500df4717f76f5e8af8c724794a635049fc32d2"],[640442,"b3009e57a67c5a9cfa1567d2916822fc83a402dcb04adab292f355cedbcc3fba"],[817774,"1de232231a745f4d6f9bf4d849d0eafc236f1df0d707ddcf65355e290bb39d31"],[544061,"0b02324c3e70e00c9334f206a59d56c671f8d68a46eabef53331b9fbe0840aa3"],[663294,"27debfe45a8f4f6acaf997b8068718e9b5c15b7f22147195cffe74fd1612281d"],[616295,"10e256711b3c65d085e19e10a32ca5c34079de595439762578dcd236e2195578"],[676789,"281bccc9c3b09832fa1398a067da00b11dddcc2497220a0753ef57c5edfca37f"],[656076,"4285a11b5c1a36937743aceec0ed719aa265872ba8063cddd8c2fb8faa35e791"],[717867,"7503d3a5e9ba71821c72e3731d03d4b30b7a0fb20af1f1f2eb329278a3f28e14"],[597825,"d23f168f7dedf0f31ad728b51fcbcc0cc868bb80aeb1c92c07a7747b84eed3f7"],[481139,"26120b98ffb9c20f723e6926e19681cb62844a1eea495fd5e8016d4208875562"],[194745,"be3050db12bf5e53401964ff0338be87463548489a8263ba48cb535ed6de2b30"]],"sha256":"973f9c9294167dcc56c1f85c047ee8f5208c84051b564cc03adda78aabb963b0","release":"/gh/zhangqinkang/zhangqinkang.github.io@b7ab7288bf7f473408fe8a2cf85f41726d046fab","poster":"/experience/experience-authored-start.png","source":"/experience/pandaai-tqx-web-hq-silent.mp4","originalOrigin":"https://e1fc82ea.zhangqinkang.pages.dev","sourceDigest":"a054dffbcf6a0acce42768fc66cd5dc5b7d7145812e3f38d7b2d0c615192f754","posterDigest":"cd63858e67d3705873e5a756e54b79fbd3475ba35075b311c9835d0ecaee1ced"};
+  const path = '/experience/authored-fragments/';
+  const mirrors = ['https://gcore.jsdelivr.net', 'https://testingcf.jsdelivr.net', 'https://fastly.jsdelivr.net'];
+  const selector = '#experience video';
+  const sessions = new WeakMap();
+  const Media = window.ManagedMediaSource ?? window.MediaSource;
+  const type = `video/mp4; codecs="${codec}"`;
+  const canStream = Media?.isTypeSupported?.(type) && globalThis.crypto?.subtle;
+  const opening = new Map();
+
+  async function loadPart(index, signal) {
+    const [size, digest] = parts[index];
+    const piece = path + String(index).padStart(2, '0') + '.bin';
+    const [first, reserve] = index % 2 ? [mirrors[1], mirrors[0]] : mirrors;
+    const local = index === 0 && location.origin + piece;
+    const preferred = local || first + release + piece;
+    const secondary = (local ? first : reserve) + release + piece;
+    const fallback = mirrors[2] + release + piece;
+    const options = {credentials:'omit', referrerPolicy:'no-referrer', priority:index ? 'auto' : 'high'};
+    if (typeof racePortfolioBytes === 'function') {
+      const response = await racePortfolioBytes(new Request(preferred, options), fallback,
+        digest, 920, null, signal, size, secondary, 1500);
+      return response.bytes;
+    }
+    for (const url of [preferred, secondary, fallback]) {
+      signal.throwIfAborted();
+      try {
+        const deadline = AbortSignal.any([signal, AbortSignal.timeout(5200)]);
+        const response = await fetch(url, {...options, signal:deadline});
+        if (!response.ok) continue;
+        const bytes = await response.arrayBuffer();
+        if (bytes.byteLength !== size) continue;
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        if (Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('') === digest) return bytes;
+      } catch {}
+    }
+    throw new Error('Original experience video segment unavailable');
+  }
+
+  function append(buffer, bytes, signal) {
+    return new Promise((resolve, reject) => {
+      const events = new AbortController();
+      const finish = callback => value => {
+        events.abort();
+        signal.removeEventListener('abort', onAbort);
+        callback(value);
+      };
+      const onAbort = finish(() => reject(signal.reason));
+      signal.addEventListener('abort', onAbort, {once:true});
+      buffer.addEventListener('updateend', finish(resolve), {once:true, signal:events.signal});
+      buffer.addEventListener('error', finish(() => reject(new Error('Experience video could not decode'))),
+        {once:true, signal:events.signal});
+      try {
+        signal.throwIfAborted();
+        buffer.appendBuffer(bytes);
+      } catch (error) { finish(reject)(error); }
+    });
+  }
+
+  function nativeFallback(video, previous) {
+    const retry = new URL(source, location.origin);
+    retry.searchParams.set('video-v', 'original');
+    const events = new AbortController();
+    let timer;
+    const cleanup = () => {
+      clearTimeout(timer);
+      events.abort();
+    };
+    const resume = () => {
+      if (previous > 0 && previous < video.duration) video.currentTime = previous;
+    };
+    const select = url => {
+      video.dataset.portfolioExperienceSource = 'native';
+      video.src = url;
+      void video.play().catch(() => {});
+    };
+    const next = () => {
+      cleanup();
+      if (!video.isConnected || video.getAttribute('src') !== retry.href) return;
+      video.addEventListener('loadedmetadata', resume, {once:true});
+      select(originalOrigin + source);
+    };
+    video.addEventListener('loadedmetadata', resume, {once:true, signal:events.signal});
+    video.addEventListener('loadeddata', () => clearTimeout(timer), {once:true, signal:events.signal});
+    video.addEventListener('error', next, {once:true, signal:events.signal});
+    timer = setTimeout(next, 3800);
+    select(retry.href);
+    return cleanup;
+  }
+
+  function stream(video) {
+    const media = new Media();
+    const origin = new AbortController();
+    const signal = origin.signal;
+    const url = URL.createObjectURL(media);
+    let timer;
+    const pending = new Map();
+    const queue = index => {
+      if (index >= parts.length) return;
+      const bytes = opening.get(index)?.catch(() => loadPart(index, signal)) ?? loadPart(index, signal);
+      bytes.catch(() => {});
+      pending.set(index, bytes);
+    };
+    const stop = () => {
+      clearTimeout(timer);
+      origin.abort();
+      pending.clear();
+      URL.revokeObjectURL(url);
+      video.removeEventListener('error', recover);
+      video.removeEventListener('loadeddata', decoded);
+    };
+    const recover = reason => {
+      if (signal.aborted || video.getAttribute('src') !== url || !video.isConnected) return;
+      if (reason instanceof Error) video.dataset.portfolioExperienceError = reason.message;
+      const position = video.currentTime;
+      stop();
+      sessions.set(video, {stop:nativeFallback(video, position), native:true});
+    };
+    const decoded = () => clearTimeout(timer);
+    const inFlight = 6;
+    for (let index = 0; index < inFlight; index++) queue(index);
+    video.disableRemotePlayback = true;
+    sessions.set(video, {stop, url});
+    video.addEventListener('error', recover, {once:true});
+    video.addEventListener('loadeddata', decoded, {once:true});
+    media.addEventListener('sourceclose', stop, {once:true});
+    media.addEventListener('sourceopen', async () => {
+      URL.revokeObjectURL(url);
+      try {
+        const buffer = media.addSourceBuffer(type);
+        for (let index = 0; index < parts.length; index++) {
+          while (!signal.aborted && video.buffered.length &&
+              video.buffered.end(video.buffered.length - 1) > video.currentTime + 4) {
+            await new Promise(resolve => setTimeout(resolve, 150));
+          }
+          signal.throwIfAborted();
+          const bytes = await pending.get(index);
+          pending.delete(index);
+          queue(index + inFlight);
+          await append(buffer, bytes, signal);
+        }
+        if (media.readyState === 'open') media.endOfStream();
+      } catch (error) { recover(error); }
+    }, {once:true});
+    timer = setTimeout(recover, 4300);
+    video.dataset.portfolioExperienceSource = 'original-fragments';
+    video.src = url;
+    void video.play().catch(() => {});
+  }
+
+  function prepare(video) {
+    if (video.getAttribute('poster') !== poster) video.poster = poster;
+    const active = sessions.get(video);
+    const sourceAttribute = video.getAttribute('src');
+    if (active && (!sourceAttribute || (sourceAttribute === source && !active.native))) {
+      active.stop();
+      sessions.delete(video);
+    }
+    if (sourceAttribute !== source) return;
+    if (canStream) stream(video);
+    else sessions.set(video, {stop:nativeFallback(video, 0), native:true});
+  }
+
+  function attach() {
+    const root = document.getElementById('root');
+    if (!root) return;
+    const picture = new Image();
+    picture.src = poster;
+    if (canStream) {
+      const controller = new AbortController();
+      const warm = index => {
+        if (opening.has(index) || controller.signal.aborted) return;
+        const pending = loadPart(index, controller.signal);
+        opening.set(index, pending);
+        pending.catch(() => { if (opening.get(index) === pending) opening.delete(index); });
+      };
+      const timer = setTimeout(() => warm(0), 550);
+      addEventListener('pagehide', () => {
+        clearTimeout(timer);
+        controller.abort();
+      }, {once:true});
+      addEventListener('scroll', () => { warm(0); warm(1); }, {once:true, passive:true});
+    }
+    const relevant = node => node instanceof HTMLVideoElement && node.matches(selector);
+    root.querySelectorAll(selector).forEach(prepare);
+    new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'attributes') {
+          if (relevant(record.target)) prepare(record.target);
+          continue;
+        }
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (relevant(node)) prepare(node);
+          else node.querySelectorAll('video').forEach(video => { if (relevant(video)) prepare(video); });
+        }
+        for (const node of record.removedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node instanceof HTMLVideoElement) sessions.get(node)?.stop();
+          else node.querySelectorAll('video').forEach(video => sessions.get(video)?.stop());
+        }
+      }
+    }).observe(root, {subtree:true, childList:true, attributes:true, attributeFilter:['src']});
+  }
+
+  if (document.getElementById('root')) attach();
+  else document.addEventListener('DOMContentLoaded', attach, {once:true});
+})();
+</script>
+</head>
   <body>
     <div id="root"></div>
   </body>
