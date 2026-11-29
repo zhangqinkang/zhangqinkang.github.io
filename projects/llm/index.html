@@ -445,8 +445,8 @@ function prepareColdAssets(resources, transfer, signal) {
 
 function fetchStartupResource(resource, transfer, signal, prefer = true) {
   const preferred = prefer && resource.preferred;
-  const sameOriginFirst = preferred && resource.safariOriginFirst &&
-    navigator.userAgent.includes('Safari') && !/Chrom(?:e|ium)|Android/i.test(navigator.userAgent);
+  const sameOriginFirst = preferred && (resource.originFirst || (resource.safariOriginFirst &&
+    navigator.userAgent.includes('Safari') && !/Chrom(?:e|ium)|Android/i.test(navigator.userAgent)));
   const request = new Request(sameOriginFirst ? resource.path : preferred || resource.path, {
     priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
   });
