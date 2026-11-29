@@ -147,7 +147,10 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
         if (controller.signal.aborted) cancelEarly();
         response = await early.response;
       }
-      response ??= await fetch(url, { ...options, signal: controller.signal });
+      if (!response) {
+        controller.signal.throwIfAborted();
+        response = await fetch(url, { ...options, signal: controller.signal });
+      }
       if (!response.ok) throw new Error('Portfolio resource unavailable');
       const bytes = await verifyPortfolioBytes(await collectPortfolioBytes(response, length => {
         lastProgress = performance.now();

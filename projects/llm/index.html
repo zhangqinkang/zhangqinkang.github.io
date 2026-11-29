@@ -42,15 +42,19 @@
   if(archive.pandaFrame)window.__portfolioEarlyPanda=archive;
   if(archive.motionViewport)window.__portfolioEarlyMotionViewport=archive.motionViewport;
   if(archive.mobileReference)window.__portfolioEarlyPandaMobileReference=archive.mobileReference;
-  const controller=new AbortController();
-  const deadline=setTimeout(()=>controller.abort(),8000);
-  const response=fetch(archive.preferred,{
-    priority:'high',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
-  }).catch(()=>null);
-  window.__portfolioEarlyArchive={url:new URL(archive.preferred,location.href).href,response,controller,deadline};
+  const startArchive=()=>{
+    const controller=new AbortController();
+    const deadline=setTimeout(()=>controller.abort(),8000);
+    const response=fetch(archive.preferred,{
+      priority:'high',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
+    }).catch(()=>null);
+    window.__portfolioEarlyArchive={url:new URL(archive.preferred,location.href).href,response,controller,deadline};
+    return response;
+  };
+  const response=archive.parallel ? null : startArchive();
   if(archive.recovery)setTimeout(()=>{
     if(!window.__portfolioNormalBoot&&typeof recoverStalledPortfolioEntry==='function'){
-      void recoverStalledPortfolioEntry(archive,response);
+      void recoverStalledPortfolioEntry(archive,response || startArchive());
     }
   },1100);
 })();
@@ -84,6 +88,7 @@ async function mountColdDocument(html, pending) {
   document.open();
   document.write(annotated);
   document.close();
+  window.__portfolioAttachCardPrefetch?.();
 
   if (HTMLScriptElement.supports?.('importmap')) {
     const imports = {};
@@ -337,7 +342,10 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
         if (controller.signal.aborted) cancelEarly();
         response = await early.response;
       }
-      response ??= await fetch(url, { ...options, signal: controller.signal });
+      if (!response) {
+        controller.signal.throwIfAborted();
+        response = await fetch(url, { ...options, signal: controller.signal });
+      }
       if (!response.ok) throw new Error('Portfolio resource unavailable');
       const bytes = await verifyPortfolioBytes(await collectPortfolioBytes(response, length => {
         lastProgress = performance.now();
@@ -423,10 +431,58 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
   const request = new Request(preferred || resource.path, {
     priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
   });
-  return transfer(request, preferred ? resource.path : resource.mirror, resource.digest,
-    preferred ? resource.hedgeDelay ?? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
-    preferred ? resource.reserve : undefined, preferred ? resource.sameOriginHedge : undefined)
-    .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
+  const fetchWhole = requestSignal => transfer(request, preferred ? resource.path : resource.mirror,
+    resource.digest, preferred ? resource.hedgeDelay ?? 1500 : 350, resource.pack, requestSignal,
+    preferred ? resource.size : 0, preferred ? resource.reserve : undefined,
+    preferred ? resource.sameOriginHedge : undefined)
+      .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
+  return preferred && resource.parts
+    ? fetchStartupParts(resource, transfer, signal, fetchWhole)
+    : fetchWhole(signal);
+}
+
+async function fetchStartupParts(resource, transfer, signal, fetchWhole) {
+  signal?.throwIfAborted();
+  const parts = new AbortController();
+  const whole = new AbortController();
+  const cancel = () => {
+    parts.abort();
+    whole.abort();
+  };
+  signal?.addEventListener('abort', cancel, {once:true});
+  let startWhole, fallbackTimer;
+  const fallback = new Promise(resolve => {
+    startWhole = resolve;
+    fallbackTimer = setTimeout(resolve, 2600);
+  }).then(() => fetchWhole(whole.signal));
+
+  const assembled = Promise.all(resource.parts.map(part => {
+    const request = new Request(part.preferred, {
+      priority:'high', credentials:'omit', referrerPolicy:'no-referrer',
+    });
+    return transfer(request, part.reserve, part.digest, 1150, undefined, parts.signal, part.size)
+      .then(({bytes}) => new Uint8Array(bytes));
+  })).then(async fragments => {
+    const archive = new Uint8Array(resource.size);
+    let offset = 0;
+    for (const fragment of fragments) {
+      archive.set(fragment, offset);
+      offset += fragment.length;
+    }
+    if (offset !== archive.length) throw new Error('Incomplete portfolio startup archive');
+    return {bytes:await verifyPortfolioBytes(archive.buffer, resource.digest), source:'parts'};
+  }).catch(error => {
+    startWhole();
+    throw error;
+  });
+
+  try {
+    return await Promise.any([assembled, fallback]);
+  } finally {
+    clearTimeout(fallbackTimer);
+    signal?.removeEventListener('abort', cancel);
+    cancel();
+  }
 }
 
 function preparePortfolioPandaFrame(resource) {
@@ -593,17 +649,22 @@ function preparePortfolioTqxHome(snapshot) {
 }
 const projectArchiveCache = 'portfolio-project-startup-v1';
 
-function warmPortfolioMobileReference(reference) {
-  if (!reference || window.__portfolioPreparedPandaReference) return;
+function warmPortfolioMobileReference(reference, navigationSignal) {
+  if (!reference || navigationSignal?.aborted || window.__portfolioPreparedPandaReference) return;
   const controller = new AbortController();
-  const deadline = setTimeout(() => controller.abort(), 4300);
+  const abort = () => controller.abort();
+  navigationSignal?.addEventListener('abort', abort, {once:true});
+  const deadline = setTimeout(abort, 4300);
   const request = new Request(reference.preferred, {
     priority:'low', credentials:'omit', referrerPolicy:'no-referrer',
   });
   const pending = racePortfolioBytes(request, reference.path, reference.digest, 220,
     null, controller.signal, 0, reference.reserve)
     .then(({bytes}) => bytes)
-    .finally(() => clearTimeout(deadline));
+    .finally(() => {
+      clearTimeout(deadline);
+      navigationSignal?.removeEventListener('abort', abort);
+    });
   window.__portfolioPreparedPandaReference = pending;
   pending.catch(() => {
     if (window.__portfolioPreparedPandaReference === pending) {
@@ -616,6 +677,7 @@ async function primeProjectArchive(archive, signal) {
   if (!window.caches || !archive?.preferred) return;
   const key = new URL(archive.path, location.origin);
   const stored = await caches.match(key, {cacheName: projectArchiveCache});
+  signal.throwIfAborted();
   if (stored?.headers.get('X-Portfolio-Archive') !== archive.digest) {
     const deadline = AbortSignal.any?.([signal, AbortSignal.timeout(5500)]) ?? signal;
     const response = await fetch(archive.preferred, {
@@ -632,12 +694,33 @@ async function primeProjectArchive(archive, signal) {
 
 function initializePortfolioCardWarmup(projectArchives, mobileReference) {
   if (!projectArchives) return;
+  let lifecycle = new AbortController();
+  window.__portfolioCardPrefetchSignal = timeout => {
+    const deadline = AbortSignal.timeout?.(timeout);
+    return deadline ? (AbortSignal.any?.([lifecycle.signal, deadline]) ?? deadline) : lifecycle.signal;
+  };
+  // Document replacement clears earlier listeners. Attach these to the mounted homepage.
+  window.__portfolioAttachCardPrefetch = () => {
+    const cancel = () => lifecycle.abort();
+    window.addEventListener('pagehide', cancel);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) lifecycle = new AbortController();
+    });
+    window.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.altKey || event.shiftKey) return;
+      const link = event.target?.closest?.('.jack-showcase-card a[href]');
+      if (!link || link.origin !== location.origin || link.target && link.target !== '_self' ||
+          !/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/.test(link.pathname)) return;
+      cancel();
+    });
+  };
   const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
   const prefetched=new Set();
   window.__portfolioWarmProject=(variant,signal)=>{
     const archive=projectArchives[variant];
     const page=destinations[variant.split('-')[0]];
-    if (variant === 'panda-mobile') warmPortfolioMobileReference(mobileReference);
+    if (variant === 'panda-mobile') warmPortfolioMobileReference(mobileReference, lifecycle.signal);
     if(archive&&page&&!navigator.serviceWorker?.controller&&!prefetched.has(page)&&HTMLScriptElement.supports?.('speculationrules')){
       prefetched.add(page);
       const rules=document.createElement('script');
@@ -645,7 +728,8 @@ function initializePortfolioCardWarmup(projectArchives, mobileReference) {
       rules.textContent=JSON.stringify({prefetch:[{urls:[page],eagerness:'immediate'}]});
       document.head.append(rules);
     }
-    return primeProjectArchive(archive,signal);
+    const pending = AbortSignal.any?.([lifecycle.signal, signal]) ?? signal;
+    return primeProjectArchive(archive,pending);
   };
 }
 function warmPortfolioScrollArtwork(artwork, key = '__portfolioEarlyArtwork') {
@@ -773,6 +857,7 @@ if(window.__portfolioEarlyPanda){
     document.open();
     document.write(html);
     document.close();
+    window.__portfolioAttachCardPrefetch?.();
   }
 
   try {
