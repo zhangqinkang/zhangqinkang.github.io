@@ -1,0 +1,1 @@
+import{by as h,j as o,J as s}from"./Dld_Q6gh.js";const r=()=>{const e=h(),a=s(()=>e.getChannel);return{currentChannel:a,updateChannel:n=>{e.setChannel(n)},onChannelChange:n=>{o(a,t=>{t&&n(t)})}}};export{r as u};
