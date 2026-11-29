@@ -256,14 +256,44 @@ function preparePortfolioTqxHome(snapshot) {
     document.write(html);
     document.close();
   };
-  function preserveResearchCube(preview) {
-    if (!preview) return;
-    const selector = 'img.product-stage__media';
+  function preserveHomeArtwork(artwork) {
+    const cube = 'img.product-stage__media';
+    const ribbonFallback = '.page1-bg-picture > img,.hero-title-bg-slice-picture > img';
+    const selector = 'img,source';
     const path = '/_nuxt/qube-research-cube.DXJxHew8.png';
+    const ribbonPath = '/_nuxt/hero-ribbon-bg.BFogS0k0.webp';
+    const transparent = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
+    const preview = artwork['/qube-research-mobile.webp'];
+    const arrowPath = 'https://oss.pandaaiquant.com/assets/imgs/home/Arrow down.svg';
+    const arrowUrl = new URL(arrowPath).href;
+    const arrow = artwork[arrowPath];
+    const ribbon = artwork[ribbonPath];
+    const wide = matchMedia('(min-width: 744px)');
     let ready, started = false;
     const repair = image => {
+      if (image instanceof HTMLSourceElement) {
+        const source = image.getAttribute('srcset');
+        if (ribbon && source?.endsWith(ribbonPath)) {
+          image.srcset = ribbon;
+        }
+        return;
+      }
       const source = image.getAttribute('src');
-      if (!source || (source !== preview && new URL(source, location.href).pathname !== path)) return;
+      if (!source) return;
+      if (arrow && image.src === arrowUrl) {
+        image.src = arrow;
+        return;
+      }
+      if (ribbon && source.endsWith(ribbonPath)) {
+        image.src = ribbon;
+        return;
+      }
+      if (ribbon && image.matches(ribbonFallback) && (source === transparent || source === ribbon)) {
+        const fallback = wide.matches ? ribbon : transparent;
+        if (source !== fallback) image.src = fallback;
+        return;
+      }
+      if (!preview || !image.matches(cube) || (source !== preview && !source.endsWith(path))) return;
       if (source !== preview) void loadOriginal();
       const next = ready || preview;
       if (source === next) return;
@@ -286,7 +316,7 @@ function preparePortfolioTqxHome(snapshot) {
         try {
           await full.decode();
           ready = full.src;
-          document.querySelectorAll(selector).forEach(repair);
+          document.querySelectorAll(cube).forEach(repair);
           return;
         } catch {}
       }
@@ -299,9 +329,10 @@ function preparePortfolioTqxHome(snapshot) {
           record.addedNodes.forEach(inspect);
         }
       }
-    }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['src']});
+    }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['src','srcset']});
     inspect(document.documentElement);
-    if (innerWidth > 820) void loadOriginal();
+    wide.addEventListener('change', () => inspect(document.documentElement));
+    if (preview && innerWidth > 820) void loadOriginal();
   }
   try {
     let prepared;
@@ -323,7 +354,7 @@ function preparePortfolioTqxHome(snapshot) {
       ' href="'+source+'">'
     ).join('');
     mount(snapshotHtml.replace(/<head\b[^>]*>/i, head => head + early), artwork);
-    preserveResearchCube(artwork['/qube-research-mobile.webp']);
+    preserveHomeArtwork(artwork);
   } catch {
     try {
       const url = 'https://design-ui-tqx.pages.dev/hk/';
