@@ -4,6 +4,7 @@
   const heroPoster = new Image();
   heroPoster.fetchPriority = 'high';
   heroPoster.src = previews['/marquee/panda-home-astronaut.webp'];
+  window.__portfolioPandaInlineHero = heroPoster.src;
   heroPoster.decode().catch(() => {});
 
   const pending = new WeakMap();
@@ -106,7 +107,7 @@
       .catch(() => {});
   }
 })();
-</script><script src="/__panda_full_viewport.js"></script><meta charset="utf-8"><base href="/panda-live/"><script>(()=>{const pandaEmbedParams=new URLSearchParams(location.search);document.documentElement.classList.toggle('panda-mobile-embed',pandaEmbedParams.has('mobile')||pandaEmbedParams.get('embed')==='source-mobile');document.documentElement.classList.toggle('panda-v3-screen-visual',pandaEmbedParams.has('embed'))})();</script><script type="module" src="/panda-live/embed-scan.js?v=1b6299e9bc95"></script><style>
+</script><script src="/__panda_full_viewport.js"></script><meta charset="utf-8"><base href="/panda-live/"><script>(()=>{const pandaEmbedParams=new URLSearchParams(location.search);document.documentElement.classList.toggle('panda-mobile-embed',pandaEmbedParams.has('mobile')||pandaEmbedParams.get('embed')==='source-mobile');document.documentElement.classList.toggle('panda-v3-screen-visual',pandaEmbedParams.has('embed'))})();</script><script type="module" src="/panda-live/embed-scan.js?v=ec79d6fce64d"></script><style>
 html,body{overscroll-behavior:contain}
 .panda-mobile-embed .scanning-canvas{display:none!important}
 .panda-embedded-scan{position:absolute;inset:0;z-index:1;width:100%;height:100%;opacity:0;pointer-events:none}

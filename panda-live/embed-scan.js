@@ -250,7 +250,9 @@ const revealSourcePage = async () => {
   })
   const heroImage = await findHero()
   const localHero = '/marquee/panda-home-astronaut.webp'
-  if (!window.__portfolioScanFirst && heroImage.getAttribute('src') !== localHero) heroImage.src = localHero
+  const mountedHero = heroImage.getAttribute('src')
+  if (!window.__portfolioScanFirst && mountedHero !== localHero &&
+      mountedHero !== window.__portfolioPandaInlineHero) heroImage.src = localHero
   if (!heroImage.complete) {
     try { await heroImage.decode() } catch {}
   }
