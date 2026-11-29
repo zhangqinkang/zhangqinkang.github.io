@@ -35,6 +35,9 @@
     const link = card.querySelector('a[href]');
     const project = link?.origin === location.origin && Object.hasOwn(projects, link.pathname.split('/')[2])
       ? projects[link.pathname.split('/')[2]] : null;
+    if (project === 'tqx' && !navigator.connection?.saveData) {
+      dispatchEvent(new Event('portfolio-tqx-intent'));
+    }
     if (!project || warmed.has(project) || navigator.connection?.saveData) return;
     const mobile = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
     const entry = project === 'tqx' ? project : project + (mobile ? '-mobile' : '-desktop');
