@@ -447,7 +447,24 @@ function prepareMotionViewportClips(resource) {
     .catch(() => { delete window.__portfolioMotionViewportRequest; });
 }
 
+const homeArchiveSessionKey = 'portfolio-home-startup-bytes';
+
+function canUseHomeArchiveSession(archive) {
+  return archive.path.startsWith('/__entries/home-') && navigator.userAgent.includes('Safari') &&
+    !/Chrome|Chromium|Edg|Android/i.test(navigator.userAgent);
+}
+
 async function readProjectArchive(archive, verify) {
+  if (canUseHomeArchiveSession(archive)) {
+    try {
+      const saved = sessionStorage.getItem(homeArchiveSessionKey);
+      if (saved?.startsWith(archive.digest + ':')) {
+        const encoded = saved.slice(archive.digest.length + 1);
+        const bytes = Uint8Array.fromBase64?.(encoded) ?? Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+        return {bytes:await verify(bytes.buffer, archive.digest), source:'session'};
+      }
+    } catch {}
+  }
   if (!window.caches) return null;
   try {
     const key = new URL(archive.path, location.origin);
@@ -458,14 +475,28 @@ async function readProjectArchive(archive, verify) {
 }
 
 function rememberVerifiedHomeArchive(archive, bytes, source) {
-  if (source === 'prepared' || !window.caches || !archive.path.startsWith('/__entries/home-')) return;
+  if (source === 'prepared' || source === 'session' || !archive.path.startsWith('/__entries/home-')) return;
+  const markReady = () => {
+    try { sessionStorage.setItem(archive.path,archive.digest); } catch {}
+  };
+  // In WebKit a new document can keep its tab session while losing CacheStorage.
+  if (canUseHomeArchiveSession(archive)) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const encoded = reader.result.slice(reader.result.indexOf(',') + 1);
+        sessionStorage.setItem(homeArchiveSessionKey, archive.digest + ':' + encoded);
+        markReady();
+      } catch {}
+    };
+    reader.readAsDataURL(new Blob([bytes], {type:'application/gzip'}));
+  }
+  if (!window.caches) return;
   const key = new URL(archive.path, location.origin);
   const response = new Response(bytes, {headers:{'X-Portfolio-Archive':archive.digest}});
   void caches.open(projectArchiveCache)
     .then(cache => cache.put(key,response))
-    .then(() => {
-      try { sessionStorage.setItem(archive.path,archive.digest); } catch {}
-    })
+    .then(markReady)
     .catch(() => {});
 }
 
