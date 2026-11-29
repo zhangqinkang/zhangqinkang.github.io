@@ -252,11 +252,10 @@ function preparePortfolioTqxHome(snapshot) {
     let prepared;
     try { prepared = parent.__portfolioTqxHome; } catch {}
     const html = prepared?.digest === snapshot.digest ? prepared.html : preparePortfolioTqxHome(snapshot);
-    // Firefox can defer lazy inline images until a scaled iframe has
-    // already scrolled them into the viewer. Decode the three original
-    // institutional icons from startup alongside their existing markup.
+    // Firefox can defer lazy images until a scaled iframe has scrolled
+    // them into view. Use the snapshot and archived market art eagerly.
     const snapshotHtml = (await html).replace(
-      /<img\b(?=[^>]*\bsrc="data:image\/webp;base64,)(?=[^>]*\bwidth="160")(?=[^>]*\bheight="160")[^>]*>/g,
+      /<img\b[^>]*(?:\bsrc="data:image\/[^"]+"|\bclass="page5-card-cover-img")[^>]*>/g,
       image => image.replace('loading="lazy"', 'loading="eager"')
     );
     mount(snapshotHtml);
