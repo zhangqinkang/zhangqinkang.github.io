@@ -31,6 +31,8 @@ const displayScale=()=>{
  if(v.hasAttribute('src'))v.src=playable};
  videos.forEach(selectSource);
  const clipTransfers=new Map();
+ const galleryUpgrades=[];
+ let activeGalleryUpgrades=0;
  const exactGallerySource='https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff';
  const rawGallerySource='https://raw.githubusercontent.com/zhangqinkang/zhangqinkang.github.io/34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff';
 
@@ -45,14 +47,14 @@ const displayScale=()=>{
    } catch {}
  }
 
- function loadGalleryClip(source) {
+ function loadGalleryClip(source, deadlineMs=6500) {
    if(source.startsWith('data:'))return Promise.resolve(source);
    const address=new URL(source,document.baseURI);
    const existing=clipTransfers.get(address.href);
    if(existing)return existing;
    const pending=(async()=>{
      const controller=new AbortController();
-     const deadline=setTimeout(()=>controller.abort(),6500);
+     const deadline=setTimeout(()=>controller.abort(),deadlineMs);
      const timers=[];
      const hedge=(url,delay)=>new Promise(resolve=>{timers.push(setTimeout(resolve,delay));})
        .then(()=>fetchBytes(url));
@@ -70,8 +72,8 @@ const displayScale=()=>{
        if(address.hostname!=='zhangqinkang.github.io')return await fetchBytes(address);
        return await Promise.any([
          fetchBytes(exactGallerySource+address.pathname),
-         hedge(address,400),
-         hedge(rawGallerySource+address.pathname,950),
+         hedge(address,deadlineMs>6500?1200:400),
+         hedge(rawGallerySource+address.pathname,deadlineMs>6500?2400:950),
        ]);
      }finally{
        clearTimeout(deadline);
@@ -80,7 +82,33 @@ const displayScale=()=>{
      }
    })();
    clipTransfers.set(address.href,pending);
+   pending.catch(()=>{
+     if(clipTransfers.get(address.href)===pending)clipTransfers.delete(address.href);
+   });
    return pending;
+ }
+
+ function drainGalleryUpgrades() {
+   while(activeGalleryUpgrades<2&&galleryUpgrades.length){
+     const upgrade=galleryUpgrades.shift();
+     if(!upgrade.video.isConnected)continue;
+     activeGalleryUpgrades++;
+     loadGalleryClip(upgrade.source,18000).then(
+       prepared=>upgradeGalleryClip(upgrade.video,prepared),
+       ()=>{
+         if(upgrade.retries&&upgrade.video.isConnected){
+           upgrade.retries--;
+           setTimeout(()=>{
+             galleryUpgrades.push(upgrade);
+             drainGalleryUpgrades();
+           },1500);
+         }
+       },
+     ).finally(()=>{
+       activeGalleryUpgrades--;
+       drainGalleryUpgrades();
+     });
+   }
  }
 
  function prepareClip(video) {
@@ -92,7 +120,8 @@ const displayScale=()=>{
    if(viewport){
      video.src=viewport;
      setTimeout(()=>{
-       if(video.isConnected)loadGalleryClip(source).then(prepared=>upgradeGalleryClip(video,prepared),()=>{});
+       galleryUpgrades.push({video,source,retries:1});
+       drainGalleryUpgrades();
      },750);
      return;
    }

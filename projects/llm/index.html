@@ -580,15 +580,15 @@ function initializePortfolioCardWarmup(projectArchives) {
     return primeProjectArchive(archive,signal);
   };
 }
-function warmPortfolioScrollArtwork(artwork) {
-  if (!artwork || window.__portfolioEarlyArtwork?.url === artwork.path) return;
+function warmPortfolioScrollArtwork(artwork, key = '__portfolioEarlyArtwork') {
+  if (!artwork || window[key]?.url === artwork.path) return;
   const original = new Request(artwork.preferred, {
     priority:'low', credentials:'omit', referrerPolicy:'no-referrer',
   });
   const request = racePortfolioBytes(original, artwork.path, artwork.digest, 320, null, null, 0, artwork.reserve)
     .then(({bytes}) => new Response(bytes));
   request.catch(() => {});
-  window.__portfolioEarlyArtwork = {url:artwork.path, request};
+  window[key] = {url:artwork.path, request};
 }
 
 
@@ -596,6 +596,7 @@ initializePortfolioCardWarmup(null);
 warmPortfolioScrollArtwork(window.__portfolioEarlyScrollArtwork);
 prepareMotionViewportClips(window.__portfolioEarlyMotionViewport);
 if(window.__portfolioEarlyPanda){
+  warmPortfolioScrollArtwork(window.__portfolioEarlyPanda.pandaField,'__portfolioEarlyPandaField');
   preparePortfolioPandaFrame(window.__portfolioEarlyPanda.pandaFrame);
   installPortfolioPandaScan(window.__portfolioEarlyPanda.pandaScan);
 }
@@ -607,6 +608,7 @@ if(window.__portfolioEarlyPanda){
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const selected=variants[mobile&&variants.length===2?1:0];
   warmPortfolioScrollArtwork(selected.scrollArtwork);
+  warmPortfolioScrollArtwork(selected.pandaField,'__portfolioEarlyPandaField');
   const serviceWorker=navigator.serviceWorker;
   if(selected.tqxHome&&innerWidth>820){
     void preparePortfolioTqxHome(selected.tqxHome);
@@ -641,7 +643,7 @@ if(window.__portfolioEarlyPanda){
   entryKey.searchParams.set('entry-v',selected.digest.slice(0,16));
   const cachedEntry=startIndividual.then(()=>{
     transfer?.signal.throwIfAborted();
-    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-f118d7ee709c3b0c"}).catch(()=>null):null;
+    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-458d7bc3f21c266f"}).catch(()=>null):null;
   });
   window.__portfolioEntryDocument=cachedEntry.then(cached=>cached
       ? cached.arrayBuffer().then(bytes=>({bytes,cached:true}))
@@ -649,7 +651,7 @@ if(window.__portfolioEarlyPanda){
     .then(({bytes,cached})=>{
       if(window.caches&&!cached){
         const original=new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}});
-        caches.open("portfolio-original-entries-f118d7ee709c3b0c").then(cache=>cache.put(entryKey,original)).catch(()=>{});
+        caches.open("portfolio-original-entries-458d7bc3f21c266f").then(cache=>cache.put(entryKey,original)).catch(()=>{});
       }
       return bytes;
     })
