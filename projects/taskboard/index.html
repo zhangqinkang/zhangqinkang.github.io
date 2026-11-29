@@ -411,7 +411,7 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
     priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
   });
   return transfer(request, preferred ? resource.path : resource.mirror, resource.digest,
-    preferred ? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
+    preferred ? resource.hedgeDelay ?? 1500 : 350, resource.pack, signal, preferred ? resource.size : 0,
     preferred ? resource.reserve : undefined)
     .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
 }
@@ -575,7 +575,7 @@ if(window.__portfolioEarlyPanda){
   entryKey.searchParams.set('entry-v',selected.digest.slice(0,16));
   const cachedEntry=startIndividual.then(()=>{
     transfer?.signal.throwIfAborted();
-    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-22ced7389629668a"}).catch(()=>null):null;
+    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-6172efa97f17e96b"}).catch(()=>null):null;
   });
   window.__portfolioEntryDocument=cachedEntry.then(cached=>cached
       ? cached.arrayBuffer().then(bytes=>({bytes,cached:true}))
@@ -583,7 +583,7 @@ if(window.__portfolioEarlyPanda){
     .then(({bytes,cached})=>{
       if(window.caches&&!cached){
         const original=new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}});
-        caches.open("portfolio-original-entries-22ced7389629668a").then(cache=>cache.put(entryKey,original)).catch(()=>{});
+        caches.open("portfolio-original-entries-6172efa97f17e96b").then(cache=>cache.put(entryKey,original)).catch(()=>{});
       }
       return bytes;
     })

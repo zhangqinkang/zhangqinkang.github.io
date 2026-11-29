@@ -268,12 +268,17 @@ void main () {
   if (!navigator.userAgent.includes('Android') || !window.Worker || !canvas.transferControlToOffscreen) return null;
   const display = canvas.cloneNode(false);
   display.style.visibility = 'hidden';
-  let worker, surface;
+  const archivedWorker = document.getElementById('portfolio-fluid-worker')?.textContent;
+  let worker, surface, preparedURL;
   try {
-    worker = new Worker('/assets/pages-portfolio-fluid-worker.js');
+    if (archivedWorker) {
+      preparedURL = URL.createObjectURL(new Blob([archivedWorker], {type:'text/javascript'}));
+    }
+    worker = new Worker(preparedURL || '/assets/pages-portfolio-fluid-worker.js');
     surface = display.transferControlToOffscreen();
   } catch {
     worker?.terminate();
+    if (preparedURL) URL.revokeObjectURL(preparedURL);
     return null;
   }
 
@@ -288,6 +293,7 @@ void main () {
     removeEventListener('resize', resize);
     removeEventListener('scroll', scroll);
     worker.terminate();
+    if (preparedURL) URL.revokeObjectURL(preparedURL);
     display.remove();
   };
   const fail = () => {
