@@ -138,9 +138,11 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     try {
       arm(5500);
       let response;
-      const early = globalThis.__portfolioEarlyArchive;
+      const queued = source === 'origin' && globalThis.__portfolioEarlyArchiveParts?.get(url.url);
+      const early = queued || globalThis.__portfolioEarlyArchive;
       if (source === 'origin' && early && early.url === url.url) {
-        delete globalThis.__portfolioEarlyArchive;
+        if (queued) globalThis.__portfolioEarlyArchiveParts.delete(url.url);
+        else delete globalThis.__portfolioEarlyArchive;
         clearTimeout(early.deadline);
         const cancelEarly = () => early.controller.abort();
         controller.signal.addEventListener('abort', cancelEarly, {once:true});

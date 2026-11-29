@@ -42,18 +42,32 @@
   if(archive.pandaFrame)window.__portfolioEarlyPanda=archive;
   if(archive.motionViewport)window.__portfolioEarlyMotionViewport=archive.motionViewport;
   if(archive.mobileReference)window.__portfolioEarlyPandaMobileReference=archive.mobileReference;
-  const startArchive=()=>{
+  const start=url=>{
     const controller=new AbortController();
     const deadline=setTimeout(()=>controller.abort(),8000);
-    const response=fetch(archive.preferred,{
+    const response=fetch(url,{
       priority:'high',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
     }).catch(()=>null);
-    window.__portfolioEarlyArchive={url:new URL(archive.preferred,location.href).href,response,controller,deadline};
-    return response;
+    return {url:new URL(url,location.href).href,response,controller,deadline};
   };
+  const startArchive=()=>{
+    const entry=start(archive.preferred);
+    window.__portfolioEarlyArchive=entry;
+    return entry.response;
+  };
+  if(archive.partPrefetch){
+    window.__portfolioEarlyArchiveParts=new Map(archive.partPrefetch.map(url=>[url,start(url)]));
+  }
   const response=archive.parallel ? null : startArchive();
   if(archive.recovery)setTimeout(()=>{
     if(!window.__portfolioNormalBoot&&typeof recoverStalledPortfolioEntry==='function'){
+      if(window.__portfolioEarlyArchiveParts){
+        for (const part of window.__portfolioEarlyArchiveParts.values()){
+          clearTimeout(part.deadline);
+          part.controller.abort();
+        }
+        delete window.__portfolioEarlyArchiveParts;
+      }
       void recoverStalledPortfolioEntry(archive,response || startArchive());
     }
   },1100);
@@ -333,9 +347,11 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
     try {
       arm(5500);
       let response;
-      const early = globalThis.__portfolioEarlyArchive;
+      const queued = source === 'origin' && globalThis.__portfolioEarlyArchiveParts?.get(url.url);
+      const early = queued || globalThis.__portfolioEarlyArchive;
       if (source === 'origin' && early && early.url === url.url) {
-        delete globalThis.__portfolioEarlyArchive;
+        if (queued) globalThis.__portfolioEarlyArchiveParts.delete(url.url);
+        else delete globalThis.__portfolioEarlyArchive;
         clearTimeout(early.deadline);
         const cancelEarly = () => early.controller.abort();
         controller.signal.addEventListener('abort', cancelEarly, {once:true});
@@ -456,13 +472,9 @@ async function fetchStartupParts(resource, transfer, signal, fetchWhole) {
     fallbackTimer = setTimeout(resolve, 2600);
   }).then(() => fetchWhole(whole.signal));
 
-  const assembled = Promise.all(resource.parts.map(part => {
-    const request = new Request(part.preferred, {
-      priority:'high', credentials:'omit', referrerPolicy:'no-referrer',
-    });
-    return transfer(request, part.local, part.digest, 1150, undefined, parts.signal, part.size, part.reserve, 950)
-      .then(({bytes}) => new Uint8Array(bytes));
-  })).then(async fragments => {
+  const assembled = Promise.all(resource.parts.map(part =>
+    fetchStartupPart(part, transfer, parts.signal).then(({bytes}) => new Uint8Array(bytes))
+  )).then(async fragments => {
     const archive = new Uint8Array(resource.size);
     let offset = 0;
     for (const fragment of fragments) {
@@ -481,6 +493,49 @@ async function fetchStartupParts(resource, transfer, signal, fetchWhole) {
   } finally {
     clearTimeout(fallbackTimer);
     signal?.removeEventListener('abort', cancel);
+    cancel();
+  }
+}
+
+async function fetchStartupPart(part, transfer, signal) {
+  const options = {priority:'high', credentials:'omit', referrerPolicy:'no-referrer'};
+  const request = new Request(part.preferred, options);
+  const alternate = part.localFirst ? part.local : part.failover;
+  if (!part.local) {
+    return transfer(request, alternate, part.digest, 1150, undefined, signal, part.size, part.reserve, 950);
+  }
+
+  signal.throwIfAborted();
+  const mirrors = new AbortController();
+  const fallback = new AbortController();
+  const cancel = () => {
+    mirrors.abort();
+    fallback.abort();
+  };
+  signal.addEventListener('abort', cancel, {once:true});
+  const fallbackURL = part.localFirst ? part.failover : part.local;
+  let startFallback, fallbackTimer, fallbackDeadline;
+  const delayed = new Promise(resolve => {
+    startFallback = resolve;
+    fallbackTimer = setTimeout(resolve, 2000);
+  }).then(async () => {
+    fallback.signal.throwIfAborted();
+    fallbackDeadline = setTimeout(() => fallback.abort(), 5500);
+    const response = await fetch(fallbackURL, {...options, signal:fallback.signal});
+    if (!response.ok) throw new Error('Portfolio startup part unavailable');
+    return {bytes:await verifyPortfolioBytes(await response.arrayBuffer(), part.digest)};
+  });
+  const direct = transfer(request, alternate, part.digest,
+    1150, undefined, mirrors.signal, part.size, part.reserve, 950).catch(error => {
+      startFallback();
+      throw error;
+    });
+  try {
+    return await Promise.any([direct, delayed]);
+  } finally {
+    clearTimeout(fallbackTimer);
+    clearTimeout(fallbackDeadline);
+    signal.removeEventListener('abort', cancel);
     cancel();
   }
 }
