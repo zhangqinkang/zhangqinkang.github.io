@@ -8,6 +8,8 @@ function loadPandaReferencePlayer(path) {
 }
 
 async function loadPandaReferencePlayerOnce(path) {
+  const prepared = await window.__portfolioPreparedPandaReference?.catch(() => null);
+  if (prepared) return importPreparedReference(prepared);
   const controller = new AbortController();
   const deadline = setTimeout(() => controller.abort(), 6500);
   let hedge, edge;
@@ -31,17 +33,21 @@ async function loadPandaReferencePlayerOnce(path) {
     const sooner = new Promise(resolve => { edge = setTimeout(resolve, 175); })
       .then(() => verifiedPlayer(reserve.replace('//testingcf.', '//gcore.')));
     const bytes = await Promise.any([verifiedPlayer(url), sooner, alternate]);
-    const module = URL.createObjectURL(new Blob([bytes], {type:'text/javascript'}));
-    try {
-      return await import(module);
-    } finally {
-      URL.revokeObjectURL(module);
-    }
+    return importPreparedReference(bytes);
   } finally {
     clearTimeout(hedge);
     clearTimeout(edge);
     clearTimeout(deadline);
     controller.abort();
+  }
+}
+
+async function importPreparedReference(bytes) {
+  const module = URL.createObjectURL(new Blob([bytes], {type:'text/javascript'}));
+  try {
+    return await import(module);
+  } finally {
+    URL.revokeObjectURL(module);
   }
 }
 
