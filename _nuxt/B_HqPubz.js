@@ -1,0 +1,1 @@
+import{bu as e,bt as a,ar as r}from"./Cmzx2LEq.js";const{addToast:o}=r(),s=t=>t.code==="0"?t:(o(t.msgKey,{type:"default",position:"top-center"},!0),null),n=t=>a("/tqxApi/user/track/click",{eventKey:t}),p={trackClick:n,updateAvatar(t){return e("/tqxApi/user/avatar/upload",t,{headers:{"Content-Type":"multipart/form-data"}}).then(s)}};export{p as u};

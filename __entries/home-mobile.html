@@ -326,6 +326,39 @@
 </script><style>.tqx-opening .tqx-cover-poster:not([src^="data:"]){background:var(--portfolio-tqx-cover) center / cover no-repeat}</style><style>.match-frame-layer[data-portfolio-live-poster]::before{content:"";position:absolute;left:0;top:var(--arena-poster-top);width:var(--arena-poster-width);height:var(--arena-poster-height);transform:var(--arena-poster-transform);transform-origin:top left;background:var(--arena-poster-image) center/100% 100% no-repeat;pointer-events:none}.match-frame-layer[data-portfolio-live-poster]:has(>video[data-live-ready="true"])::before{visibility:hidden}</style><script>(() => {
   const posters = {"desktop":"/__entries/llm-arena-desktop-poster.webp","phone":"/__entries/llm-arena-phone-poster.webp"};
   const selector = 'video[data-live-arena]';
+  const prepared = new WeakSet();
+  const mirror = 'https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff';
+
+  function preparePlayback(video, source) {
+    if (location.hostname !== 'zhangqinkang.github.io' || prepared.has(video)) return;
+    prepared.add(video);
+    const controller = new AbortController();
+    let finish, timeout;
+    const stop = () => {
+      clearTimeout(finish);
+      clearTimeout(timeout);
+      controller.abort();
+      video.removeEventListener('timeupdate', played);
+    };
+    const played = () => {
+      if (video.currentTime > 0) stop();
+    };
+    video.addEventListener('timeupdate', played);
+    finish = setTimeout(async () => {
+      if (!video.isConnected || video.currentTime > 0) { stop(); return; }
+      timeout = setTimeout(stop, 7000);
+      try {
+        const response = await fetch(mirror + source, {
+          priority:'low', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal,
+        });
+        if (!response.ok) return;
+        const bytes = await response.arrayBuffer();
+        if (!video.isConnected || video.currentTime > 0 || video.getAttribute('src') !== source) return;
+        video.src = URL.createObjectURL(new Blob([bytes], {type:'video/mp4'}));
+        void video.play().catch(() => {});
+      } catch {} finally { stop(); }
+    }, 300);
+  }
 
   function setPoster(video) {
     const layer = video.closest('.match-frame-layer[data-stage-id="live"]');
@@ -335,6 +368,7 @@
       : source === '/projects/llm/preview-motion/live-phone-v1.mp4' ? posters.phone
         : null;
     if (!poster) return;
+    preparePlayback(video, source);
     if (video.getAttribute('poster') !== poster) video.poster = poster;
     layer.dataset.portfolioLivePoster = '';
     for (const property of ['width', 'height', 'top', 'transform']) {

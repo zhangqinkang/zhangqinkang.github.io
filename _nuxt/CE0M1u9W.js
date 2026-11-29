@@ -1,0 +1,1 @@
+function t(e){if(typeof e!="string")return"";const r=e.trim();return/^(?:null|undefined)$/i.test(r)?"":r}function n(e){if(typeof window>"u")return;const r=t(e);r?localStorage.setItem("userAvatarUrl",r):localStorage.removeItem("userAvatarUrl")}export{t as n,n as s};
