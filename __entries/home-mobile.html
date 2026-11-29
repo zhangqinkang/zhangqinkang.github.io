@@ -326,44 +326,185 @@
 </script><style>.tqx-opening .tqx-cover-poster:not([src^="data:"]){background:var(--portfolio-tqx-cover) center / cover no-repeat}</style><style>.match-frame-layer[data-portfolio-live-poster]::before{content:"";position:absolute;left:0;top:var(--arena-poster-top);width:var(--arena-poster-width);height:var(--arena-poster-height);transform:var(--arena-poster-transform);transform-origin:top left;background:var(--arena-poster-image) center/100% 100% no-repeat;pointer-events:none}.match-frame-layer[data-portfolio-live-poster]:has(>video[data-live-ready="true"])::before{visibility:hidden}</style><script>(() => {
   const posters = {"desktop":"/__entries/llm-arena-desktop-poster.webp","phone":"/__entries/llm-arena-phone-poster.webp"};
   const selector = 'video[data-live-arena]';
-  const prepared = new WeakSet();
-  const mirror = 'https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff';
+  const prepared = new WeakMap();
+  const mirrors = [
+    'https://testingcf.jsdelivr.net',
+    'https://gcore.jsdelivr.net',
+  ];
+  const release = '/gh/zhangqinkang/zhangqinkang.github.io@34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff';
 
-  function preparePlayback(video, source) {
-    if (location.hostname !== 'zhangqinkang.github.io' || prepared.has(video)) return;
-    prepared.add(video);
-    const controller = new AbortController();
-    let finish, timeout;
-    const stop = () => {
-      clearTimeout(finish);
-      clearTimeout(timeout);
-      controller.abort();
-      video.removeEventListener('timeupdate', played);
+  const clips = {"release":"/gh/zhangqinkang/zhangqinkang.github.io@d689187b6f933566af2ad98a7c0ec363aa8470b4","/projects/llm/preview-motion/live-desktop-v1.mp4":{"path":"/__entries/llm-fragments/live-desktop-v1.mp4","codec":"avc1.4d401f","groups":[[0,168511,"a0ccb74851967444ea8caee172e05a1d05ab6c93df93919e30368beaa576e63d"],[168512,420487,"737e158d013d91ff2b0345958e3cbc30fc0d6aaab767ed197a880c7595b50289"],[420488,657651,"6f1a95b74175b32bd36ecfc7c49a3f05190a5e7dd561e3143c3b2bca02ad3e32"],[657652,911745,"a8ba3d2897629256b1d1d2a81203d34ac69160e022253f0be2a6c0f543650577"],[911746,1135536,"07284e6a3584542fcb344cfa0f58636aa3e3f7876d144ffb8ce9782aad44e20d"],[1135537,1392175,"430adf7c485b16fee9d6b3f31f26177f0790acdba9d65ccf9cd5acab2bddcf10"],[1392176,1627268,"d0e5892fca998244caa2e79c42195e4b74f12f070775db2d8f4a134873d333e2"],[1627269,1862088,"27f645337c598eaa228ae5e778a5be329198662cdb2220c0e25c08f9f1d084c1"],[1862089,2095733,"27faff4aa05e0deb3cef8d75961150804af63bb2a3774991001903d475a534e8"],[2095734,2329606,"f975b7dda0e8093e7dd85d601c8f6c3d610a786c69c5f7099d85abeee53c0812"],[2329607,2574723,"72c5e21aa76c1728a054c2e5661caa1fb45086f46dc23cf6fd61391b459cda40"],[2574724,2829187,"2d19e4bf35577cf5100441bcc7e43e6a5acd93ec40de46f48995f7f2e5eff22f"],[2829188,3056679,"a522c90a2ab3bb400548b3bf57cebb58deafe797c11eba45608c0fb39483ffec"],[3056680,3188486,"e7343ad64f3ce76beacc6fbbfb7600d1aaf64d9e93d7b9fb9ae8e4f11c745c7c"]]},"/projects/llm/preview-motion/live-phone-v1.mp4":{"path":"/__entries/llm-fragments/live-phone-v1.mp4","codec":"avc1.4d401f","groups":[[0,110222,"075453023bc6e81b755eb38d5c5eba0087232e91e1c164767a593a762e72327d"],[110223,350795,"535d274a982898b70105918105888f4ddc735e1679fd2905ee5c28c38b10e493"],[350796,576033,"178b2a3762edc5d5c959a5f8cc9b1ff9aa9917438dbfa532abcbba9186fbb7f7"],[576034,807040,"2aa6ff349319d98f6b2a4eceb4faf444bbd35dc9b4ccb43b9f3f67504fac44bd"],[807041,1040834,"df685b8d0282c1da74e5ad6588f911d913bb53caa05c286ef90b2140bde03101"],[1040835,1269757,"8562dbf75955b80cadf0ce0d0112daa274e5c2cfbe46784876bd94236029bfe3"],[1269758,1492333,"4aa5969506e23090932fa4b9cb1df21b93f5c9aec12b1513b57e467b7724c80c"],[1492334,1644880,"0e3b209acd6a826784e9b2a7453754c5667c378b5c0e56fcb3b4c87f91d046f2"]]}};
+  const mediaMirrors = [
+    'https://testingcf.jsdelivr.net',
+    'https://gcore.jsdelivr.net',
+  ];
+
+  async function verifiedRange(clip, [start, end, digest], signal, priority) {
+    const transfer = new AbortController();
+    const stop = () => transfer.abort(signal.reason);
+    signal.addEventListener('abort', stop, {once:true});
+    const timer = setTimeout(() => transfer.abort(), 10000);
+    const options = {
+      headers: {Range: 'bytes=' + start + '-' + end},
+      signal: transfer.signal, credentials: 'omit', referrerPolicy: 'no-referrer', priority,
     };
-    const played = () => {
-      if (video.currentTime > 0) stop();
+    const read = async host => {
+      const response = await fetch(host + clips.release + clip.path, options);
+      if (response.status !== 206) throw new Error('Video range unavailable');
+      const bytes = await response.arrayBuffer();
+      if (bytes.byteLength !== end - start + 1) throw new Error('Incomplete video range');
+      const hash = await crypto.subtle.digest('SHA-256', bytes);
+      const hex = Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2,'0')).join('');
+      if (hex !== digest) throw new Error('Video range differs from the original');
+      return bytes;
     };
-    video.addEventListener('timeupdate', played);
-    finish = setTimeout(async () => {
-      if (!video.isConnected || video.currentTime > 0) { stop(); return; }
-      timeout = setTimeout(stop, 7000);
+    let backup;
+    try {
+      signal.throwIfAborted();
+      const first = read(mediaMirrors[0]);
+      const second = new Promise((resolve, reject) => {
+        let started = false;
+        const startBackup = () => {
+          if (started) return;
+          started = true;
+          clearTimeout(backup);
+          read(mediaMirrors[1]).then(resolve,reject);
+        };
+        backup = setTimeout(startBackup, start ? 950 : 500);
+        first.catch(startBackup);
+      });
+      return await Promise.any([first,second]);
+    } finally {
+      signal.removeEventListener('abort', stop);
+      clearTimeout(backup);
+      clearTimeout(timer);
+      transfer.abort();
+    }
+  }
+
+  function appendFragment(buffer, bytes, signal) {
+    return new Promise((resolve, reject) => {
+      const events = new AbortController();
+      const end = callback => event => {
+        events.abort();
+        signal.removeEventListener('abort', cancelled);
+        callback(event);
+      };
+      const cancelled = end(() => reject(signal.reason));
+      signal.addEventListener('abort', cancelled, {once:true});
+      buffer.addEventListener('updateend', end(resolve), {once:true,signal:events.signal});
+      buffer.addEventListener('error', end(() => reject(new Error('Video fragment cannot be decoded'))),
+        {once:true,signal:events.signal});
       try {
-        const response = await fetch(mirror + source, {
-          priority:'low', credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal,
-        });
-        if (!response.ok) return;
-        const bytes = await response.arrayBuffer();
-        if (!video.isConnected || video.currentTime > 0 || video.getAttribute('src') !== source) return;
-        video.src = URL.createObjectURL(new Blob([bytes], {type:'video/mp4'}));
-        void video.play().catch(() => {});
-      } catch {} finally { stop(); }
-    }, 300);
+        signal.throwIfAborted();
+        buffer.appendBuffer(bytes);
+      } catch (error) { end(reject)(error); }
+    });
+  }
+
+  function prepareFragments(video, source, fallback) {
+    const clip = clips[source];
+    if (!clip || !window.MediaSource || !globalThis.crypto?.subtle ||
+        !/Chrome|Chromium/.test(navigator.userAgent)) { fallback(); return; }
+    const type = 'video/mp4; codecs="' + clip.codec + '"';
+    if (!MediaSource.isTypeSupported(type)) { fallback(); return; }
+
+    const media = new MediaSource();
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const objectURL = URL.createObjectURL(media);
+    const release = () => {
+      clearTimeout(opening);
+      controller.abort();
+      URL.revokeObjectURL(objectURL);
+      video.removeEventListener('error', recover);
+    };
+    const recover = () => {
+      if (signal.aborted || !video.isConnected || video.getAttribute('src') !== objectURL) return;
+      release();
+      fallback();
+    };
+    const opening = setTimeout(recover, 4000);
+    video.addEventListener('error', recover);
+    media.addEventListener('sourceclose', release, {once:true});
+    media.addEventListener('sourceopen', async () => {
+      clearTimeout(opening);
+      try {
+        URL.revokeObjectURL(objectURL);
+        const buffer = media.addSourceBuffer(type);
+        const pending = new Map();
+        function load(index) {
+          if (index >= clip.groups.length) return;
+          const bytes = verifiedRange(clip, clip.groups[index], signal, index === 0 ? 'high' : 'auto');
+          bytes.catch(() => {});
+          pending.set(index, bytes);
+        }
+        load(0);
+        load(1);
+        for (let index = 0; index < clip.groups.length; index++) {
+          const bytes = await pending.get(index);
+          pending.delete(index);
+          load(index + 2);
+          await appendFragment(buffer, bytes, signal);
+        }
+        if (media.readyState === 'open') media.endOfStream();
+      } catch {
+        recover();
+        release();
+      }
+    }, {once:true});
+    video.dataset.portfolioLiveTransport = 'fragments';
+    video.src = objectURL;
+    void video.play().catch(() => {});
+  }
+
+  function preparePlayback(video, original) {
+    if (location.hostname !== 'zhangqinkang.github.io' || prepared.has(video)) return;
+    prepared.set(video, original);
+    prepareFragments(video, original, () => nativePlayback(video, original));
+  }
+
+  function nativePlayback(video, original) {
+    video.dataset.portfolioLiveTransport = 'native';
+    const sources = [...mirrors.map(host => host + release + original), original];
+    let index = -1;
+    let timer;
+
+    function watch() {
+      clearTimeout(timer);
+      if (index >= sources.length - 1 || !video.isConnected) return;
+      timer = setTimeout(nextSource, 6500);
+    }
+
+    function nextSource() {
+      clearTimeout(timer);
+      if (!video.isConnected || index >= sources.length - 1) return;
+      const resume = video.currentTime;
+      const source = sources[++index];
+      video.crossOrigin = 'anonymous';
+      if (resume > 0) {
+        video.addEventListener('loadedmetadata', () => {
+          if (video.getAttribute('src') === source && resume < video.duration) video.currentTime = resume;
+        }, {once:true});
+      }
+      video.src = source;
+      void video.play().catch(() => {});
+      watch();
+    }
+
+    video.addEventListener('error', nextSource);
+    video.addEventListener('timeupdate', () => {
+      if (!video.paused && video.readyState >= 2) watch();
+    });
+    video.addEventListener('play', watch);
+    video.addEventListener('pause', () => clearTimeout(timer));
+    nextSource();
   }
 
   function setPoster(video) {
     const layer = video.closest('.match-frame-layer[data-stage-id="live"]');
     if (!layer) return;
-    const source = video.getAttribute('src');
+    const source = prepared.get(video) || video.getAttribute('src');
     const poster = source === '/projects/llm/preview-motion/live-desktop-v1.mp4' ? posters.desktop
       : source === '/projects/llm/preview-motion/live-phone-v1.mp4' ? posters.phone
         : null;
