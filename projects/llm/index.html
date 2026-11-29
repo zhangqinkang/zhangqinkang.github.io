@@ -445,21 +445,24 @@ function prepareColdAssets(resources, transfer, signal) {
 
 function fetchStartupResource(resource, transfer, signal, prefer = true) {
   const preferred = prefer && resource.preferred;
-  const request = new Request(preferred || resource.path, {
+  const sameOriginFirst = preferred && resource.safariOriginFirst &&
+    navigator.userAgent.includes('Safari') && !/Chrom(?:e|ium)|Android/i.test(navigator.userAgent);
+  const request = new Request(sameOriginFirst ? resource.path : preferred || resource.path, {
     priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
   });
-  const fetchWhole = requestSignal => transfer(request, preferred ? resource.path : resource.mirror,
+  const fetchWhole = requestSignal => transfer(request,
+    sameOriginFirst ? preferred : preferred ? resource.path : resource.mirror,
     resource.digest, preferred ? resource.hedgeDelay ?? 1500 : 350, resource.pack, requestSignal,
     preferred ? resource.size : 0, preferred ? resource.reserve : undefined,
     preferred ? resource.sameOriginHedge : undefined)
-      .then(result => preferred && result.source === 'origin' ? {...result, source:'preferred'} : result);
+      .then(result => preferred && !sameOriginFirst && result.source === 'origin' ? {...result, source:'preferred'} : result);
   const usesParts = resource.parts && (!resource.partsChromiumOnly || /Chrom(?:e|ium)/.test(navigator.userAgent));
   return preferred && usesParts
-    ? fetchStartupParts(resource, transfer, signal, fetchWhole)
+    ? fetchStartupParts(resource, transfer, signal, fetchWhole, sameOriginFirst ? 0 : 2600)
     : fetchWhole(signal);
 }
 
-async function fetchStartupParts(resource, transfer, signal, fetchWhole) {
+async function fetchStartupParts(resource, transfer, signal, fetchWhole, wholeDelay) {
   signal?.throwIfAborted();
   const parts = new AbortController();
   const whole = new AbortController();
@@ -471,7 +474,7 @@ async function fetchStartupParts(resource, transfer, signal, fetchWhole) {
   let startWhole, fallbackTimer;
   const fallback = new Promise(resolve => {
     startWhole = resolve;
-    fallbackTimer = setTimeout(resolve, 2600);
+    fallbackTimer = setTimeout(resolve, wholeDelay);
   }).then(() => fetchWhole(whole.signal));
 
   const assembled = Promise.all(resource.parts.map(part =>
