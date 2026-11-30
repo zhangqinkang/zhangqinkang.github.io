@@ -136,7 +136,12 @@
     }
 
     function align() {
-      if (holding > .04 && holding + .1 < full.duration) full.currentTime = holding;
+      for (let index = 0; holding > .04 && index < full.buffered.length; index++) {
+        if (full.buffered.start(index) <= holding && full.buffered.end(index) >= holding + .2) {
+          full.currentTime = holding;
+          break;
+        }
+      }
       holding = 0;
     }
 
