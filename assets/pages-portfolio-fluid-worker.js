@@ -214,7 +214,7 @@ function start(canvas) {
   );
   const vertex = compile(gl.VERTEX_SHADER, vertexShader);
   const vertexUniforms = shaderUniforms(vertexShader);
-  const createProgram = (fragment) => {
+  const linkProgram = fragment => {
     const program = gl.createProgram();
     const fragmentStage = compile(gl.FRAGMENT_SHADER, fragment);
     programs.add(program);
@@ -222,24 +222,28 @@ function start(canvas) {
     gl.attachShader(program, fragmentStage);
     gl.bindAttribLocation(program, 0, "aPosition");
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Program error");
+    return {program, fragment, fragmentStage};
+  };
+  const linkedPrograms = [
+    splatShader, curlShader, vorticityShader, divergenceShader, clearShader,
+    pressureShader, gradientSubtractShader, advectionShader, displayShader,
+  ].map(linkProgram);
+  const completeProgram = ({program, fragment, fragmentStage}) => {
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program) || "Program error");
+    }
     const uniforms = {};
     for (const name of new Set([...vertexUniforms, ...shaderUniforms(fragment)])) {
       uniforms[name] = gl.getUniformLocation(program, name);
     }
     gl.detachShader(program, vertex);
     gl.detachShader(program, fragmentStage);
-    return { program, uniforms };
+    return {program, uniforms};
   };
-  const splatProgram = createProgram(splatShader);
-  const curlProgram = createProgram(curlShader);
-  const vorticityProgram = createProgram(vorticityShader);
-  const divergenceProgram = createProgram(divergenceShader);
-  const clearProgram = createProgram(clearShader);
-  const pressureProgram = createProgram(pressureShader);
-  const gradientProgram = createProgram(gradientSubtractShader);
-  const advectionProgram = createProgram(advectionShader);
-  const displayProgram = createProgram(displayShader);
+  const [
+    splatProgram, curlProgram, vorticityProgram, divergenceProgram, clearProgram,
+    pressureProgram, gradientProgram, advectionProgram, displayProgram,
+  ] = linkedPrograms.map(completeProgram);
   postMessage({type:"programs-ready"});
   const createFBO = (w, h, internalFormat, format, type, filtering) => {
     gl.activeTexture(gl.TEXTURE0);
