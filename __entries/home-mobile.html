@@ -478,8 +478,8 @@
     const layer = video.closest('.match-frame-layer[data-stage-id="live"]');
     if (!layer) return;
     const source = prepared.get(video) || video.getAttribute('src');
-    const poster = source === '/projects/llm/preview-motion/live-desktop-v1.mp4' ? posters.desktop
-      : source === '/projects/llm/preview-motion/live-phone-v1.mp4' ? posters.phone
+    const poster = source === '/projects/llm/preview-motion/live-desktop-v1.mp4' ? (window.__portfolioLlmHomePosters?.[0] ?? posters.desktop)
+      : source === '/projects/llm/preview-motion/live-phone-v1.mp4' ? (window.__portfolioLlmHomePosters?.[1] ?? posters.phone)
         : null;
     if (!poster) return;
     preparePlayback(video, source);
@@ -515,27 +515,44 @@
 })();
 </script><script>(() => {
   const card = '.jack-showcase-card a[href^="/projects/llm"]';
+  const mirror = '/gh/zhangqinkang/zhangqinkang.github.io@b112bfc9d7755f2c11b7a88249c59958c8887de2';
   const posters = [
-    '/__entries/llm-arena-desktop-poster.webp',
-    '/__entries/llm-arena-phone-poster.webp',
+    ['/__entries/llm-arena-desktop-poster.webp', '948bcd9dd9ea284fb2ffc96684e275439501eb22f0da2e8e5b0ffd0650faf7ec', 61408],
+    ['/__entries/llm-arena-phone-poster.webp', '04f9548c5a463c3fcd47fe1733742cd4f687bd13f33b823de1c5a68712c68552', 34246],
   ];
   let started = false;
   let decoded = [];
   window.__portfolioLlmPostersReady = () => decoded.length === 2 &&
     decoded.every(image => image.complete && image.naturalWidth > 0);
 
-  function warm() {
+  async function loadPoster([path, digest, size]) {
+    const request = url => new Request(url, {credentials:'omit', referrerPolicy:'no-referrer'});
+    const {bytes} = await racePortfolioBytes(request(path), 'https://testingcf.jsdelivr.net' + mirror + path,
+      digest, 350, null, null, size, 'https://gcore.jsdelivr.net' + mirror + path, 900);
+    const image = new Image();
+    image.src = URL.createObjectURL(new Blob([bytes], {type:'image/webp'}));
+    try {
+      await image.decode();
+      return image;
+    } catch (error) {
+      URL.revokeObjectURL(image.src);
+      throw error;
+    }
+  }
+
+  async function warm() {
     if (started) return;
     started = true;
-    const images = posters.map(url => {
-      const image = new Image();
-      image.src = url;
-      return image;
-    });
-    Promise.all(images.map(image => image.decode())).then(() => {
-      decoded = images;
-      near.disconnect();
-    }, () => { started = false; });
+    const results = await Promise.allSettled(posters.map(loadPoster));
+    const images = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+    if (images.length !== posters.length) {
+      images.forEach(image => URL.revokeObjectURL(image.src));
+      started = false;
+      return;
+    }
+    decoded = images;
+    window.__portfolioLlmHomePosters = images.map(image => image.src);
+    near.disconnect();
   }
 
   const near = new IntersectionObserver(entries => {
