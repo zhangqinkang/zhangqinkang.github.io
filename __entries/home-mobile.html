@@ -581,11 +581,14 @@
   document.addEventListener('focusin', intent);
 })();
 </script><script>(() => {
-  if (location.pathname !== '/' || !navigator.userAgent.includes('Safari') ||
-      /Chrom(?:e|ium)|Android/i.test(navigator.userAgent)) return;
+  const android = navigator.userAgent.includes('Android');
+  const safari = navigator.userAgent.includes('Safari') && !/Chrom(?:e|ium)|Android/i.test(navigator.userAgent);
+  if (location.pathname !== '/' || (!android && !safari)) return;
 
   document.addEventListener('DOMContentLoaded', () => {
     if (!document.getElementById('root')) return;
+    const source = document.querySelector('[data-portfolio-asset-source]')?.dataset.portfolioAssetSource;
+    if (android && source?.startsWith('archive')) return;
     const portfolioHomeCardClips = {
       desktop: {
         path:'/projects/llm/preview-motion/card-desktop-v2.mp4',
@@ -605,9 +608,10 @@
       const pending = portfolioPreparedHomeCardClips.get(clip.path);
       if (pending) return pending;
       const mirror = '/gh/zhangqinkang/zhangqinkang.github.io@a3a8e0dbe5887027ddb6f4856a628309dde3ede6' + clip.path;
-      const request = new Request(clip.path, {credentials:'omit',referrerPolicy:'no-referrer'});
+      const preferred = android ? 'https://e1fc82ea.zhangqinkang.pages.dev'+clip.path : clip.path;
+      const request = new Request(preferred, {credentials:'omit',referrerPolicy:'no-referrer'});
       const ready = racePortfolioBytes(request,'https://testingcf.jsdelivr.net'+mirror,
-        clip.digest,420,null,null,clip.size,'https://gcore.jsdelivr.net'+mirror,900
+        clip.digest,android?900:420,null,null,clip.size,'https://gcore.jsdelivr.net'+mirror,android?1900:900
       ).then(({bytes}) => URL.createObjectURL(new Blob([bytes], {type:'video/mp4'})), () => {
         portfolioPreparedHomeCardClips.delete(clip.path);
         return clip.path;
@@ -673,7 +677,9 @@
     }
 
     function watchVideo(video) {
-      if (location.pathname !== '/' || watched.has(video) || !video.closest(screen)) return;
+      if (location.pathname !== '/' || watched.has(video) || !video.closest(screen) ||
+          video.hasAttribute('data-portfolio-opening')) return;
+      if (android && !Object.values(portfolioHomeCardClips).some(clip => new URL(clip.path, location.origin).href===video.src)) return;
       watched.add(video);
       watchedCount++;
       preserveLoopFrame(video);
@@ -693,6 +699,145 @@
       });
       app.observe(container, {childList:true,subtree:true});
     }
+  }, {once:true});
+})();
+</script><script>(() => {
+  const appleMobile = /iPhone|iPad/.test(navigator.userAgent);
+  if (location.pathname !== '/' || (!appleMobile && !navigator.userAgent.includes('Android')) ||
+      !HTMLVideoElement.prototype.requestVideoFrameCallback) return;
+
+  const screen = '.llm-cover-live-screen';
+  const watched = new WeakSet();
+  let watchedCount = 0;
+  const asset = {"path":"/__entries/home-card-opening-facb59f49c77.bin","sha256":"facb59f49c77744124d0f97d86677d0957ff3eea1b606c347bc3cc4f926c4ad5","bytes":148595,"desktopSize":80978};
+  const resources = new Map();
+  let loading;
+  function loadOpenings() {
+    if (loading) return loading;
+    if (!globalThis.crypto?.subtle || typeof racePortfolioBytes !== 'function') {
+      loading = Promise.resolve(null);
+      return loading;
+    }
+    const request = new Request(asset.path, {credentials:'omit',referrerPolicy:'no-referrer',priority:'low'});
+    const signal = AbortSignal.timeout?.(6500);
+    const fallback = window.__portfolioHomeCardOpeningFallback || asset.fallback;
+    const pending = fallback ? racePortfolioBytes(request, fallback, asset.sha256, 650, null,
+      signal, asset.bytes).then(({bytes}) => bytes) : fetch(request, {signal}).then(async response => {
+      if (!response.ok) return null;
+      return verifyPortfolioBytes(await response.arrayBuffer(), asset.sha256);
+    });
+    loading = pending.catch(() => null);
+    return loading;
+  }
+  function openingURL(name, bytes) {
+    if (!resources.has(name)) {
+      const part = name==='desktop' ? bytes.slice(0, asset.desktopSize) : bytes.slice(asset.desktopSize);
+      resources.set(name, URL.createObjectURL(new Blob([part], {type:'video/mp4'})));
+    }
+    return resources.get(name);
+  }
+
+  function watch(video) {
+    if (!(video instanceof HTMLVideoElement) || video.hasAttribute('data-portfolio-opening') ||
+        watched.has(video) || !video.closest(screen)) return;
+    watched.add(video);
+    watchedCount++;
+    const name = video.closest('.llm-showcase-phone') ? 'phone' : 'desktop';
+    let active, surface, firstOpeningFrame, firstFullFrame;
+    let nearby = false, pending = false;
+    function stopOpening() {
+      if (firstFullFrame !== undefined) video.cancelVideoFrameCallback(firstFullFrame);
+      firstFullFrame = undefined;
+      if (!active) return;
+      if (firstOpeningFrame !== undefined) active.cancelVideoFrameCallback(firstOpeningFrame);
+      firstOpeningFrame = undefined;
+      active.pause();
+      active.remove();
+      active = undefined;
+      if (surface) delete surface.dataset.portfolioOpeningFrame;
+      surface = undefined;
+    }
+    const shouldOpen = () => nearby && !active && !document.hidden && location.pathname === '/' &&
+      !(video.readyState >= 2 && video.currentTime > 0);
+    function prepareOpening() {
+      if (pending || !shouldOpen()) return;
+      pending = true;
+      void loadOpenings().then(bytes => {
+        pending = false;
+        if (bytes && shouldOpen()) startOpening(bytes);
+      });
+    }
+    function startOpening(bytes) {
+      surface = video.closest(screen);
+      if (!surface) return;
+      const opener = document.createElement('video');
+      active = opener;
+      opener.dataset.portfolioOpening = name;
+      opener.setAttribute('aria-hidden', 'true');
+      opener.muted = opener.defaultMuted = opener.playsInline = opener.loop = true;
+      opener.preload = 'auto';
+      opener.style.cssText = 'visibility:hidden;pointer-events:none';
+      opener.src = openingURL(name, bytes);
+      surface.append(opener);
+      firstOpeningFrame = opener.requestVideoFrameCallback(() => {
+        firstOpeningFrame = undefined;
+        if (active === opener && nearby) {
+          opener.style.visibility = '';
+          surface.dataset.portfolioOpeningFrame = '';
+        }
+      });
+      firstFullFrame = video.requestVideoFrameCallback(() => {
+        firstFullFrame = undefined;
+        if (!video.paused && video.readyState >= 2) requestAnimationFrame(() => { if (active === opener) stopOpening(); });
+      });
+      void opener.play().catch(stopOpening);
+    }
+    const proximity = new IntersectionObserver(([entry]) => {
+      nearby = entry.isIntersecting;
+      if (nearby) prepareOpening();
+      else stopOpening();
+    }, {rootMargin:appleMobile?'5200px 0px':'700px 0px'});
+    proximity.observe(video);
+    video.addEventListener('playing', () => {
+      if (!active || firstFullFrame !== undefined) return;
+      firstFullFrame = video.requestVideoFrameCallback(() => {
+        firstFullFrame = undefined;
+        if (!video.paused && video.readyState >= 2) stopOpening();
+      });
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopOpening();
+      else if (nearby) prepareOpening();
+    });
+  }
+  function register(node) {
+    if (node instanceof HTMLVideoElement) watch(node);
+    else if (node instanceof Element) node.querySelectorAll(screen + ' video').forEach(watch);
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const style = document.createElement('style');
+    style.textContent = screen + '[data-portfolio-opening-frame]>img{opacity:0}';
+    document.head.append(style);
+    const root = document.getElementById('root');
+    if (!root) return;
+    root.querySelectorAll(screen + ' video').forEach(watch);
+    if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
+      const painted = new PerformanceObserver(list => {
+        if (!list.getEntries().some(entry=>entry.name==='first-contentful-paint')) return;
+        painted.disconnect();
+        void loadOpenings();
+      });
+      painted.observe({type:'paint',buffered:true});
+    } else {
+      requestAnimationFrame(() => setTimeout(loadOpenings, 0));
+    }
+    if (watchedCount >= 2) return;
+    const observer = new MutationObserver(events => {
+      if (location.pathname !== '/') return;
+      for (const update of events) for (const child of update.addedNodes) register(child);
+      if (watchedCount >= 2) observer.disconnect();
+    });
+    observer.observe(root, {childList:true,subtree:true});
   }, {once:true});
 })();
 </script><script id="portfolio-fluid-worker" type="text/plain">const vertexShader = `
@@ -911,7 +1056,7 @@ function start(canvas) {
   );
   const vertex = compile(gl.VERTEX_SHADER, vertexShader);
   const vertexUniforms = shaderUniforms(vertexShader);
-  const createProgram = (fragment) => {
+  const linkProgram = fragment => {
     const program = gl.createProgram();
     const fragmentStage = compile(gl.FRAGMENT_SHADER, fragment);
     programs.add(program);
@@ -919,24 +1064,28 @@ function start(canvas) {
     gl.attachShader(program, fragmentStage);
     gl.bindAttribLocation(program, 0, "aPosition");
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Program error");
+    return {program, fragment, fragmentStage};
+  };
+  const linkedPrograms = [
+    splatShader, curlShader, vorticityShader, divergenceShader, clearShader,
+    pressureShader, gradientSubtractShader, advectionShader, displayShader,
+  ].map(linkProgram);
+  const completeProgram = ({program, fragment, fragmentStage}) => {
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program) || "Program error");
+    }
     const uniforms = {};
     for (const name of new Set([...vertexUniforms, ...shaderUniforms(fragment)])) {
       uniforms[name] = gl.getUniformLocation(program, name);
     }
     gl.detachShader(program, vertex);
     gl.detachShader(program, fragmentStage);
-    return { program, uniforms };
+    return {program, uniforms};
   };
-  const splatProgram = createProgram(splatShader);
-  const curlProgram = createProgram(curlShader);
-  const vorticityProgram = createProgram(vorticityShader);
-  const divergenceProgram = createProgram(divergenceShader);
-  const clearProgram = createProgram(clearShader);
-  const pressureProgram = createProgram(pressureShader);
-  const gradientProgram = createProgram(gradientSubtractShader);
-  const advectionProgram = createProgram(advectionShader);
-  const displayProgram = createProgram(displayShader);
+  const [
+    splatProgram, curlProgram, vorticityProgram, divergenceProgram, clearProgram,
+    pressureProgram, gradientProgram, advectionProgram, displayProgram,
+  ] = linkedPrograms.map(completeProgram);
   postMessage({type:"programs-ready"});
   const createFBO = (w, h, internalFormat, format, type, filtering) => {
     gl.activeTexture(gl.TEXTURE0);
