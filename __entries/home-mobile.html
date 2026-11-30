@@ -758,7 +758,7 @@
     watchedCount++;
     const name = video.closest('.llm-showcase-phone') ? 'phone' : 'desktop';
     let active, surface, firstOpeningFrame, firstFullFrame;
-    let nearby = false, pending = false;
+    let nearby = false, pending = false, prepared, expiry;
     function stopOpening() {
       if (firstFullFrame !== undefined) video.cancelVideoFrameCallback(firstFullFrame);
       firstFullFrame = undefined;
@@ -781,17 +781,23 @@
         if (bytes && shouldOpen()) startOpening(bytes);
       });
     }
-    function startOpening(bytes) {
-      surface = video.closest(screen);
-      if (!surface) return;
+    function createOpening(bytes) {
       const opener = document.createElement('video');
-      active = opener;
       opener.dataset.portfolioOpening = name;
       opener.setAttribute('aria-hidden', 'true');
       opener.muted = opener.defaultMuted = opener.playsInline = opener.loop = true;
       opener.preload = 'auto';
       opener.style.cssText = 'visibility:hidden;pointer-events:none';
       opener.src = openingURL(name, bytes);
+      return opener;
+    }
+    function startOpening(bytes) {
+      surface = video.closest(screen);
+      if (!surface) return;
+      const opener = prepared ?? createOpening(bytes);
+      prepared = undefined;
+      clearTimeout(expiry);
+      active = opener;
       surface.append(opener);
       firstOpeningFrame = opener.requestVideoFrameCallback(() => {
         firstOpeningFrame = undefined;
@@ -812,6 +818,21 @@
       else stopOpening();
     }, {rootMargin:appleMobile?'9000px 0px':'700px 0px'});
     proximity.observe(video);
+    if (!appleMobile) {
+      const prime = () => {
+        void loadOpenings().then(bytes => {
+          if (bytes && !active && !prepared && !nearby && video.isConnected &&
+              location.pathname === '/' && !document.hidden) {
+            prepared = createOpening(bytes);
+            prepared.load();
+            expiry = setTimeout(() => { prepared = undefined; }, 30000);
+          }
+        });
+      };
+      if (window.requestIdleCallback) requestIdleCallback(prime, {timeout:700});
+      else setTimeout(prime, 45);
+    }
+
     video.addEventListener('playing', () => {
       if (!active || firstFullFrame !== undefined) return;
       firstFullFrame = video.requestVideoFrameCallback(() => {
