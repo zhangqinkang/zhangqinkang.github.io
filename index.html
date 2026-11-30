@@ -533,8 +533,9 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
     preferred ? resource.size : 0, preferred ? resource.reserve : undefined,
     preferred ? resource.sameOriginHedge : undefined, noteProgress)
       .then(result => preferred && !sameOriginFirst && result.source === 'origin' ? {...result, source:'preferred'} : result);
-  const usesParts = resource.parts && (!resource.partsChromiumOnly || /Chrom(?:e|ium)/.test(navigator.userAgent));
-  const partsDelay = resource.partsDelay ?? 0;
+  const primaryParts = resource.parts && (!resource.partsChromiumOnly || /Chrom(?:e|ium)/.test(navigator.userAgent));
+  const partsDelay = primaryParts ? resource.partsDelay ?? 0 : resource.alternatePartsDelay ?? 0;
+  const usesParts = resource.parts && (primaryParts || partsDelay);
   return preferred && usesParts
     ? fetchStartupParts(resource, transfer, signal, fetchWhole, sameOriginFirst || partsDelay ? 0 : 2600, partsDelay)
     : fetchWhole(signal);
@@ -576,18 +577,27 @@ async function fetchStartupParts(resource, transfer, signal, fetchWhole, wholeDe
 
   const assembled = partStart.then(() => {
     parts.signal.throwIfAborted();
-    return Promise.all(resource.parts.map(part =>
-      fetchStartupPart(part, transfer, parts.signal).then(({bytes}) => new Uint8Array(bytes))
-    ));
+    let offset = 0;
+    return Promise.all(resource.parts.map(part => {
+      const start = offset;
+      offset += part.size;
+      return resource.rangeParts
+        ? fetchRangedStartupPart(resource, part, start, transfer, parts.signal)
+        : fetchStartupPart(part, transfer, parts.signal);
+    }));
   }).then(async fragments => {
     const archive = new Uint8Array(resource.size);
     let offset = 0;
     for (const fragment of fragments) {
-      archive.set(fragment, offset);
-      offset += fragment.length;
+      const bytes = new Uint8Array(fragment.bytes);
+      archive.set(bytes, offset);
+      offset += bytes.length;
     }
     if (offset !== archive.length) throw new Error('Incomplete portfolio startup archive');
-    return {bytes:await verifyPortfolioBytes(archive.buffer, resource.digest), source:'parts'};
+    return {
+      bytes:await verifyPortfolioBytes(archive.buffer, resource.digest),
+      source:fragments.some(fragment => fragment.source === 'range') ? 'range-parts' : 'parts',
+    };
   }).catch(error => {
     startWhole();
     throw error;
@@ -601,6 +611,46 @@ async function fetchStartupParts(resource, transfer, signal, fetchWhole, wholeDe
     signal?.removeEventListener('abort', cancel);
     cancel();
     startParts?.();
+  }
+}
+
+async function fetchRangedStartupPart(resource, part, start, transfer, signal) {
+  signal.throwIfAborted();
+  const mirrors = part.preferred ? new AbortController() : null;
+  const local = new AbortController();
+  const cancel = () => {
+    mirrors?.abort();
+    local.abort();
+  };
+  signal.addEventListener('abort', cancel, {once:true});
+  let launchMirror, timer;
+  const mirror = mirrors && new Promise(resolve => {
+    launchMirror = resolve;
+    timer = setTimeout(resolve, 750);
+  }).then(() => fetchStartupPart(part, transfer, mirrors.signal));
+  const localDeadline = setTimeout(() => local.abort(), 4800);
+  const end = start + part.size - 1;
+  const range = fetch(resource.path, {
+    priority:'high', credentials:'omit', referrerPolicy:'no-referrer', signal:local.signal,
+    headers:{Range:'bytes=' + start + '-' + end},
+  }).then(async response => {
+    if (response.status !== 206 ||
+        response.headers.get('Content-Range') !== 'bytes ' + start + '-' + end + '/' + resource.size) {
+      throw new Error('Portfolio startup range unavailable');
+    }
+    return {bytes:await verifyPortfolioBytes(await response.arrayBuffer(), part.digest), source:'range'};
+  }).catch(error => {
+    launchMirror?.();
+    throw error;
+  });
+  try {
+    return await (mirror ? Promise.any([range, mirror]) : range);
+  } finally {
+    clearTimeout(timer);
+    clearTimeout(localDeadline);
+    cancel();
+    launchMirror?.();
+    signal.removeEventListener('abort', cancel);
   }
 }
 
