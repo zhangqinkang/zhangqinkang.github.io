@@ -11,7 +11,7 @@ function options(phone) {
   return kind==='firefox'?androidGecko:devices[kind==='webkit'?'iPhone 13':'Pixel 7'];
 }
 (async()=>{
-  const browser=await browserType.launch();
+  const browser=await browserType.launch({headless:false});
   try{
     for(const phone of [true,false]){
       for(const route of routes){
@@ -24,12 +24,21 @@ function options(phone) {
         try{
           await page.addInitScript(()=>{
             if(window!==top)return;
-            const state=window.__portfolioFrames={active:false,intervals:[],missing:[]};
+            const state=window.__portfolioFrames={gesture:null,intervals:[],inputDelays:[]};
             let last=0,y;
             requestAnimationFrame(function collect(time){
-              if(state.active&&last&&Math.round(scrollY)!==y)state.intervals.push(Math.round(time-last));
+              const location=Math.round(scrollY);
+              const gesture=state.gesture;
+              if(gesture&&time>=gesture.started&&location!==y){
+                if(!gesture.seen){
+                  gesture.seen=true;
+                  state.inputDelays.push(Math.round(time-gesture.started));
+                }else if(last>=gesture.started){
+                  state.intervals.push(Math.round(time-last));
+                }
+              }
               last=time;
-              y=Math.round(scrollY);
+              y=location;
               requestAnimationFrame(collect);
             });
           });
@@ -50,26 +59,29 @@ function options(phone) {
             if(cdp)return cdp.send('Input.synthesizeScrollGesture',{
               x:370,y:470,yDistance:-delta,speed:2800,gestureSourceType:'touch',
             });
-            if(phone)return page.evaluate(value=>{
-              if(window.__portfolioScrollTo)window.__portfolioScrollTo(scrollY+value);
-              else scrollBy({top:value,behavior:'instant'});
-            },delta);
-            await page.mouse.move(1410,465);
             await page.mouse.wheel(0,delta);
           };
-          await page.evaluate(()=>{window.__portfolioFrames.active=true;});
+          await page.bringToFront();
+          await page.mouse.move(phone?370:1410,465);
           const observations=[];
           for(const delta of [740,740,740,740,740,740,-630,-630,-630,-630,-630,-630]){
+            await page.evaluate(()=>{window.__portfolioFrames.gesture={started:performance.now(),seen:false};});
             await scroll(delta);
-            await page.waitForTimeout(55);
+            await page.waitForTimeout(155);
+            await page.evaluate(()=>{window.__portfolioFrames.gesture=null;});
             observations.push(await page.evaluate(()=>Math.round(scrollY)));
           }
-          const intervals=await page.evaluate(()=>window.__portfolioFrames.intervals.slice().sort((a,b)=>a-b));
+          const {intervals,delays}=await page.evaluate(()=>{
+            const state=window.__portfolioFrames;
+            return {intervals:state.intervals.slice().sort((a,b)=>a-b),delays:state.inputDelays.slice().sort((a,b)=>a-b)};
+          });
           row.samples=intervals.length;
           row.p95Ms=intervals[Math.min(intervals.length-1,Math.floor(intervals.length*.95))];
           row.maxMs=intervals.at(-1);
           row.scroll=observations;
-          row.input=cdp?'touch':phone?'viewport scroll':'wheel';
+          row.input=cdp?'touch':phone?'wheel in phone layout':'wheel';
+          row.inputSamples=delays.length;
+          row.maxInputMs=delays.at(-1);
           if(cdp)await cdp.detach();
         }catch(error){
           row.error=error.message.split('\n')[0];

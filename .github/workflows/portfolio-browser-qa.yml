@@ -26,4 +26,4 @@ jobs:
             "https://raw.githubusercontent.com/zhangqinkang/zhangqinkang.github.io/$GITHUB_SHA/.github/portfolio-browser-qa.cjs"
           npm install --no-package-lock --no-fund --no-audit playwright@1.58.0
           npx playwright install --with-deps "$PORTFOLIO_ENGINE"
-          node browser-qa.cjs
+          xvfb-run -a -s "-screen 0 1440x900x24" node browser-qa.cjs
