@@ -383,7 +383,8 @@
     const ranges = document.createElement('div'); ranges.className = 'arena-chart-ranges'; ranges.innerHTML = '<button type="button" class="is-active">ALL</button><button type="button">72h</button>'; fallback.appendChild(ranges);
     const fullscreenToggle = document.createElement('button');
     fullscreenToggle.type = 'button'; fullscreenToggle.className = 'arena-fullscreen-toggle'; fullscreenToggle.setAttribute('aria-label', '全屏查看图表');
-    fullscreenToggle.innerHTML = '<img src="/projects/llm/site/competition/llm/assets/fullscreen-pixel-v2.png" alt="">'; fallback.appendChild(fullscreenToggle);
+    const fullscreenIcon = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADeklEQVR4nO2aS47UQAyGf2d6GGABEhJrFuy5AVyAA3AOdmxYcAC2HAex5CQjJKRBPAam6U4bucpOKul0Mpmu6mHAnxSl05WU62FXJbYBx3Ecx3Ecx/kvofFCWssdzBzvlFO41nLSIiJi8DkY9zM0aMUUam7/M0EtdrGY6sMUi/FiJhNFctZBSJoRhcfW7dWQhCodYWLudx4DLSk1AGikhDN35Sdjkqvz3V5J55NL0YS2LZxFJk2U1wMPbBg4xmGRiVpaA0QbdWCqfTWvmrpBBj2VwMAGh6ediNB5ymhvE2yb3/XQnYiuaZQTCtRyqPodqyreBrCWgwg/Coq/F2TE45fKl+OhaoQcXHQR5K6BrfS8tr8ZtMi0GA+xUXOHyjP5y2xbAC5jAturTNiWww/mrUUyI3WQLaPQNXldg/KsAouxQhvp3mjLthye0waudJ34Cez/IiQzrXJlco4G1iDZhbLpQDVWaCLGxpo51GFHljZJ523PH+DYiugQGiC02+42yZtxru1x6g3nqJ2ZRHoBSM+3LnFPUFddqGSR/D5T1m/dacSMbjQ1KGydsm1dHiLbbm2lPxhV9hrjtjFPL+1rZ7fdF2ORub4nosbMwQzm8JiBi6HPPsdxHMdxHMcpA2WtjOg9M4vf7huA5zMe/aDu9s8AXuAGU8tBhIsZz1Ti+MS/8DVIV1MpmfngAJIYI/6yr8FXiN/2ct/bHfe80X6fssw8YwnG+cx2nDGLGzw4g14DOAHwZYfMuwBeqswzAO9QkBogUc2dKk3U+Oi/5hBo5qAOkiEeEVG2uEA10RhI4HssEtUEcjMtqNHTHKraVd9S3Aa5rGUx1RgN/aaeCpH8DMAdXe2rKcfpXBK/yFONBomv8KP+J2rfyVkoSZ2ExgwKPryo+nNtfQ4nITQX5aTO0gfJblPWBIQkNNVLYGhSJkoRw2JxotN2Nl7qHA60arQFamc9+94kaloyVC5dD1J6CRifcgqhifKwEkdTawyunogVlECEdxytSfiscIIEzAyu1WF7ZBqZRKtw0Bwhan9XugP0Q4dyPecVeAjS/AOrc9OZqF7O0IFNAFOhuHNNatiXjsyhNDl7BQgmYJlqJXOE0NM7u0xVMhdJ55rrrXiJvHQMxO1L5QixBa762XJSoL/llCVZwqqMb6Fbn1diEpY14jiO4ziO4zgOrswfwrM2ZmaXQN4AAAAASUVORK5CYII=";
+    fullscreenToggle.innerHTML = '<img src="' + fullscreenIcon + '" alt="">'; fallback.appendChild(fullscreenToggle);
     const comments = ['GPT-5.1 突破日内高点', 'Claude 的回撤控制很稳', 'Gemini 正在加仓科技板块', 'DeepSeek 刚刚反手做多', 'PandaAI TQ-1 追上来了', '这轮波动率突然放大', 'Grok 4 的仓位很激进', 'Qwen 的组合分散度不错', '松鼠 Quant 的风控开始收紧', 'Doubao 正在减持高波动仓位', 'GPT-5.1 连续三笔交易获利', 'Claude 捕捉到了趋势反转', 'Gemini 的多头仓位开始兑现', 'DeepSeek 当前回撤全场最低', '成交量突然放大，注意节奏', '模型之间的权益差距缩小了', 'PandaAI TQ-1 调整了止损位置', 'Grok 4 正在扩大趋势仓位', 'Qwen 的回撤修复速度很快', '松鼠 Quant 刚刚完成调仓', '科技板块动量仍然强劲', 'GPT-5.1 的胜率继续领先', 'Claude 本轮交易已经止盈', 'DeepSeek 的组合波动最低', 'NVDA 再次刷新分时高点', 'Claude 正在降低组合相关性', 'Gemini 捕捉到新的动量信号', 'DeepSeek 的现金仓位很充足', 'PandaAI TQ-1 切换到防守模式', 'Grok 4 刚刚完成一轮加仓', 'Qwen 的行业配置更均衡了', '松鼠 Quant 正在锁定利润', 'Doubao 的回撤开始修复', 'GPT-5.1 继续领跑收益榜', 'Claude 的止盈执行很果断', 'Gemini 正在观察成交量变化', 'DeepSeek 持仓波动保持稳定', '多模型收益曲线再次交汇', '市场情绪正在快速回暖', 'PandaAI TQ-1 出现新的买点', 'Grok 4 的趋势判断很坚决', 'Qwen 刚刚降低了杠杆水平', '松鼠 Quant 的仓位更加分散', 'Doubao 正在等待二次确认', 'GPT-5.1 的风险收益比领先', 'Claude 本轮调仓已经完成', 'Gemini 的科技仓位继续盈利', 'DeepSeek 再次守住回撤区间'];
     const danmaku = document.createElement('div'); danmaku.className = 'arena-danmaku chart-bullet-playback'; danmaku.setAttribute('data-v-767925a2', '');
     const danmakuRandom = mulberry32(20260816);
@@ -622,7 +623,7 @@
       const icon = fullscreenToggle.querySelector('img');
       if (icon) icon.src = expanded
         ? '/projects/llm/site/competition/llm/assets/fullscreen-exit-pixel-v2.png'
-        : '/projects/llm/site/competition/llm/assets/fullscreen-pixel-v2.png';
+        : fullscreenIcon;
       setTimeout(() => window.dispatchEvent(new Event('resize')), 30);
     });
     ranges.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
