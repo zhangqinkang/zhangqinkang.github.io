@@ -1,4 +1,4 @@
-name: Portfolio LLM mobile gallery acceptance
+name: Portfolio true mobile WebKit cold starts
 on:
   push:
     branches: [codex/portfolio-browser-qa-20261201]
@@ -8,25 +8,16 @@ on:
 permissions:
   contents: read
 jobs:
-  browser:
+  safari-phone:
     runs-on: macos-latest
     timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        entry: [home, direct, panda, tqx, raw]
-    env:
-      PUBLIC: '1'
-      FORCE_503: '1'
-      ENTRY: ${{ matrix.entry }}
     steps:
-      - name: Measure full image paint on the public site
+      - name: Cold-open all five public routes in fresh phone contexts
         run: |
-          mkdir -p "$RUNNER_TEMP/portfolio-llm-qa"
-          cd "$RUNNER_TEMP/portfolio-llm-qa"
+          mkdir -p "$RUNNER_TEMP/portfolio-mobile-webkit"
+          cd "$RUNNER_TEMP/portfolio-mobile-webkit"
           curl --fail --silent --show-error --retry 3 --output browser-qa.cjs \
             "https://raw.githubusercontent.com/zhangqinkang/zhangqinkang.github.io/$GITHUB_SHA/.github/portfolio-browser-qa.cjs"
           npm install --no-package-lock --no-fund --no-audit playwright@1.58.0
           npx playwright install webkit
-          if [[ "$ENTRY" == home || "$ENTRY" == direct ]]; then export ALL_CHAPTERS=1; fi
-          node browser-qa.cjs result.jsonl
+          node browser-qa.cjs
