@@ -513,6 +513,56 @@
   if (document.getElementById('root')) observeArena();
   else document.addEventListener('DOMContentLoaded', observeArena, {once: true});
 })();
+</script><script>(() => {
+  const card = '.jack-showcase-card a[href^="/projects/llm"]';
+  const posters = [
+    '/__entries/llm-arena-desktop-poster.webp',
+    '/__entries/llm-arena-phone-poster.webp',
+  ];
+  let started = false;
+  let decoded = [];
+  window.__portfolioLlmPostersReady = () => decoded.length === 2 &&
+    decoded.every(image => image.complete && image.naturalWidth > 0);
+
+  function warm() {
+    if (started) return;
+    started = true;
+    const images = posters.map(url => {
+      const image = new Image();
+      image.src = url;
+      return image;
+    });
+    Promise.all(images.map(image => image.decode())).then(() => {
+      decoded = images;
+      near.disconnect();
+    }, () => { started = false; });
+  }
+
+  const near = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) warm();
+  }, {rootMargin: '1750px 0px'});
+  const findCard = () => {
+    const link = document.querySelector(card);
+    if (link) {
+      near.observe(link.closest('.jack-showcase-shell') || link);
+      if (!navigator.connection?.saveData) {
+        if (window.requestIdleCallback) requestIdleCallback(warm, {timeout:1800});
+        else setTimeout(warm, 1400);
+      }
+    }
+    return link;
+  };
+  if (!findCard()) {
+    const mounted = new MutationObserver(() => { if (findCard()) mounted.disconnect(); });
+    mounted.observe(document.getElementById('root') || document.documentElement,
+      {childList:true, subtree:true});
+  }
+
+  const intent = event => { if (event.target.closest?.(card)) warm(); };
+  document.addEventListener('pointerover', intent, {passive:true});
+  document.addEventListener('pointerdown', intent, {passive:true});
+  document.addEventListener('focusin', intent);
+})();
 </script><script id="portfolio-fluid-worker" type="text/plain">const vertexShader = `
 precision highp float;
 attribute vec2 aPosition;
