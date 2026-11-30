@@ -668,7 +668,7 @@ function is({id:e,mobile:t=!1,title:n}){let r=(0,B.useRef)(null),[i,a]=(0,B.useS
     for (const section of retired.keys()) restore(section);
   };
 }
-const pandaMobileCaseArtwork = {"photos":{"path":"/__entries/panda-field-photos.json?v=5cec78fc151d","digest":"5cec78fc151dd2f811e8c6c65d30e84a563b095c3d84ff11c50cf84173771728","size":399761,"preferred":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@4c847b16d655c02f4924d32f3a6c126ecc876d98/__entries/panda-field-photos.json","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@4c847b16d655c02f4924d32f3a6c126ecc876d98/__entries/panda-field-photos.json"},"posters":[{"path":"/projects/pandaai/motion/login-mobile.webp","digest":"7a8c182ac783615415cda9ccd80bd630c3e069e16d5db11f4925b171645c009b","size":11152,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/login-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/login-mobile.webp"},{"path":"/projects/pandaai/motion/join-mobile.webp","digest":"98bcd18c2a08ea4644901675739fc6a8cdad0daa66b7870cf7adee4ea36479a8","size":17736,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/join-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/join-mobile.webp"},{"path":"/projects/pandaai/motion/personal-mobile.webp","digest":"b1c991cbe84e033de290b8e6a985c1f55c00667f61508c96e8bb008650f8cd86","size":34098,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/personal-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/personal-mobile.webp"},{"path":"/projects/pandaai/motion/about-mobile.webp","digest":"8da8ab8e0a8f985a58230a2882269c08e1470ad3ddd53b13924c47bc58f4cd4f","size":41270,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/about-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/about-mobile.webp"},{"path":"/projects/pandaai/motion/community-mobile.webp","digest":"d84c3aefd26a2ceb6cf4d065c3906df1912523bbb427fddcc11013592afc6959","size":42762,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/community-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/community-mobile.webp"},{"path":"/projects/pandaai/motion/academy-mobile.webp","digest":"ebae7a29b8aa54abfc6fca1c178ba1bc0580325945a87a3eb011502f816918c1","size":19988,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/academy-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/academy-mobile.webp"},{"path":"/projects/pandaai/motion/partnership-mobile.webp","digest":"14625943371064744ed6ea2e6b3c6ebc26f52e9d941787f849f988dcf3ccd847","size":10748,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/partnership-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/partnership-mobile.webp"},{"path":"/projects/pandaai/motion/education-mobile.webp","digest":"398fe46830517c89b3e4add058c2c9bb99dc09a0d1068aedcd64bc7f72846022","size":23570,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/education-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/education-mobile.webp"},{"path":"/projects/pandaai/motion/awards-mobile.webp","digest":"c72a4c70cb3f3840c6fddc64933d90b4b98a7f4c9d287362f5ea356038b45dc0","size":29510,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/awards-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/awards-mobile.webp"},{"path":"/projects/pandaai/motion/third-mobile.webp","digest":"0dae749959d7c3142faf543fa98270df6d067434f618a12ae712d33f95a4b699","size":38060,"preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/third-mobile.webp","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@7e06e8c209cd06f0efcc29c40f8885db2bb103d1/projects/pandaai/motion/third-mobile.webp"}]};
+const pandaMobileCaseArtwork = {"photos":{"path":"/__entries/panda-field-photos.json?v=5cec78fc151d","digest":"5cec78fc151dd2f811e8c6c65d30e84a563b095c3d84ff11c50cf84173771728","size":399761,"preferred":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@4c847b16d655c02f4924d32f3a6c126ecc876d98/__entries/panda-field-photos.json","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@4c847b16d655c02f4924d32f3a6c126ecc876d98/__entries/panda-field-photos.json"},"groups":[{"path":"/__entries/panda-mobile-case-artwork-1.json","digest":"5bb4d1186535ba55b13e9895468f0bcc724e11964e526c8069a879e873cf9c18","size":194417,"anchor":"/projects/pandaai/phone-images/a4c12435370b3f.webp","position":0,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-1.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-1.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-1.json"},{"path":"/__entries/panda-mobile-case-artwork-2.json","digest":"b3380a61ecf347ca67c8d3633c5db67c239e20456c45e18507f194ed51bd4982","size":194803,"anchor":"/projects/pandaai/home/v2-desktop-preview.webp","position":8288,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-2.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-2.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-2.json"},{"path":"/__entries/panda-mobile-case-artwork-3.json","digest":"0425fc69e83af221ff1898a5bd9981d25f85f32991f174f25bf6dd5ea4fde5e0","size":180419,"anchor":"/projects/pandaai/proof-clips/result-gallery.jpg","position":22989,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-3.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-3.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-3.json"},{"path":"/__entries/panda-mobile-case-artwork-4.json","digest":"8e03b3ce0590336cf128398743e95ae9bbf0bd37a5b63df6c7372f591debda5a","size":202769,"anchor":"/projects/pandaai/motion/join-desktop.webp","position":33119,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-4.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-4.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-4.json"},{"path":"/__entries/panda-mobile-case-artwork-5.json","digest":"9d0903f412b52e75ee5408a95b9d9005cb133e35d47aa8e80142c8b63938e85a","size":199974,"anchor":"/projects/pandaai/motion/community-desktop.webp","position":33119,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-5.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-5.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-5.json"},{"path":"/__entries/panda-mobile-case-artwork-6.json","digest":"e0c85010afe9e62845b2a90bf59b8d2fcba097f2a727decd4ae21c2746166f01","size":187913,"anchor":"/projects/pandaai/motion/personal-mobile.webp","position":33176,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-6.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-6.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-6.json"},{"path":"/__entries/panda-mobile-case-artwork-7.json","digest":"dc109a6f014c823a5cab11da5c1a34f38edb3375bb4bd2fbc65ac12c4fa06c2e","size":203511,"anchor":"/projects/pandaai/motion/education-mobile.webp","position":33176,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-7.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-7.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-7.json"},{"path":"/__entries/panda-mobile-case-artwork-8.json","digest":"2bdf0be8aa5a22ad39d1325e67a95c042480131931ac319125277971bd5ea043","size":167727,"anchor":"/projects/pandaai/workflow/workflow-03-agent-entry.png","position":42218,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-8.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-8.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-8.json"},{"path":"/__entries/panda-mobile-case-artwork-9.json","digest":"417ca6f3c7573bb697613bea6ffdb8c93895cbeeeeaba1bfa8b85d9ac88ac771","size":181537,"anchor":"/projects/pandaai/events/event-mini-mobile.png","position":46162,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-9.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-9.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-9.json"},{"path":"/__entries/panda-mobile-case-artwork-10.json","digest":"ccad79bb68c965332f9c6a0ac31fd2540d2ea83f9aeef8d115721c5f47d7d35d","size":110240,"anchor":"/projects/pandaai/membership/membership-06-limit-standard.png","position":49600,"primary":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-10.json","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-10.json","reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@a759893666003a79303f924b8d98d461580cb461/__entries/panda-mobile-case-artwork-10.json"}]};
 
 function preparePandaMobileCaseArtwork() {
   if (!matchMedia('(max-width: 820px)').matches ||
@@ -679,47 +679,65 @@ function preparePandaMobileCaseArtwork() {
   if (!scope) return;
   const controller = new AbortController();
   const observers = [];
-  async function fetchArtwork(artwork) {
-    const request = new Request(new URL(artwork.path, location.origin), {
+  const pending = [];
+  let transfers = 0;
+  function runTransfers() {
+    while (transfers < 2 && pending.length && !controller.signal.aborted) {
+      const prepare = pending.shift();
+      transfers++;
+      void prepare().catch(() => {}).finally(() => {
+        transfers--;
+        runTransfers();
+      });
+    }
+  }
+  function queue(prepare) {
+    pending.push(prepare);
+    runTransfers();
+  }
+  async function installArtwork(artwork, target) {
+    const request = new Request(new URL(artwork.primary ?? artwork.path, location.origin), {
       priority: 'low', credentials: 'omit', referrerPolicy: 'no-referrer',
     });
-    return (await racePortfolioBytes(request, artwork.preferred, artwork.digest,
+    const {bytes} = await racePortfolioBytes(request, artwork.preferred, artwork.digest,
       500, null, AbortSignal.any([controller.signal, AbortSignal.timeout(18000)]),
-      artwork.size, artwork.reserve, 450)).bytes;
+      artwork.size, artwork.reserve, 450);
+    if (controller.signal.aborted) return;
+    const originals = JSON.parse(new TextDecoder().decode(bytes));
+    window.__portfolioInstallPandaCaseArtwork(originals, target);
+    for (const video of target.querySelectorAll('video[poster]')) {
+      const path = new URL(video.poster, location.href).pathname;
+      if (originals[path]) video.poster = originals[path];
+    }
   }
   function approach(target, distance, prepare) {
     if (!target) return;
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
-      void prepare().catch(() => {});
+      queue(prepare);
     }, {rootMargin: distance + 'px 0px'});
     observer.observe(target);
     observers.push(observer);
   }
+  const artwork = pandaMobileCaseArtwork;
+  const images = new Map();
+  for (const image of scope.querySelectorAll('img[src]')) {
+    const address = image.dataset.portfolioInlineSrc ?? image.getAttribute('src');
+    const url = new URL(address, location.origin);
+    if (url.origin === location.origin && !images.has(url.pathname)) images.set(url.pathname, image);
+  }
+  for (const group of artwork.groups) {
+    const prepare = () => installArtwork(group, scope);
+    const image = images.get(group.anchor);
+    if (group.position < 14000 || !image) {
+      queue(prepare);
+    } else {
+      approach(image.closest('section') ?? image, 19000, prepare);
+    }
+  }
   const field = scope.querySelector('#field-notes');
-  approach(field, 25000, async () => {
-    const data = await fetchArtwork(pandaMobileCaseArtwork.photos);
-    if (controller.signal.aborted) return;
-    window.__portfolioInstallPandaCaseArtwork(JSON.parse(new TextDecoder().decode(data)), field);
-  });
-  const gallery = scope.querySelector('.panda-horizontal-sequence');
-  approach(gallery, 18000, async () => {
-    const posters = pandaMobileCaseArtwork.posters;
-    async function preparePoster(poster) {
-      const bytes = await fetchArtwork(poster);
-      if (controller.signal.aborted) return;
-      const base64 = btoa(String.fromCharCode(...new Uint8Array(bytes)));
-      const preview = 'data:image/webp;base64,' + base64;
-      window.__portfolioInstallPandaCaseArtwork({[poster.path]: preview}, scope);
-      for (const video of scope.querySelectorAll('video[poster]')) {
-        if (new URL(video.poster, location.href).pathname === poster.path) video.poster = preview;
-      }
-    }
-    for (let start = 0; start < posters.length && !controller.signal.aborted; start += 3) {
-      await Promise.allSettled(posters.slice(start, start + 3).map(preparePoster));
-    }
-  });
+  approach(field, 25000, () => installArtwork(artwork.photos, field));
   return () => {
     controller.abort();
     for (const observer of observers) observer.disconnect();
