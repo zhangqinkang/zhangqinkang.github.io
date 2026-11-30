@@ -619,6 +619,9 @@
     let watchedCount = 0;
     const screen = '.llm-cover-live-screen';
     const container = document.getElementById('root');
+    const playbackStyle = document.createElement('style');
+    playbackStyle.textContent = screen + ':has(>video[data-portfolio-video-frame])>img{opacity:0}';
+    document.head.append(playbackStyle);
 
     const near = new IntersectionObserver(entries => {
       for (const {target: video, isIntersecting} of entries) {
@@ -641,12 +644,39 @@
           }
         });
       }
-    }, {rootMargin:'3400px 0px'});
+    }, {rootMargin:'9000px 0px'});
+
+    function preserveLoopFrame(video) {
+      if (!video.requestVideoFrameCallback) return;
+      let nextFrame;
+      function showFrame() {
+        if (nextFrame !== undefined) return;
+        nextFrame = video.requestVideoFrameCallback(() => {
+          nextFrame = undefined;
+          if (!video.paused && video.readyState >= 2) video.dataset.portfolioVideoFrame = '';
+        });
+      }
+      function showPoster() {
+        if (nextFrame !== undefined) video.cancelVideoFrameCallback(nextFrame);
+        nextFrame = undefined;
+        delete video.dataset.portfolioVideoFrame;
+      }
+      video.addEventListener('playing', showFrame);
+      video.addEventListener('seeked', showFrame);
+      video.addEventListener('waiting', () => {
+        const atLoop = video.loop && Number.isFinite(video.duration) &&
+          (video.currentTime < 0.1 || video.duration - video.currentTime < 0.15);
+        if (!atLoop) showPoster();
+      });
+      for (const event of ['pause', 'error', 'emptied']) video.addEventListener(event, showPoster);
+      if (!video.paused && video.readyState >= 2) showFrame();
+    }
 
     function watchVideo(video) {
       if (location.pathname !== '/' || watched.has(video) || !video.closest(screen)) return;
       watched.add(video);
       watchedCount++;
+      preserveLoopFrame(video);
       near.observe(video);
     }
 
