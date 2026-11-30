@@ -881,7 +881,7 @@ function warmPortfolioScrollArtwork(artwork, key = '__portfolioEarlyArtwork') {
 }
 
 
-initializePortfolioCardWarmup(null, {"path":"/reference-sites/foreword-frames/player.js?v=pages-native-2","digest":"5dc40921c78b92ea6a02703ea29bf2bad8e1f3744ba8029d18512a54ee8a9d5b","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14361b48b3f49c1ce77e0523f7dbd6c99cfcc08f/reference-sites/foreword-frames/player.js","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14361b48b3f49c1ce77e0523f7dbd6c99cfcc08f/reference-sites/foreword-frames/player.js"});
+initializePortfolioCardWarmup(null, {"path":"/reference-sites/foreword-frames/player.js?v=pages-native-2","digest":"0aa94d75661864445975f00906e06af484a04a34255daaee45bdac61ada933dd","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@8df7f0f79a1c5f4535e626d233edf815ad6fef34/reference-sites/foreword-frames/player.js","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@8df7f0f79a1c5f4535e626d233edf815ad6fef34/reference-sites/foreword-frames/player.js"});
 warmPortfolioScrollArtwork(window.__portfolioEarlyScrollArtwork);
 prepareMotionViewportClips(window.__portfolioEarlyMotionViewport);
 warmPortfolioMobileReference(window.__portfolioEarlyPandaMobileReference);
@@ -935,7 +935,7 @@ if(window.__portfolioEarlyPanda){
   entryKey.searchParams.set('entry-v',selected.digest.slice(0,16));
   const cachedEntry=startIndividual.then(()=>{
     transfer?.signal.throwIfAborted();
-    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-a63c13c3da4c999f"}).catch(()=>null):null;
+    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-834689a4230f3d0d"}).catch(()=>null):null;
   });
   window.__portfolioEntryDocument=cachedEntry.then(cached=>cached
       ? cached.arrayBuffer().then(bytes=>({bytes,cached:true}))
@@ -943,7 +943,7 @@ if(window.__portfolioEarlyPanda){
     .then(({bytes,cached})=>{
       if(window.caches&&!cached){
         const original=new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}});
-        caches.open("portfolio-original-entries-a63c13c3da4c999f").then(cache=>cache.put(entryKey,original)).catch(()=>{});
+        caches.open("portfolio-original-entries-834689a4230f3d0d").then(cache=>cache.put(entryKey,original)).catch(()=>{});
       }
       return bytes;
     })
