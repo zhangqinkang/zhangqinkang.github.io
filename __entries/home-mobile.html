@@ -478,8 +478,8 @@
     const layer = video.closest('.match-frame-layer[data-stage-id="live"]');
     if (!layer) return;
     const source = prepared.get(video) || video.getAttribute('src');
-    const poster = source === '/projects/llm/preview-motion/live-desktop-v1.mp4' ? posters.desktop
-      : source === '/projects/llm/preview-motion/live-phone-v1.mp4' ? posters.phone
+    const poster = source === '/projects/llm/preview-motion/live-desktop-v1.mp4' ? (window.__portfolioLlmHomePosters?.[0] ?? posters.desktop)
+      : source === '/projects/llm/preview-motion/live-phone-v1.mp4' ? (window.__portfolioLlmHomePosters?.[1] ?? posters.phone)
         : null;
     if (!poster) return;
     preparePlayback(video, source);
@@ -512,6 +512,73 @@
 
   if (document.getElementById('root')) observeArena();
   else document.addEventListener('DOMContentLoaded', observeArena, {once: true});
+})();
+</script><script>(() => {
+  const card = '.jack-showcase-card a[href^="/projects/llm"]';
+  const mirror = '/gh/zhangqinkang/zhangqinkang.github.io@b112bfc9d7755f2c11b7a88249c59958c8887de2';
+  const posters = [
+    ['/__entries/llm-arena-desktop-poster.webp', '948bcd9dd9ea284fb2ffc96684e275439501eb22f0da2e8e5b0ffd0650faf7ec', 61408],
+    ['/__entries/llm-arena-phone-poster.webp', '04f9548c5a463c3fcd47fe1733742cd4f687bd13f33b823de1c5a68712c68552', 34246],
+  ];
+  let started = false;
+  let decoded = [];
+  window.__portfolioLlmPostersReady = () => decoded.length === 2 &&
+    decoded.every(image => image.complete && image.naturalWidth > 0);
+
+  async function loadPoster([path, digest, size]) {
+    const request = url => new Request(url, {credentials:'omit', referrerPolicy:'no-referrer'});
+    const {bytes} = await racePortfolioBytes(request(path), 'https://testingcf.jsdelivr.net' + mirror + path,
+      digest, 350, null, null, size, 'https://gcore.jsdelivr.net' + mirror + path, 900);
+    const image = new Image();
+    image.src = URL.createObjectURL(new Blob([bytes], {type:'image/webp'}));
+    try {
+      await image.decode();
+      return image;
+    } catch (error) {
+      URL.revokeObjectURL(image.src);
+      throw error;
+    }
+  }
+
+  async function warm() {
+    if (started) return;
+    started = true;
+    const results = await Promise.allSettled(posters.map(loadPoster));
+    const images = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+    if (images.length !== posters.length) {
+      images.forEach(image => URL.revokeObjectURL(image.src));
+      started = false;
+      return;
+    }
+    decoded = images;
+    window.__portfolioLlmHomePosters = images.map(image => image.src);
+    near.disconnect();
+  }
+
+  const near = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) warm();
+  }, {rootMargin: '1750px 0px'});
+  const findCard = () => {
+    const link = document.querySelector(card);
+    if (link) {
+      near.observe(link.closest('.jack-showcase-shell') || link);
+      if (!navigator.connection?.saveData) {
+        if (window.requestIdleCallback) requestIdleCallback(warm, {timeout:1800});
+        else setTimeout(warm, 1400);
+      }
+    }
+    return link;
+  };
+  if (!findCard()) {
+    const mounted = new MutationObserver(() => { if (findCard()) mounted.disconnect(); });
+    mounted.observe(document.getElementById('root') || document.documentElement,
+      {childList:true, subtree:true});
+  }
+
+  const intent = event => { if (event.target.closest?.(card)) warm(); };
+  document.addEventListener('pointerover', intent, {passive:true});
+  document.addEventListener('pointerdown', intent, {passive:true});
+  document.addEventListener('focusin', intent);
 })();
 </script><script id="portfolio-fluid-worker" type="text/plain">const vertexShader = `
 precision highp float;
