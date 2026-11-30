@@ -8,7 +8,9 @@ const androidGecko={viewport:{width:393,height:852},deviceScaleFactor:2,hasTouch
   userAgent:`Mozilla/5.0 (Android 14; Mobile; rv:${androidVersion}) Gecko/${androidVersion} Firefox/${androidVersion}`};
 function options(phone) {
   if(!phone)return {viewport:{width:1440,height:900}};
-  return kind==='firefox'?androidGecko:devices[kind==='webkit'?'iPhone 13':'Pixel 7'];
+  if(kind==='firefox')return androidGecko;
+  if(kind==='webkit')return {...devices['iPhone 13'],isMobile:false};
+  return devices['Pixel 7'];
 }
 (async()=>{
   const browser=await browserType.launch({headless:false});

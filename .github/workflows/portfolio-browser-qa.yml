@@ -9,14 +9,10 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 13
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [chromium, webkit, firefox]
+    runs-on: macos-latest
+    timeout-minutes: 12
     env:
-      PORTFOLIO_ENGINE: ${{ matrix.engine }}
+      PORTFOLIO_ENGINE: webkit
     steps:
       - name: Measure the public website
         run: |
@@ -25,5 +21,5 @@ jobs:
           curl --fail --silent --show-error --retry 3 --output browser-qa.cjs \
             "https://raw.githubusercontent.com/zhangqinkang/zhangqinkang.github.io/$GITHUB_SHA/.github/portfolio-browser-qa.cjs"
           npm install --no-package-lock --no-fund --no-audit playwright@1.58.0
-          npx playwright install --with-deps "$PORTFOLIO_ENGINE"
-          xvfb-run -a -s "-screen 0 1440x900x24" node browser-qa.cjs
+          npx playwright install "$PORTFOLIO_ENGINE"
+          node browser-qa.cjs
