@@ -580,6 +580,91 @@
   document.addEventListener('pointerdown', intent, {passive:true});
   document.addEventListener('focusin', intent);
 })();
+</script><script>(() => {
+  if (location.pathname !== '/' || !navigator.userAgent.includes('Safari') ||
+      /Chrom(?:e|ium)|Android/i.test(navigator.userAgent)) return;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!document.getElementById('root')) return;
+    const portfolioHomeCardClips = {
+      desktop: {
+        path:'/projects/llm/preview-motion/card-desktop-v2.mp4',
+        size:527246,
+        digest:'86132474ee5f01a8a2b3e4b50d3e0f937eafdbbbb4ec3f14eb39c4851721c186',
+      },
+      phone: {
+        path:'/projects/llm/preview-motion/card-phone-v2.mp4',
+        size:416554,
+        digest:'5155a51b6d87b288998daab17f42292c23a169f730a63d76c8a85c78e994e910',
+      },
+    };
+    const portfolioPreparedHomeCardClips = new Map();
+
+    function preparePortfolioHomeCardClip(clip) {
+      if (typeof racePortfolioBytes !== 'function' || !globalThis.crypto?.subtle) return Promise.resolve(clip.path);
+      const pending = portfolioPreparedHomeCardClips.get(clip.path);
+      if (pending) return pending;
+      const mirror = '/gh/zhangqinkang/zhangqinkang.github.io@a3a8e0dbe5887027ddb6f4856a628309dde3ede6' + clip.path;
+      const request = new Request(clip.path, {credentials:'omit',referrerPolicy:'no-referrer'});
+      const ready = racePortfolioBytes(request,'https://testingcf.jsdelivr.net'+mirror,
+        clip.digest,420,null,null,clip.size,'https://gcore.jsdelivr.net'+mirror,900
+      ).then(({bytes}) => URL.createObjectURL(new Blob([bytes], {type:'video/mp4'})), () => {
+        portfolioPreparedHomeCardClips.delete(clip.path);
+        return clip.path;
+      });
+      portfolioPreparedHomeCardClips.set(clip.path, ready);
+      return ready;
+    }
+    const watched = new WeakSet();
+    let watchedCount = 0;
+    const screen = '.llm-cover-live-screen';
+    const container = document.getElementById('root');
+
+    const near = new IntersectionObserver(entries => {
+      for (const {target: video, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        near.unobserve(video);
+        if (video.readyState >= 2 && video.currentTime > 0) continue;
+        const clip = Object.values(portfolioHomeCardClips).find(item =>
+          new URL(item.path, location.origin).href === video.src);
+        if (!clip) continue;
+        void preparePortfolioHomeCardClip(clip).then(source => {
+          if (!source.startsWith('blob:') || !video.isConnected || location.pathname !== '/' ||
+              (video.readyState >= 2 && video.currentTime > 0)) return;
+          video.addEventListener('error', () => {
+            if (video.src === source) video.src = clip.path;
+          }, {once:true});
+          video.src = source;
+          const box = video.getBoundingClientRect();
+          if (!document.hidden && box.bottom > -350 && box.top < innerHeight + 350) {
+            void video.play().catch(() => {});
+          }
+        });
+      }
+    }, {rootMargin:'3400px 0px'});
+
+    function watchVideo(video) {
+      if (location.pathname !== '/' || watched.has(video) || !video.closest(screen)) return;
+      watched.add(video);
+      watchedCount++;
+      near.observe(video);
+    }
+
+    function watchAdded(node) {
+      if (node instanceof HTMLVideoElement) watchVideo(node);
+      else if (node instanceof Element) node.querySelectorAll(screen+' video').forEach(watchVideo);
+    }
+
+    container.querySelectorAll(screen+' video').forEach(watchVideo);
+    if (watchedCount < 2) {
+      const app = new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) watchAdded(node);
+        if (watchedCount >= 2) app.disconnect();
+      });
+      app.observe(container, {childList:true,subtree:true});
+    }
+  }, {once:true});
+})();
 </script><script id="portfolio-fluid-worker" type="text/plain">const vertexShader = `
 precision highp float;
 attribute vec2 aPosition;
