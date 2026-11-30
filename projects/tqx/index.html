@@ -299,7 +299,7 @@ async function readPortfolioPack(pack, signal, expected) {
 }
 
 async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pack, signal, archiveSize = 0, reserve,
-                                  sameOriginHedge = 2300) {
+                                  sameOriginHedge = 2300, noteProgress) {
   const primary = new AbortController();
   const backup = new AbortController();
   const split = new AbortController();
@@ -371,6 +371,7 @@ async function racePortfolioBytes(input, mirror, expected, hedgeDelay = 650, pac
       if (!response.ok) throw new Error('Portfolio resource unavailable');
       const bytes = await verifyPortfolioBytes(await collectPortfolioBytes(response, length => {
         lastProgress = performance.now();
+        if (length) noteProgress?.();
         if (source === 'origin') {
           if (length && !firstOriginData) firstOriginData = {at:lastProgress, bytes:length};
           lastOriginProgress = lastProgress;
@@ -455,19 +456,20 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
   const request = new Request(sameOriginFirst ? resource.path : preferred || resource.path, {
     priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
   });
-  const fetchWhole = requestSignal => transfer(request,
+  const fetchWhole = (requestSignal, noteProgress) => transfer(request,
     sameOriginFirst ? preferred : preferred ? resource.path : resource.mirror,
     resource.digest, preferred ? resource.hedgeDelay ?? 1500 : 350, resource.pack, requestSignal,
     preferred ? resource.size : 0, preferred ? resource.reserve : undefined,
-    preferred ? resource.sameOriginHedge : undefined)
+    preferred ? resource.sameOriginHedge : undefined, noteProgress)
       .then(result => preferred && !sameOriginFirst && result.source === 'origin' ? {...result, source:'preferred'} : result);
   const usesParts = resource.parts && (!resource.partsChromiumOnly || /Chrom(?:e|ium)/.test(navigator.userAgent));
+  const partsDelay = resource.partsDelay ?? 0;
   return preferred && usesParts
-    ? fetchStartupParts(resource, transfer, signal, fetchWhole, sameOriginFirst ? 0 : 2600)
+    ? fetchStartupParts(resource, transfer, signal, fetchWhole, sameOriginFirst || partsDelay ? 0 : 2600, partsDelay)
     : fetchWhole(signal);
 }
 
-async function fetchStartupParts(resource, transfer, signal, fetchWhole, wholeDelay) {
+async function fetchStartupParts(resource, transfer, signal, fetchWhole, wholeDelay, partsDelay) {
   signal?.throwIfAborted();
   const parts = new AbortController();
   const whole = new AbortController();
@@ -477,14 +479,36 @@ async function fetchStartupParts(resource, transfer, signal, fetchWhole, wholeDe
   };
   signal?.addEventListener('abort', cancel, {once:true});
   let startWhole, fallbackTimer;
+  let startParts, partTimer;
+  const openedAt = performance.now();
+  let lastWholeProgress = openedAt;
+  const noteProgress = partsDelay ? () => { lastWholeProgress = performance.now(); } : undefined;
+  const partStart = partsDelay ? new Promise(resolve => {
+    startParts = resolve;
+    function check() {
+      const now = performance.now();
+      if (now - lastWholeProgress < 700 && now - openedAt < 5500) {
+        partTimer = setTimeout(check, 450);
+      } else {
+        resolve();
+      }
+    }
+    partTimer = setTimeout(check, partsDelay);
+  }) : Promise.resolve();
   const fallback = new Promise(resolve => {
     startWhole = resolve;
     fallbackTimer = setTimeout(resolve, wholeDelay);
-  }).then(() => fetchWhole(whole.signal));
+  }).then(() => fetchWhole(whole.signal, noteProgress)).catch(error => {
+    startParts?.();
+    throw error;
+  });
 
-  const assembled = Promise.all(resource.parts.map(part =>
-    fetchStartupPart(part, transfer, parts.signal).then(({bytes}) => new Uint8Array(bytes))
-  )).then(async fragments => {
+  const assembled = partStart.then(() => {
+    parts.signal.throwIfAborted();
+    return Promise.all(resource.parts.map(part =>
+      fetchStartupPart(part, transfer, parts.signal).then(({bytes}) => new Uint8Array(bytes))
+    ));
+  }).then(async fragments => {
     const archive = new Uint8Array(resource.size);
     let offset = 0;
     for (const fragment of fragments) {
@@ -502,8 +526,10 @@ async function fetchStartupParts(resource, transfer, signal, fetchWhole, wholeDe
     return await Promise.any([assembled, fallback]);
   } finally {
     clearTimeout(fallbackTimer);
+    clearTimeout(partTimer);
     signal?.removeEventListener('abort', cancel);
     cancel();
+    startParts?.();
   }
 }
 
@@ -864,7 +890,7 @@ if(window.__portfolioEarlyPanda){
   entryKey.searchParams.set('entry-v',selected.digest.slice(0,16));
   const cachedEntry=startIndividual.then(()=>{
     transfer?.signal.throwIfAborted();
-    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-88a4a0e564d7677b"}).catch(()=>null):null;
+    return window.caches?caches.match(entryKey,{cacheName:"portfolio-original-entries-a63c13c3da4c999f"}).catch(()=>null):null;
   });
   window.__portfolioEntryDocument=cachedEntry.then(cached=>cached
       ? cached.arrayBuffer().then(bytes=>({bytes,cached:true}))
@@ -872,7 +898,7 @@ if(window.__portfolioEarlyPanda){
     .then(({bytes,cached})=>{
       if(window.caches&&!cached){
         const original=new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8'}});
-        caches.open("portfolio-original-entries-88a4a0e564d7677b").then(cache=>cache.put(entryKey,original)).catch(()=>{});
+        caches.open("portfolio-original-entries-a63c13c3da4c999f").then(cache=>cache.put(entryKey,original)).catch(()=>{});
       }
       return bytes;
     })
