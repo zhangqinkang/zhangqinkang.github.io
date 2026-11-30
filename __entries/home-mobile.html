@@ -702,7 +702,8 @@
   }, {once:true});
 })();
 </script><script>(() => {
-  if (location.pathname !== '/' || !/Android|iPhone|iPad/.test(navigator.userAgent) ||
+  const appleMobile = /iPhone|iPad/.test(navigator.userAgent);
+  if (location.pathname !== '/' || (!appleMobile && !navigator.userAgent.includes('Android')) ||
       !HTMLVideoElement.prototype.requestVideoFrameCallback) return;
 
   const screen = '.llm-cover-live-screen';
@@ -774,6 +775,7 @@
       opener.dataset.portfolioOpening = name;
       opener.setAttribute('aria-hidden', 'true');
       opener.muted = opener.defaultMuted = opener.playsInline = opener.loop = true;
+      opener.preload = 'auto';
       opener.style.cssText = 'visibility:hidden;pointer-events:none';
       opener.src = openingURL(name, bytes);
       surface.append(opener);
@@ -794,7 +796,7 @@
       nearby = entry.isIntersecting;
       if (nearby) prepareOpening();
       else stopOpening();
-    }, {rootMargin:'700px 0px'});
+    }, {rootMargin:appleMobile?'5200px 0px':'700px 0px'});
     proximity.observe(video);
     video.addEventListener('playing', () => {
       if (!active || firstFullFrame !== undefined) return;
