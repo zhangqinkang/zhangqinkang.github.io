@@ -1,0 +1,29 @@
+name: Portfolio independent browser measurements
+on:
+  push:
+    branches: [codex/portfolio-browser-qa-20261201]
+    paths:
+      - .github/workflows/portfolio-browser-qa.yml
+      - .github/portfolio-browser-qa.cjs
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    env:
+      PORTFOLIO_ENGINE: ${{ matrix.engine }}
+    steps:
+      - name: Measure the public website
+        run: |
+          mkdir -p "$RUNNER_TEMP/portfolio-browser-qa"
+          cd "$RUNNER_TEMP/portfolio-browser-qa"
+          curl --fail --silent --show-error --retry 3 --output browser-qa.cjs \
+            "https://raw.githubusercontent.com/zhangqinkang/zhangqinkang.github.io/$GITHUB_SHA/.github/portfolio-browser-qa.cjs"
+          npm install --no-package-lock --no-fund --no-audit playwright@1.58.0
+          npx playwright install --with-deps "$PORTFOLIO_ENGINE"
+          node browser-qa.cjs
