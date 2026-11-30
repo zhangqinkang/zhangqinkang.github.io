@@ -719,14 +719,28 @@
       return loading;
     }
     const request = new Request(asset.path, {credentials:'omit',referrerPolicy:'no-referrer',priority:'low'});
-    const signal = AbortSignal.timeout?.(6500);
-    const fallback = window.__portfolioHomeCardOpeningFallback || asset.fallback;
-    const pending = fallback ? racePortfolioBytes(request, fallback, asset.sha256, 650, null,
-      signal, asset.bytes).then(({bytes}) => bytes) : fetch(request, {signal}).then(async response => {
-      if (!response.ok) return null;
-      return verifyPortfolioBytes(await response.arrayBuffer(), asset.sha256);
-    });
-    loading = pending.catch(() => null);
+    const download = () => {
+      const signal = AbortSignal.timeout?.(6500);
+      const fallback = window.__portfolioHomeCardOpeningFallback || asset.fallback;
+      return fallback ? racePortfolioBytes(request, fallback, asset.sha256, 650, null,
+        signal, asset.bytes).then(({bytes}) => bytes) : fetch(request, {signal}).then(async response => {
+        if (!response.ok) throw new Error('Original motion preview unavailable');
+        return verifyPortfolioBytes(await response.arrayBuffer(), asset.sha256);
+      });
+    };
+    const early = window.__portfolioEarlyHomeCardOpening;
+    if (early) {
+      let retry;
+      let release;
+      const recovery = new Promise(resolve => {
+        release = resolve;
+        retry = setTimeout(release, 450);
+      }).then(download);
+      loading = Promise.any([early.attempt.catch(error => { release(); throw error; }), recovery])
+        .finally(() => { clearTimeout(retry); early.stop(); }).catch(() => null);
+    } else {
+      loading = download().catch(() => null);
+    }
     return loading;
   }
   function openingURL(name, bytes) {
@@ -796,7 +810,7 @@
       nearby = entry.isIntersecting;
       if (nearby) prepareOpening();
       else stopOpening();
-    }, {rootMargin:appleMobile?'5200px 0px':'700px 0px'});
+    }, {rootMargin:appleMobile?'9000px 0px':'700px 0px'});
     proximity.observe(video);
     video.addEventListener('playing', () => {
       if (!active || firstFullFrame !== undefined) return;
