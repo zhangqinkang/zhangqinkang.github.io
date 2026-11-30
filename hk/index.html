@@ -256,8 +256,9 @@ function preparePortfolioTqxHome(snapshot) {
     document.write(html);
     document.close();
   };
-  function preserveHomeArtwork(artwork) {
+  function preserveHomeArtwork(artwork, hasButtonPreview) {
     const cube = 'img.product-stage__media';
+    const button = '.hero-cta-stack>img.hero-cta-png,.hero-mobile__cta-stack>img.hero-mobile__cta-png';
     const ribbonFallback = '.page1-bg-picture > img,.hero-title-bg-slice-picture > img';
     const selector = 'img,source';
     const path = '/_nuxt/qube-research-cube.DXJxHew8.png';
@@ -276,6 +277,10 @@ function preparePortfolioTqxHome(snapshot) {
         if (ribbon && source?.endsWith(ribbonPath)) {
           image.srcset = ribbon;
         }
+        return;
+      }
+      if (hasButtonPreview && image.matches(button)) {
+        image.toggleAttribute('data-tqx-button-pending', !image.complete || !image.naturalWidth);
         return;
       }
       const source = image.getAttribute('src');
@@ -321,6 +326,11 @@ function preparePortfolioTqxHome(snapshot) {
         } catch {}
       }
     }
+    if (hasButtonPreview) {
+      document.addEventListener('load', event => {
+        if (event.target.matches?.(button)) repair(event.target);
+      }, true);
+    }
     new MutationObserver(records => {
       for (const record of records) {
         if (record.type === 'attributes') {
@@ -349,24 +359,35 @@ function preparePortfolioTqxHome(snapshot) {
     const inlineArt = new Set([...snapshotHtml.matchAll(
       /<img\b[^>]*\bsrc="(data:image\/[^"]+)"[^>]*>/g
     )].map(match => match[1]));
-    const buttonArt = new Set([...snapshotHtml.matchAll(
-      /<img\b[^>]*\bclass="hero-(?:mobile__)?cta-png"[^>]*\bsrc="(data:image\/png;[^"]+)"/g
-    )].map(match => match[1]));
-    const buttons = [...buttonArt].map(source => {
+    const buttonArt = snapshotHtml.match(
+      /<img\b[^>]*\bclass="hero-(?:mobile__)?cta-png"[^>]*\bsrc="(data:image\/png;[^"]+)"/
+    )?.[1];
+    let buttonStyle = '';
+    if (buttonArt) {
       const image = new Image();
       image.decoding = 'sync';
-      image.src = source;
-      return image;
-    });
-    await Promise.allSettled(buttons.map(image => image.decode()));
-    window.__portfolioTqxCriticalImages = buttons;
+      image.src = buttonArt;
+      try {
+        await image.decode();
+        window.__portfolioTqxCriticalImages = [image];
+        // Keep the original base layer painted when Nuxt replaces the CTA in the scaled frame.
+        buttonStyle = `<style>
+          .hero-cta-stack>img.hero-cta-png[data-tqx-button-pending],
+          .hero-mobile__cta-stack>img.hero-mobile__cta-png[data-tqx-button-pending]{
+            background:url("${buttonArt}") center/100% 100% no-repeat;
+            object-fit:none;
+            object-position:-500px -500px
+          }
+        </style>`;
+      } catch {}
+    }
     const early = [...new Set([...inlineArt, ...Object.values(artwork)])].map(source =>
       '<link rel="preload" as="image"' +
       (source === artwork['/qube-research-mobile.webp'] ? ' fetchpriority="high"' : '') +
       ' href="'+source+'">'
     ).join('');
-    mount(snapshotHtml.replace(/<head\b[^>]*>/i, head => head + early), artwork);
-    preserveHomeArtwork(artwork);
+    mount(snapshotHtml.replace(/<head\b[^>]*>/i, head => head + early + buttonStyle), artwork);
+    preserveHomeArtwork(artwork, Boolean(buttonStyle));
   } catch {
     try {
       const url = 'https://design-ui-tqx.pages.dev/hk/';
