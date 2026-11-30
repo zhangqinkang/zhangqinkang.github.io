@@ -80,12 +80,17 @@
   return bytes;
 }
 
+function preparePortfolioEntryMarkup(html) {
+  // The TQX mockup carries this original icon with its own artwork.
+  return html.replace('<link rel="preload" as="image" fetchpriority="low" href="/projects/tqx/mobile-source/assets/56e1f9306916cffb.png">', '');
+}
+
 async function mountColdDocument(html, pending) {
   if (!pending) return false;
   const assets = await pending;
   if (!assets.some(asset => asset.text !== undefined)) return false;
   const tags = new Map();
-  const annotated = html.replace(/<(script|link)\b[^>]*>/gi, tag => {
+  const annotated = preparePortfolioEntryMarkup(html).replace(/<(script|link)\b[^>]*>/gi, tag => {
     const url = tag.match(/\b(?:src|href)="([^"]+)"/)?.[1];
     const asset = assets.find(entry => entry.url === url);
     if (!asset) return tag;
@@ -915,7 +920,7 @@ if(window.__portfolioEarlyPanda){
 (async () => {
   function mount(html) {
     document.open();
-    document.write(html);
+    document.write(window.preparePortfolioEntryMarkup?.(html) ?? html);
     document.close();
     window.__portfolioAttachCardPrefetch?.();
   }
