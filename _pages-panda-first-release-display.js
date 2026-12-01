@@ -8,10 +8,15 @@
 
   function originalDocument(device) {
     if (documents.has(device)) return documents.get(device);
-    const preparation = fetch(payload[device], {priority:'high'}).then(response => {
+    const controller = new AbortController();
+    const local = payload[device];
+    const packagePath = '/gh/zhangqinkang/zhangqinkang.github.io@4f1d82aca3424412bbbd668a636b0961692e4b43' + local;
+    const sources = [local, 'https://testingcf.jsdelivr.net' + packagePath, 'https://fastly.jsdelivr.net' + packagePath];
+    const preparation = Promise.any(sources.map(async url => {
+      const response = await fetch(url, {priority:'high',credentials:'omit',signal:controller.signal});
       if (!response.ok || !response.body) throw new Error('Original V3 viewport unavailable');
       return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
-    });
+    })).finally(() => controller.abort());
     documents.set(device, preparation);
     return preparation;
   }
