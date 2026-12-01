@@ -938,7 +938,7 @@ async function primeProjectArchive(archive, signal) {
       reader.onload = () => {
         if (signal.aborted) return;
         try {
-          sessionStorage.setItem('portfolio-prepared-project', archive.digest + ':' + reader.result.split(',')[1]);
+          sessionStorage.setItem('portfolio-prepared-project:' + archive.path, archive.digest + ':' + reader.result.split(',')[1]);
         } catch {}
       };
       reader.readAsDataURL(new Blob([bytes], {type:'application/gzip'}));
@@ -958,6 +958,28 @@ function initializePortfolioCardWarmup(projectArchives, mobileReference) {
   };
   // Document replacement clears earlier listeners. Attach these to the mounted homepage.
   window.__portfolioAttachCardPrefetch = () => {
+    const monitor = root => {
+      const first = root.querySelector('.jack-showcase-card');
+      if (!first) return false;
+      const works = first.closest('.jack-showcase-shell') || first;
+      const prewarm = new IntersectionObserver(async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        prewarm.disconnect();
+        const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
+        const suffix=mobile?'-mobile':'-desktop';
+        for(const route of ['panda'+suffix,'tqx','llm'+suffix,'taskboard'+suffix]){
+          if(lifecycle.signal.aborted || navigator.connection?.saveData) break;
+          try { await window.__portfolioWarmProject(route,lifecycle.signal); } catch {}
+        }
+      },{rootMargin:'2400px 350px'});
+      prewarm.observe(works);
+      return true;
+    };
+    const root=document.getElementById('root');
+    if (root && !monitor(root)) {
+      const cards = new MutationObserver(() => { if(monitor(root))cards.disconnect(); });
+      cards.observe(root,{subtree:true,childList:true});
+    }
     const cancel = () => lifecycle.abort();
     window.addEventListener('pagehide', cancel);
     window.addEventListener('pageshow', event => {
