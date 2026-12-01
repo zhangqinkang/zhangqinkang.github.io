@@ -51,7 +51,7 @@
     return {url:new URL(url,location.href).href,response,controller,deadline};
   };
   const startArchive=()=>{
-    const entry=start(archive.preferred);
+    const entry=start(location.pathname.startsWith('/projects/')?archive.path:archive.preferred);
     window.__portfolioEarlyArchive=entry;
     return entry.response;
   };
@@ -465,14 +465,26 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
   const request = new Request(sameOriginFirst ? resource.path : preferred || resource.path, {
     priority: 'high', credentials: 'omit', referrerPolicy: 'no-referrer',
   });
-  const fetchWhole = (requestSignal, noteProgress) => transfer(request,
+  const project = location.pathname.startsWith('/projects/') &&
+    /^\/__entries\/(panda-|llm-|taskboard-|tqx-startup)/.test(resource.path);
+  const fetchWhole = (requestSignal, noteProgress) => {
+    if (project && preferred) {
+      return transfer(new Request(resource.path, {priority:'high'}), preferred,
+        resource.digest, 0, resource.pack, requestSignal)
+        .catch(error => {
+          if (!resource.reserve || requestSignal?.aborted) throw error;
+          return transfer(new Request(resource.reserve), undefined, resource.digest, 0, undefined, requestSignal);
+        });
+    }
+    return transfer(request,
     sameOriginFirst ? preferred : preferred ? resource.path : resource.mirror,
     resource.digest, preferred ? resource.hedgeDelay ?? 1500 : 350, resource.pack, requestSignal,
     preferred ? resource.size : 0, preferred ? resource.reserve : undefined,
     preferred ? resource.sameOriginHedge : undefined, noteProgress)
       .then(result => preferred && !sameOriginFirst && result.source === 'origin' ? {...result, source:'preferred'} : result);
+  };
   const primaryParts = resource.parts && (!resource.partsChromiumOnly || /Chrom(?:e|ium)/.test(navigator.userAgent));
-  const partsDelay = primaryParts ? resource.partsDelay ?? 0 : resource.alternatePartsDelay ?? 0;
+  const partsDelay = project && resource.parts ? 700 : primaryParts ? resource.partsDelay ?? 0 : resource.alternatePartsDelay ?? 0;
   const usesParts = resource.parts && (primaryParts || partsDelay);
   return preferred && usesParts
     ? fetchStartupParts(resource, transfer, signal, fetchWhole, sameOriginFirst || partsDelay ? 0 : 2600, partsDelay)
@@ -661,6 +673,16 @@ function canUseHomeArchiveSession(archive) {
 }
 
 async function readProjectArchive(archive, verify) {
+  if (location.pathname.startsWith('/projects/')) {
+    try {
+      const saved = sessionStorage.getItem('portfolio-prepared-project');
+      if (saved?.startsWith(archive.digest + ':')) {
+        const encoded = saved.slice(archive.digest.length + 1);
+        const bytes = Uint8Array.fromBase64?.(encoded) ?? Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+        return {bytes:await verify(bytes.buffer, archive.digest), source:'prepared-session'};
+      }
+    } catch {}
+  }
   if (canUseHomeArchiveSession(archive)) {
     try {
       const saved = sessionStorage.getItem(homeArchiveSessionKey);
@@ -929,7 +951,7 @@ const variants=[{"resources": ["/assets/index-C_YUaifs.js?v=pages-edge-4", "/ass
   const prioritizeArchive=hasArchive&&(prepared||selected.archiveFirst&&!serviceWorker?.controller);
   const transfer=hasArchive?new AbortController():null;
   const startIndividual=prioritizeArchive
-    ? new Promise(resolve=>setTimeout(resolve,selected.individualFallbackDelay ?? 5500))
+    ? new Promise(resolve=>setTimeout(resolve,250))
     : Promise.resolve();
   const startingHead=document.head;
   const workerReady=new Promise(resolve=>{
@@ -942,7 +964,7 @@ const variants=[{"resources": ["/assets/index-C_YUaifs.js?v=pages-edge-4", "/ass
     serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(finish);
   });
   const transportReady=new Promise(resolve=>{
-    const timer=setTimeout(resolve,2000);
+    const timer=setTimeout(resolve,200);
     workerReady.then(()=>{clearTimeout(timer);resolve();});
   });
   window.__portfolioTransportReady=transportReady;
@@ -977,7 +999,7 @@ const variants=[{"resources": ["/assets/index-C_YUaifs.js?v=pages-edge-4", "/ass
     if(hasArchive){
       const startup=raceColdStartup(window.__portfolioEntryDocument,window.__portfolioColdAssets,
         selected.coldArchive,selected.coldAssets,racePortfolioBytes,verifyPortfolioBytes,transfer,
-        prioritizeArchive?0:500);
+        0);
       window.__portfolioEntryDocument=startup.then(delivery=>delivery.html);
       window.__portfolioColdAssets=startup.then(delivery=>delivery.assets);
       window.__portfolioEntryDocument.catch(()=>{});

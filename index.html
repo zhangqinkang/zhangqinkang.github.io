@@ -929,12 +929,20 @@ async function primeProjectArchive(archive, signal) {
   signal.throwIfAborted();
   if (stored?.headers.get('X-Portfolio-Archive') !== archive.digest) {
     const deadline = AbortSignal.any?.([signal, AbortSignal.timeout(5500)]) ?? signal;
-    const response = await fetch(archive.preferred, {
-      priority: 'low', credentials: 'omit', referrerPolicy: 'no-referrer', signal: deadline,
-    });
-    if (!response.ok) throw new Error('Project preview preparation failed');
-    const bytes = await verifyPortfolioBytes(await response.arrayBuffer(), archive.digest);
+    const request = new Request(archive.path, {priority:'low', credentials:'omit'});
+    const {bytes} = await racePortfolioBytes(request, archive.preferred, archive.digest, 180,
+      undefined, deadline);
     deadline.throwIfAborted();
+    if (navigator.userAgent.includes('Safari') && !/Chrom(?:e|ium)|Android/.test(navigator.userAgent)) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (signal.aborted) return;
+        try {
+          sessionStorage.setItem('portfolio-prepared-project', archive.digest + ':' + reader.result.split(',')[1]);
+        } catch {}
+      };
+      reader.readAsDataURL(new Blob([bytes], {type:'application/gzip'}));
+    }
     const cache = await caches.open(projectArchiveCache);
     await cache.put(key, new Response(bytes, {headers:{'X-Portfolio-Archive':archive.digest}}));
   }
@@ -955,14 +963,6 @@ function initializePortfolioCardWarmup(projectArchives, mobileReference) {
     window.addEventListener('pageshow', event => {
       if (event.persisted) lifecycle = new AbortController();
     });
-    window.addEventListener('click', event => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-          event.altKey || event.shiftKey) return;
-      const link = event.target?.closest?.('.jack-showcase-card a[href]');
-      if (!link || link.origin !== location.origin || link.target && link.target !== '_self' ||
-          !/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/.test(link.pathname)) return;
-      cancel();
-    });
   };
   const destinations={panda:'/projects/pandaai/',tqx:'/projects/tqx/',llm:'/projects/llm/',taskboard:'/projects/taskboard/'};
   const prefetched=new Set();
@@ -976,6 +976,16 @@ function initializePortfolioCardWarmup(projectArchives, mobileReference) {
       rules.type='speculationrules';
       rules.textContent=JSON.stringify({prefetch:[{urls:[page],eagerness:'immediate'}]});
       document.head.append(rules);
+    }
+    if (archive && page && !prefetched.has(page)) {
+      const link = document.createElement('link');
+      if (link.relList.supports('prefetch')) {
+        prefetched.add(page);
+        link.rel = 'prefetch';
+        link.href = page;
+        link.fetchPriority = 'low';
+        document.head.append(link);
+      }
     }
     const pending = AbortSignal.any?.([lifecycle.signal, signal]) ?? signal;
     return primeProjectArchive(archive,pending);
