@@ -78,9 +78,63 @@
     setTimeout(window.__portfolioTryEarlyRecovery, 350);
   }
 })();
+</script><script>(() => {
+  if (matchMedia('(pointer: coarse)').matches || /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)) return;
+  // The original moving arena is visible while its interactive frames initialize.
+  const pending = [];
+  const pauseAfterMovement = 430;
+  let timer;
+  let lastMovement = 0;
+  let nextMount = 0;
+  const markMovement = () => { lastMovement = performance.now(); };
+  window.__portfolioInstallArenaScrollTracking = () => {
+    for (const type of ['wheel', 'touchmove', 'scroll']) {
+      addEventListener(type, markMovement, {passive:true, capture:true});
+    }
+  };
+  window.__portfolioInstallArenaScrollTracking();
+
+  function resume() {
+    const remaining = pauseAfterMovement - (performance.now() - lastMovement);
+    if (remaining > 0) {
+      timer = setTimeout(resume, remaining);
+      return;
+    }
+    timer = undefined;
+    if (!pending.length) return;
+    const visible = pending.findIndex(({frame}) =>
+      frame.isConnected && !frame.closest('.match-frame-layer')?.classList.contains('is-hidden')
+    );
+    const index = Math.max(0, visible);
+    const next = pending[index];
+    const remainingMount = nextMount - performance.now();
+    if (next.mount && remainingMount > 0) {
+      timer = setTimeout(resume, remainingMount);
+      return;
+    }
+    pending.splice(index, 1);
+    if (next.mount) nextMount = performance.now() + 320;
+    next.resolve();
+    if (pending.length) schedule();
+  }
+
+  function schedule() {
+    if (timer === undefined) timer = setTimeout(resume, 16);
+  }
+
+  function enqueue(frame, resolve, mount = false) {
+    pending.push({frame, resolve, mount});
+    schedule();
+  }
+
+  window.__portfolioArenaBootQueue = frame => new Promise(resolve => enqueue(frame, resolve));
+  window.__portfolioArenaAfterScroll = (surface, mount) => {
+    enqueue(surface, () => { if (surface.isConnected) mount(); }, true);
+  };
+})();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/llm-bootstrap-5420f40604ce.js","integrity":"VCD0BgTOByB2Zx/WvG1sKln7J1Qww2QiEpdJmHZXn7E=","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@ec68eb8c7e7560001277d4c92e7dc6ff6f8d9ac8/__entries/llm-bootstrap-5420f40604ce.js"};
+  const asset={"path":"/__entries/llm-bootstrap-da00fa730da3.js","integrity":"2gD6cw2ja3citZBOjRmNyPltheuvCaiDjwCDVMMQGws=","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@72788f41541cda63876d8ece61cc43c7ad4f4723/__entries/llm-bootstrap-da00fa730da3.js"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
