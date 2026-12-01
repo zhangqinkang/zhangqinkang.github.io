@@ -242,7 +242,7 @@ export async function mountPresentation(canvas, kind, root) {
   }
 
   const observer = new IntersectionObserver(([entry]) => {
-    near = entry.isIntersecting;
+    near = entry.isIntersecting && entry.intersectionRatio >= .28;
     cancelAnimationFrame(frameRequest);
     if (near) {
       void play(current);
@@ -252,7 +252,7 @@ export async function mountPresentation(canvas, kind, root) {
       starter.pause();
       full.pause();
     }
-  }, { rootMargin: '450px 0px' });
+  }, { threshold: .28 });
 
   function dispose() {
     if (disposed) return;
