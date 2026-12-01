@@ -285,6 +285,10 @@ function preparePortfolioTqxHome(snapshot) {
       }
       const source = image.getAttribute('src');
       if (!source) return;
+      if (source.startsWith('data:image/') && source.length <= 24576) {
+        if (image.loading !== 'eager') image.loading = 'eager';
+        if (image.decoding !== 'sync') image.decoding = 'sync';
+      }
       if (arrow && image.src === arrowUrl) {
         image.src = arrow;
         return;
@@ -339,7 +343,8 @@ function preparePortfolioTqxHome(snapshot) {
           record.addedNodes.forEach(inspect);
         }
       }
-    }).observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['src','srcset']});
+    }).observe(document.documentElement, {subtree:true, childList:true, attributes:true,
+      attributeFilter:['src','srcset','loading','decoding']});
     inspect(document.documentElement);
     wide.addEventListener('change', () => inspect(document.documentElement));
     if (preview && innerWidth > 820) void loadOriginal();
