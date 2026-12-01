@@ -10,12 +10,20 @@
   </style>
 </head>
 <body>
-  <video muted autoplay loop playsinline preload="auto"
+  <video muted loop playsinline preload="auto"
     poster="/reference-sites/reactbits/electric-border/preview.png"
     src="/reference-sites/foreword-frames/panda-electric.mp4?v=component-preview"
     aria-label="React Bits Electric Border demonstration"></video>
   <script>
     const video = document.querySelector('video');
+    if (frameElement) {
+      const visibility = new parent.IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio >= .28) video.play().catch(() => {});
+        else video.pause();
+      }, {threshold:.28});
+      visibility.observe(frameElement);
+      addEventListener('pagehide', () => visibility.disconnect(), {once:true});
+    } else video.play().catch(() => {});
     const present = () => {
       window.__portfolioReferenceReady = true;
       parent.postMessage({ type: 'portfolio-electric-ready' }, location.origin);

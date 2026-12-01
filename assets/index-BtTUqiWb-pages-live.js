@@ -12,8 +12,8 @@ async function loadPandaReferencePlayerOnce(path) {
   const deadline = setTimeout(() => controller.abort(), 6500);
   let hedge;
   const url = new URL(path, location.origin).href;
-  const reserve = 'https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@8df7f0f79a1c5f4535e626d233edf815ad6fef34/reference-sites/foreword-frames/player.js';
-  const expected = '0aa94d75661864445975f00906e06af484a04a34255daaee45bdac61ada933dd';
+  const reserve = 'https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@63fff4d1ec0b12c693201ddd3d3de6119ba52c18/reference-sites/foreword-frames/player.js';
+  const expected = '2cc3f479d31ac616a0c4e284d55077dc6ca90bd1342c0f9a1099a64e7d23243c';
 
   async function verifiedPlayer(address) {
     const response = await fetch(address, {signal:controller.signal, credentials:'omit'});
