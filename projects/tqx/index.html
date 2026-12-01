@@ -55,7 +55,9 @@
     window.__portfolioEarlyArchive=entry;
     return entry.response;
   };
-  const usesParts=archive.partPrefetch&&(!archive.partsChromiumOnly||/Chrom(?:e|ium)/.test(navigator.userAgent));
+  const firefoxTqx=archive.path==='/__entries/tqx-startup.gz'&&/Firefox/.test(navigator.userAgent);
+  const usesParts=archive.partPrefetch&&(!archive.partsChromiumOnly||
+    /Chrom(?:e|ium)/.test(navigator.userAgent)||firefoxTqx);
   if(usesParts){
     window.__portfolioEarlyArchiveParts=new Map(archive.partPrefetch.map(url=>[url,start(url)]));
   }
@@ -476,11 +478,13 @@ function fetchStartupResource(resource, transfer, signal, prefer = true) {
     preferred ? resource.size : 0, preferred ? resource.reserve : undefined,
     preferred ? resource.sameOriginHedge : undefined, noteProgress)
       .then(result => preferred && !sameOriginFirst && result.source === 'origin' ? {...result, source:'preferred'} : result);
-  const primaryParts = resource.parts && (!resource.partsChromiumOnly || /Chrom(?:e|ium)/.test(navigator.userAgent));
+  const firefoxTqx = resource.path === '/__entries/tqx-startup.gz' && /Firefox/.test(navigator.userAgent);
+  const primaryParts = resource.parts && (!resource.partsChromiumOnly ||
+    /Chrom(?:e|ium)/.test(navigator.userAgent) || firefoxTqx);
   const partsDelay = primaryParts ? resource.partsDelay ?? 0 : resource.alternatePartsDelay ?? 0;
   const usesParts = resource.parts && (primaryParts || partsDelay);
   return preferred && usesParts
-    ? fetchStartupParts(resource, transfer, signal, fetchWhole, sameOriginFirst || partsDelay ? 0 : 2600, partsDelay)
+    ? fetchStartupParts(resource, transfer, signal, fetchWhole, sameOriginFirst || partsDelay ? 0 : firefoxTqx ? 850 : 2600, partsDelay)
     : fetchWhole(signal);
 }
 
