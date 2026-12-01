@@ -78,9 +78,34 @@
     setTimeout(window.__portfolioTryEarlyRecovery, 350);
   }
 })();
+</script><script>(() => {
+  if (!/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/.test(location.pathname) ||
+      matchMedia('(max-width: 820px) and (pointer: coarse)').matches ||
+      history.length < 2 || !document.referrer) return;
+  const referrer = new URL(document.referrer);
+  if (referrer.origin !== location.origin || !['/', '/index.html'].includes(referrer.pathname)) return;
+  try {
+    if (sessionStorage.getItem('portfolio-project-entry') === null) return;
+  } catch { return; }
+
+  let returning = false;
+  addEventListener('pageshow', () => { returning = false; });
+  addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.altKey || event.shiftKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.origin !== location.origin || link.pathname !== '/' || link.search || link.hash ||
+        link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (returning) return;
+    returning = true;
+    history.back();
+  }, {capture:true});
+})();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/taskboard-bootstrap-d10e6887b9fa.js","integrity":"0Q5oh7n6MJFtjS1ZZiCxoge6paFOV9EAbe1mnHkgF78=","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@b715dfd5dc951fc4737e5854390ad598a44705ea/__entries/taskboard-bootstrap-d10e6887b9fa.js"};
+  const asset={"path":"/__entries/taskboard-bootstrap-27737e193d98.js","integrity":"J3N+GT2Y0pWBED9Gk7U6MpCT6yhr3mBU366SFVp7PPU=","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@32b33d5a60e29d9dea54624bd00ceaf3d30c45b5/__entries/taskboard-bootstrap-27737e193d98.js"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }

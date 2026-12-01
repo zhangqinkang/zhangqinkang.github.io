@@ -132,9 +132,34 @@
     enqueue(surface, () => { if (surface.isConnected) mount(); }, true);
   };
 })();
+</script><script>(() => {
+  if (!/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/.test(location.pathname) ||
+      matchMedia('(max-width: 820px) and (pointer: coarse)').matches ||
+      history.length < 2 || !document.referrer) return;
+  const referrer = new URL(document.referrer);
+  if (referrer.origin !== location.origin || !['/', '/index.html'].includes(referrer.pathname)) return;
+  try {
+    if (sessionStorage.getItem('portfolio-project-entry') === null) return;
+  } catch { return; }
+
+  let returning = false;
+  addEventListener('pageshow', () => { returning = false; });
+  addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.altKey || event.shiftKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.origin !== location.origin || link.pathname !== '/' || link.search || link.hash ||
+        link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (returning) return;
+    returning = true;
+    history.back();
+  }, {capture:true});
+})();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/llm-bootstrap-da00fa730da3.js","integrity":"2gD6cw2ja3citZBOjRmNyPltheuvCaiDjwCDVMMQGws=","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@72788f41541cda63876d8ece61cc43c7ad4f4723/__entries/llm-bootstrap-da00fa730da3.js"};
+  const asset={"path":"/__entries/llm-bootstrap-2367498cdcb6.js","integrity":"I2dJjNy2mQRsVPBM9Vzt0kp4d/bcs3vBUClrvrZVpSY=","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@32b33d5a60e29d9dea54624bd00ceaf3d30c45b5/__entries/llm-bootstrap-2367498cdcb6.js"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
