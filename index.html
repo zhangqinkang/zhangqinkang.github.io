@@ -67,6 +67,9 @@
     const deadline=setTimeout(()=>controller.abort(),8000);
     const response=fetch(url,{
       priority:'high',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
+    }).then(async result => {
+      if (!result.ok) return result;
+      return new Response(await result.arrayBuffer(), {headers:result.headers});
     }).catch(()=>null);
     return {url:new URL(url,location.href).href,response,controller,deadline};
   };
@@ -92,20 +95,37 @@
     return result;
   })).catch(()=>null);
   }
-  const response=archive.path.startsWith('/__entries/home-desktop')
-    ? startDesktopArchive() : usesParts ? null : startArchive();
-  if(archive.recovery)setTimeout(()=>{
-    if(!window.__portfolioNormalBoot&&typeof recoverStalledPortfolioEntry==='function'){
-      if(window.__portfolioEarlyArchiveParts){
-        for (const part of window.__portfolioEarlyArchiveParts.values()){
-          clearTimeout(part.deadline);
-          part.controller.abort();
-        }
-        delete window.__portfolioEarlyArchiveParts;
-      }
-      void recoverStalledPortfolioEntry(archive,response || startArchive());
-    }
-  },1100);
+  function startMobileArchive() {
+    if (!usesParts) return startArchive();
+    const streams = [...window.__portfolioEarlyArchiveParts.values()];
+    const controller = new AbortController();
+    const whole = () => start(archive.preferred).response.then(response => {
+      if (!response?.ok) throw new Error('Home startup unavailable');
+      return response;
+    });
+    let timer;
+    const chunks = Promise.all(streams.map(async stream => {
+      const response = await stream.response;
+      if (!response?.ok) throw new Error('Home startup piece unavailable');
+      return response.clone().arrayBuffer();
+    })).then(parts => new Response(new Blob(parts)));
+    const alternate = new Promise(resolve => { timer=setTimeout(resolve,1100); }).then(whole);
+    const response = Promise.any([chunks,alternate]).catch(()=>null).finally(()=>clearTimeout(timer));
+    window.__portfolioEarlyArchive = {
+      url:new URL(archive.preferred,location.href).href,response,controller,deadline:0,
+    };
+    return response;
+  }
+  const response = archive.path.startsWith('/__entries/home-desktop') ? startDesktopArchive() : startMobileArchive();
+  if (archive.recovery) {
+    let launched = false;
+    window.__portfolioTryHomeRecovery = () => {
+      if (launched || window.__portfolioNormalBoot || typeof recoverStalledPortfolioEntry !== 'function') return;
+      launched = true;
+      void recoverStalledPortfolioEntry(archive,response);
+    };
+    setTimeout(window.__portfolioTryHomeRecovery,350);
+  }
 })();
 </script><script>async function verifyPortfolioBytes(bytes, expected) {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
@@ -1035,6 +1055,8 @@ if(window.__portfolioEarlyPanda){
   preparePortfolioPandaFrame(window.__portfolioEarlyPanda.pandaFrame);
   installPortfolioPandaScan(window.__portfolioEarlyPanda.pandaScan);
 }
+
+window.__portfolioTryHomeRecovery?.();
 </script><script>
 (() => {
   if(window.__portfolioNormalBoot)return;
