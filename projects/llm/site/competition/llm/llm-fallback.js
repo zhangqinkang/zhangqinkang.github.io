@@ -1650,7 +1650,7 @@
           button.appendChild(label);
           const arrow = document.createElement('img');
           arrow.className = 'arena-profile-arrow';
-          arrow.src = '/projects/llm/site/competition/llm/assets/profile-arrow-up-right.svg';
+          arrow.src = 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB3aWR0aD0iMTJweCIgaGVpZ2h0PSIxMnB4IiB2aWV3Qm94PSIwIDAgMTIgMTIiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiAgICA8dGl0bGU+566t5aS05Y+z5LiKPC90aXRsZT4KICAgIDxnIGlkPSLpobXpnaItMSIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiIGZpbGw9Im5vbmUiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiAgICAgICAgPGcgaWQ9IuaOkuihjOamnOWkh+S7vS0yIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTg4OSwgLTIwKSIgZmlsbD0iIzEyMTIxMyIgZmlsbC1ydWxlPSJub256ZXJvIj4KICAgICAgICAgICAgPGcgaWQ9IueureWktOWPs+S4iiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTg4OSwgMjApIj4KICAgICAgICAgICAgICAgIDxwb2x5Z29uIGlkPSLot6/lvoQiIHBvaW50cz0iMC4zOTkxMzI1NDggMCAwLjM5OTEzMjU0OCAxLjU2ODA1MzUyIDkuMzIzMzM0OTkgMS41NjgwNTM1MiAwIDEwLjg5NTE0OTUgMS4xMTQzMTAzNSAxMiAxMC40MzIzMTUyIDIuNjkwNzc5ODUgMTAuNDMyMzE1MiAxMS42MDM1OTYxIDEyIDExLjYwMzU5NjEgMTIgMCI+PC9wb2x5Z29uPgogICAgICAgICAgICA8L2c+CiAgICAgICAgPC9nPgogICAgPC9nPgo8L3N2Zz4=';
           arrow.alt = '';
           button.appendChild(arrow);
         }
