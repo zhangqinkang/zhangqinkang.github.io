@@ -15,7 +15,7 @@
     request.catch(()=>{});
     window.__portfolioEarlyArtwork={url:archive.artwork,request};
   }
-  if(navigator.serviceWorker?.controller||typeof DecompressionStream!=='function')return;
+  if(typeof DecompressionStream!=='function')return;
   const origins=new Set([archive.preferred,archive.reserve].filter(Boolean).map(url=>new URL(url,location.href).origin));
   for(const origin of origins){
     if(origin===location.origin||origin==='https://gcore.jsdelivr.net')continue;
@@ -83,6 +83,9 @@
 </script><script>
 (() => {
   const asset={"path":"/__entries/tqx-bootstrap-0344235c7f08.js","integrity":"A0QjXH8IOgwxg0qbMgtgEb8hTQ2BMtJ0EG6nLeD9BlI=","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@ec68eb8c7e7560001277d4c92e7dc6ff6f8d9ac8/__entries/tqx-bootstrap-0344235c7f08.js"};
+  if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
+    navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
+  }
   function apply(code) {
     const script=document.createElement('script');
     script.text=code;

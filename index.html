@@ -38,7 +38,7 @@
     request.catch(()=>{});
     window.__portfolioEarlyArtwork={url:archive.artwork,request};
   }
-  if(navigator.serviceWorker?.controller||typeof DecompressionStream!=='function')return;
+  if(typeof DecompressionStream!=='function')return;
   const origins=new Set([archive.preferred,archive.reserve].filter(Boolean).map(url=>new URL(url,location.href).origin));
   for(const origin of origins){
     if(origin===location.origin||origin==='https://gcore.jsdelivr.net')continue;
@@ -130,6 +130,9 @@
 </script><script>
 (() => {
   const asset={"path":"/__entries/home-bootstrap-b9827d3712b3.js","integrity":"uYJ9NxKzzDp0+AisgsNpJKrcgVV3kdNTrDOQ7HdgiAs=","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@ec68eb8c7e7560001277d4c92e7dc6ff6f8d9ac8/__entries/home-bootstrap-b9827d3712b3.js"};
+  if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
+    navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
+  }
   function apply(code) {
     const script=document.createElement('script');
     script.text=code;
