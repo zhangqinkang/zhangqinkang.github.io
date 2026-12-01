@@ -377,7 +377,383 @@ function Fa(){let e=(0,B.useRef)(null);return(0,B.useEffect)(()=>{let t=e.curren
 body{font-family:Arial,sans-serif!important}`:``);let m=new CSSStyleSheet;m.replaceSync(u);let h=[...m.cssRules].filter(e=>e instanceof CSSFontFaceRule).map(e=>e.cssText).join(`
 `);if(h&&!document.querySelector(`[data-panda-gallery-fonts]`)){let e=document.createElement(`style`);e.dataset.pandaGalleryFonts=`true`,e.textContent=h,document.head.append(e)}o.replaceChildren(p,f);let g=f.querySelector(`body`);if(e===`result`){let e=f.querySelector(`.persona-head`)?.closest(`section`);if(!e)throw Error(`Missing original persona section`);for(let t of[f,g,e,...e.querySelectorAll(`.section,.persona,.persona-head`)])t.classList.add(`is-inview`,`is-active`,`vue-mounted`);for(let t=e.parentElement;t;t=t.parentElement)t.classList.add(`is-inview`,`is-active`,`vue-mounted`);let t=e.getBoundingClientRect().top-i.current.getBoundingClientRect().top,n=i.current.getBoundingClientRect().width/ko;g.style.top=`${-t/n}px`;let r=e.querySelector(`.persona-cards`),a=[...r.children];r.scrollLeft=0;let o=Math.max(0,r.scrollWidth-r.clientWidth);l.current=o>0?a.map(e=>e.animate([{transform:`translate3d(0,0,0)`,offset:0},{transform:`translate3d(0,0,0)`,offset:.5},{transform:`translate3d(${-o}px,0,0)`,offset:1}],{duration:7600,iterations:1/0,easing:`linear`})):[];for(let e of l.current)e.pause(),e.currentTime=7600*.55;let s=e.querySelector(`.persona-head`).getBoundingClientRect().left,c=a[0].getBoundingClientRect().left;r.style.transform=`translate3d(${(s-c)/n}px,0,0)`}else l.current=[...o.querySelectorAll(`.track`)].flatMap(e=>e.getAnimations());for(let e of l.current)e.pause();if(await lo(Promise.all([document.fonts.ready,...[...f.querySelectorAll(`img`)].map(e=>e.decode().catch(()=>{}))]),r.signal),!t){for(let e of l.current)e.currentTime=7600*.55;s=new IntersectionObserver(([e])=>{for(let t of l.current)e.isIntersecting?t.play():t.pause()},{rootMargin:`0px 0px 240px 0px`}),s.observe(n.current),c(!0)}}).catch(e=>{t||(console.error(`Inline original gallery`,e),window.postMessage({type:`portfolio-motion-error`,message:String(e)},location.origin))}),f=()=>{t=!0,r.abort(),s?.disconnect(),l.current.forEach(e=>e.cancel()),l.current=[];for(let e of o.querySelectorAll(`img`))e.removeAttribute(`srcset`),e.removeAttribute(`src`);return o.replaceChildren(),d},p=uo(n.current,f);return()=>{p(),f()}},[a,e,u]),(0,W.jsxs)(`div`,{ref:n,"data-mobile-cost":`component`,"data-gallery-inline":e,className:`panda-live-single-screen panda-proof-live-preview panda-persona-hover-preview ${e===`source`?`is-source-cursor`:`is-result-cursor`} ${s?`is-loaded is-preview-active`:``}`,"aria-label":`${t} · 动态单屏预览`,children:[(0,W.jsx)(`img`,{className:`panda-live-single-poster`,src:`/projects/pandaai/proof-clips/${e}-gallery.jpg`,alt:t,loading:`lazy`,decoding:`async`}),(0,W.jsx)(`div`,{ref:r,className:`panda-live-single-canvas`,style:{width:ko,height:Ao},children:(0,W.jsx)(`div`,{ref:i,inert:!0})}),(0,W.jsx)(`span`,{className:`panda-proof-cursor-demo`,"aria-hidden":`true`,children:(0,W.jsxs)(`span`,{className:`panda-proof-cursor-ui`,children:[(0,W.jsx)(`svg`,{className:`panda-proof-cursor-arrow`,viewBox:`0 0 24 30`,children:(0,W.jsx)(`path`,{d:`M3 2.5 20.5 17l-8.1 1.1-4.3 7.3L3 2.5Z`,fill:`#111`,stroke:`#fff`,strokeWidth:`1.6`,strokeLinejoin:`round`})}),(0,W.jsxs)(`span`,{className:`panda-proof-cursor-cta`,children:[e===`source`?`Learn more`:`了解更多`,` `,(0,W.jsx)(`b`,{children:`→`})]})]})})]})}function Fo({kind:e,proof:t,title:n}){let r=(0,B.useRef)(null),i=(0,B.useRef)(null),a=(0,B.useRef)(null),[o,s]=(0,B.useState)(!1),[c,l]=(0,B.useState)(!1);return(0,B.useLayoutEffect)(()=>{let e=()=>{if(!r.current||!i.current)return;let e=Math.max((r.current.clientWidth+6)/1440,(r.current.clientHeight+6)/900);Object.assign(i.current.style,{transform:`scale(${e})`,left:`${(r.current.clientWidth-1440*e)/2}px`,top:`${(r.current.clientHeight-900*e)/2}px`})};e();let t=new ResizeObserver(e);return t.observe(r.current),()=>t.disconnect()},[]),(0,B.useEffect)(()=>Do(r.current,s),[]),(0,B.useEffect)(()=>{if(l(!1),!o||!a.current)return;let n=a.current.shadowRoot||a.current.attachShadow({mode:`open`}),i=!1,s=0,c,u=[],d=new AbortController,f=(async()=>{let a=await fetch(`/reference-sites/inline-proofs/${e}-${t}.json?v=pages-original-logos`,{signal:d.signal});if(!a.ok)throw Error(`Original proof ${a.status}`);let o=await a.json();if(i)return;let f=new DOMParser().parseFromString(o.html,`text/html`).documentElement,p=document.createElement(`style`);if(p.textContent=Mo(o.css)+`
 :host{display:block;width:1440px;height:900px;overflow:hidden;font-size:16px}html,body{width:1440px!important;height:900px!important;margin:0!important;overflow:hidden!important}html{font-size:16px}body{position:relative}*{will-change:auto!important}`,e===`source`&&t===`stack`&&(p.textContent+=`
-.scroll-stack-card-demo > div{display:contents}.scroll-stack-card-demo .stack-img-container{border-color:currentColor}`),n.replaceChildren(p,f),t===`logo`&&(u.push(...[...n.querySelectorAll(`*`)].flatMap(e=>e.getAnimations())),u.forEach(e=>e.pause())),await lo(Promise.all([document.fonts.ready,...[...f.querySelectorAll(`img`)].map(e=>e.decode().catch(()=>{}))]),d.signal),i)return;let m=!1,h=performance.now(),g=0,_=1,v=325,y=f.querySelector(`.scroll-stack-scroller`),b=f.querySelector(`.scroll-stack-inner`),x=[...f.querySelectorAll(`.scroll-stack-card`)],S=f.querySelector(`.scroll-stack-end`),C=f.querySelector(`#panda-proof-scroll`),w=f.querySelector(t===`stack`?`.tpl-section`:`.partner-editorial-section`),T=w&&C?w.offsetTop:0;e===`result`&&C&&(C.scrollTop=T);let E=n=>{if(s=0,i||!m)return;let a=Math.min(34,n-h);if(h=n,t===`stack`&&n>=g){if(e===`source`&&y&&b){let e=y.clientHeight*.2,t=y.clientHeight*.1,r=Math.max(0,x.length-1),i=Math.max(0,(x[r]?.offsetTop||0)-e-30*r+54);v=Math.max(0,Math.min(i,v+_*a*.65)),b.style.transform=`translate3d(0,${-v}px,0)`;let o=(S?.offsetTop||y.scrollHeight)-y.clientHeight/2;x.forEach((n,r)=>{let i=n.offsetTop,a=i-e-30*r,s=i-t,c=1-Math.max(0,Math.min(1,(v-a)/Math.max(1,s-a)))*(1-(.85+r*.03)),l=v>=a&&v<=o?v-i+e+30*r:v>o?o-i+e+30*r:0;n.style.transform=`translate3d(0,${l}px,0) scale(${c})`}),(v>=i-1||v<=1)&&(_*=-1,g=n+800)}else if(C&&w){let e=Math.max(0,w.scrollHeight-900+180);v=Math.max(0,Math.min(e,v+_*a*.34)),C.scrollTop=T+v,(v>=e||v<=0)&&(_*=-1,g=n+900)}}r.current.dataset.motionFrames=String(Number(r.current.dataset.motionFrames||0)+1),s=requestAnimationFrame(E)};c=new IntersectionObserver(([e])=>{m=e.isIntersecting,u.forEach(e=>m?e.play():e.pause()),m&&!s&&(h=performance.now(),s=requestAnimationFrame(E)),m||(cancelAnimationFrame(s),s=0)},{rootMargin:`0px 0px 240px 0px`}),c.observe(r.current),l(!0)})().catch(e=>{i||window.postMessage({type:`portfolio-motion-error`,message:String(e)},location.origin)}),p=()=>{i=!0,d.abort(),c?.disconnect(),cancelAnimationFrame(s),u.forEach(e=>e.cancel());for(let e of n.querySelectorAll(`img`))e.removeAttribute(`srcset`),e.removeAttribute(`src`);return n.replaceChildren(),f},m=uo(r.current,p);return()=>{m(),p()}},[o,e,t]),(0,W.jsxs)(`div`,{ref:r,"data-mobile-cost":`component`,"data-reference-inline":`${e}-${t}`,className:`panda-live-single-screen panda-proof-live-preview ${c?`is-loaded`:``}`,"aria-label":`${n} · 动态单屏预览`,children:[(0,W.jsx)(`img`,{className:`panda-live-single-poster`,src:`/projects/pandaai/proof-clips/${e}-${t===`logo`?`loop`:`stack`}.jpg`,alt:n,loading:`lazy`,decoding:`async`}),(0,W.jsx)(`div`,{ref:i,className:`panda-live-single-canvas`,style:{width:1440,height:900},children:(0,W.jsx)(`div`,{ref:a,inert:!0})})]})}function Io({kind:e,title:t}){let n=(0,B.useRef)(null),r=(0,B.useRef)(null),i=(0,B.useRef)(null),[a,o]=(0,B.useState)(!1),[s,c]=(0,B.useState)(!1);return(0,B.useLayoutEffect)(()=>{let e=()=>{if(!n.current||!r.current)return;let e=Math.max((n.current.clientWidth+6)/1440,(n.current.clientHeight+6)/900);Object.assign(r.current.style,{zoom:String(e),transform:`none`,left:`${(n.current.clientWidth-1440*e)/(2*e)}px`,top:`${(n.current.clientHeight-900*e)/(2*e)}px`})};e();let t=new ResizeObserver(e);return t.observe(n.current),()=>t.disconnect()},[]),(0,B.useEffect)(()=>Do(n.current,o),[]),(0,B.useEffect)(()=>{if(c(!1),!a||!i.current)return;let t=!1,r,o=new AbortController,s=Promise.resolve(),l=i.current.shadowRoot||i.current.attachShadow({mode:`open`}),u=document.createElement(`style`);u.textContent=`:host{display:block;width:1440px;height:900px;position:relative;overflow:hidden;background:#000}canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}img{position:absolute;inset:0;width:100%;height:100%;z-index:2;object-fit:fill;pointer-events:none}`+(e===`source`?`canvas{inset:-9%;width:118%;height:118%}`:``);let d=document.createElement(`canvas`);d.setAttribute(`aria-hidden`,`true`);let f=document.createElement(`img`);f.alt=``,f.src=`/panda-original/scan-frames/${e}/copy.webp`,l.replaceChildren(u,d,f);let p=Function(`url`,`return import(url)`);(async()=>{let a=await p(new URL(`/__panda_reference_scan_player.js?v=20261023`,window.location.href).href);if(t)return;let l=a.mountScanFrames(d,i.current,e,{continuousLoop:!0,entryRoot:n.current,owner:`phone-inline-${e}`,signal:o.signal});s=l;let u=l.then(e=>{r=e,t&&e()});await lo(Promise.all([u,f.decode()]),o.signal),t||c(!0)})().catch(e=>{t||window.postMessage({type:`portfolio-motion-error`,message:String(e)},location.origin)});let m=()=>{t=!0,o.abort();let e=d.__pandaDispose,n=e?.()??r?.();return d.width=d.height=1,f.removeAttribute(`src`),l.replaceChildren(),Promise.allSettled([s,n])},h=uo(n.current,m);return()=>{h(),m()}},[a,e]),(0,W.jsxs)(`div`,{ref:n,"data-mobile-cost":`component`,"data-scan-inline":e,className:`panda-live-single-screen panda-proof-live-preview panda-scan-inline ${s?`is-loaded`:``}`,"aria-label":`${t} · 动态单屏预览`,children:[(0,W.jsx)(`img`,{className:`panda-live-single-poster`,src:`/projects/pandaai/proof-clips/${e}-hero.jpg`,alt:t,loading:`lazy`,decoding:`async`}),(0,W.jsx)(`div`,{ref:r,className:`panda-live-single-canvas`,style:{width:1440,height:900},children:(0,W.jsx)(`div`,{ref:i,inert:!0})})]})}var Lo=`modulepreload`,Ro=function(e){return`/`+e},zo={},Bo=function(e,t,n){let r=Promise.resolve();if(t&&t.length>0){let e=document.getElementsByTagName(`link`),i=document.querySelector(`meta[property=csp-nonce]`),a=i?.nonce||i?.getAttribute(`nonce`);function o(e){return Promise.all(e.map(e=>Promise.resolve(e).then(e=>({status:`fulfilled`,value:e}),e=>({status:`rejected`,reason:e}))))}function s(e){return import.meta.resolve?import.meta.resolve(e):new URL(e,import.meta.url).href}r=o(t.map(t=>{if(t=Ro(t,n),t=s(t),t in zo)return;zo[t]=!0;let r=t.endsWith(`.css`);for(let n=e.length-1;n>=0;n--){let i=e[n];if(i.href===t&&(!r||i.rel===`stylesheet`))return}let i=document.createElement(`link`);if(i.rel=r?`stylesheet`:Lo,r||(i.as=`script`),i.crossOrigin=``,i.href=t,a&&i.setAttribute(`nonce`,a),document.head.appendChild(i),r)return new Promise((e,n)=>{i.addEventListener(`load`,e),i.addEventListener(`error`,()=>n(Error(`Unable to preload CSS for ${t}`)))})}))}function i(e){let t=new Event(`vite:preloadError`,{cancelable:!0});if(t.payload=e,window.dispatchEvent(t),!t.defaultPrevented)throw e}return r.then(t=>{for(let e of t||[])e.status===`rejected`&&i(e.reason);return e().catch(i)})},Vo=`/reference-sites/foreword-frames/player.js?v=pages-native-2`,Ho=()=>loadPandaReferencePlayer(Vo);function Uo({kind:e,title:t,poster:n}){let r=(0,B.useRef)(null),i=(0,B.useRef)(null),[a,o]=(0,B.useState)(!1),[s,c]=(0,B.useState)(!1);return(0,B.useEffect)(()=>{let t=r.current;if(t)return observePandaReference(t,o,loadPandaReferencePlayer,Vo)},[e]),(0,B.useEffect)(()=>{if(c(!1),!a||!i.current||!r.current)return;let t=i.current,n=r.current,o=!1,s,l=Ho().then(r=>{if(!o)return r.mountPresentation(t,e,n)}).then(e=>{e&&(o?e():(s=e,c(t.width>1&&t.height>1)))}).catch(e=>{o||(t.dataset.playbackError=String(e))}),u=()=>{o=!0,c(!1);let e=(s??t.__pandaDispose)?.();return Promise.resolve(e)},d=uo(n,u);return()=>{d(),u()}},[a,e]),(0,W.jsxs)(`div`,{ref:r,"data-mobile-cost":`component`,"data-foreword-presentation":e,className:`panda-reference-live-window${s?` is-loaded`:``}`,children:[(0,W.jsx)(`img`,{className:`panda-reference-poster`,src:window.__portfolioPandaReferencePosters[e],alt:t,decoding:`sync`}),(0,W.jsx)(`canvas`,{ref:i,role:`img`,"aria-label":`${t} · 自动播放预览`,width:1,height:1,style:{display:`block`,width:`100%`,height:`100%`,pointerEvents:`none`}})]})}function Wo({children:e,device:t=`desktop`,className:n=``,textPolicy:r=`rasterized`}){return(0,W.jsx)(`div`,{className:`showcase-runtime-light showcase-runtime-first-screen ${n}`,"data-showcase-mode":`first-screen`,"data-showcase-device":t,"data-showcase-text-policy":r,children:e})}var Go=(0,B.forwardRef)(function({children:e,device:t=`desktop`,className:n=``},r){return(0,W.jsx)(`div`,{ref:r,className:`showcase-runtime showcase-runtime-full-page ${n}`,"data-showcase-mode":`full-page`,"data-showcase-device":t,"data-showcase-text-policy":`document`,children:e})});function Ko({mobile:e=!1,enabled:t=!0,onScrollReady:n,onMotionReady:r,seek:i}){let a=(0,B.useRef)(null),o=(0,B.useRef)(null),s=(0,B.useRef)(null),c=(0,B.useRef)(i);c.current=i;let l=(0,B.useRef)(null),[u,d]=(0,B.useState)(!1),[f,p]=(0,B.useState)(!1),m=e?390:1920,h=e?844:1080,g=u&&t;return(0,B.useEffect)(()=>{let e=a.current;if(!e)return;let t=()=>{let t=e.getBoundingClientRect();d(t.bottom>=-900&&t.top<=innerHeight+3e3)},n=new IntersectionObserver(t,{rootMargin:`3000px 0px 900px`});return n.observe(e),addEventListener(`scroll`,t,{passive:!0}),t(),()=>{n.disconnect(),removeEventListener(`scroll`,t)}},[]),(0,B.useLayoutEffect)(()=>{let t=a.current,n=o.current,r=s.current;if(!t||!n)return;let i=()=>{let i=Math.min(t.clientWidth/m,t.clientHeight/h);Object.assign(n.style,{width:`${m*i}px`,height:`${h*i}px`,left:`${(t.clientWidth-m*i)/2}px`,top:`${e?t.clientHeight-h*i:(t.clientHeight-h*i)/2}px`,transform:`none`}),r&&(r.dataset.sourceScale=String(i),r.contentWindow?.__pandaFullViewport?.setScale())};i();let c=new ResizeObserver(i);return c.observe(t),()=>c.disconnect()},[g,m,h,e]),(0,B.useEffect)(()=>{let e=s.current;if(!g||!e)return;let t=!1,i=!1,a=0;p(!1),r?.(!1);let o=async()=>{if(t||i)return;let a=e.contentWindow,o=e.contentDocument;if(!a||!o?.querySelector(`.hero`)||!a.__pandaFullViewport)return;if(o.documentElement.dataset.detailPaintReady!==`1`||(i=!0,await o.fonts.ready,await o.querySelector(`.hero-bg,.scanning-hero img`)?.decode().catch(()=>{}),t))return;let u=o.documentElement,d=Math.max(0,u.scrollHeight-h),f=d,m=u.scrollTop,g=e=>{let t=Math.max(0,Math.min(d,e));Math.abs(m-t)>1&&(u.scrollTop=t,m=t)},_={document:o,getState:()=>({top:u.scrollTop,max:d}),scrollTo:g,scrollBy:e=>g(m+e)};e.dataset.sourceMax=String(d),e.dataset.layoutMax=String(f),l.current=_,_.scrollTo(d*(c.current?.value??0)),n?.(_),r?.(!0),p(!0)},u=()=>{o().catch(e=>console.warn(`[PandaAI] Original V3 readiness`,e)),!t&&!i&&(a=window.setTimeout(u,80))},d=t=>{t.source===e.contentWindow&&t.origin===location.origin&&o()};return addEventListener(`message`,d),u(),()=>{t=!0,clearTimeout(a),removeEventListener(`message`,d),l.current=null,n?.(null),r?.(!1),p(!1);try{e.contentWindow?.dispatchEvent(new Event(`pagehide`))}catch{}e.src=`about:blank`}},[g,m,h,n,r]),(0,B.useEffect)(()=>{if(i){let e=l.current;e?.scrollTo(e.getState().max*i.value)}},[i]),(0,W.jsxs)(Go,{ref:a,device:e?`mobile`:`desktop`,className:`panda-live-site-viewport ${e?`is-mobile`:`is-desktop`} ${f?`is-ready`:``}`,children:[(0,W.jsx)(`img`,{className:`panda-live-loading-poster`,src:`/projects/pandaai/v3/v3-${e?`mobile`:`desktop`}-first-screen.webp`,alt:``,"aria-hidden":`true`,loading:`eager`,decoding:`async`}),(0,W.jsx)(`div`,{ref:o,className:`panda-live-site-canvas`,children:g&&(0,W.jsx)(`iframe`,{ref:s,"data-full-original-v3":e?`mobile`:`desktop`,width:m,height:h,src:`/panda-live/index.html?embed=${e?`source-mobile`:`desktop`}&full-fit=2`,title:`PandaAI V3 ${e?`手机`:`电脑`}原页面`,scrolling:`no`,tabIndex:-1,style:{width:`100%`,height:`100%`,border:0,transform:`none`}})})]})}async function qo(e){let t=new URL(e,window.location.origin).href;return Function(`url`,`return import(url)`)(t)}var Jo=new Map;async function Yo(e,t){t.throwIfAborted();let n=Jo.get(e);if(n!==void 0)return n;let r=await fetch(e,{signal:t});if(!r.ok)throw Error(`V3 source HTTP ${r.status}: ${e}`);let i=await r.text();return t.throwIfAborted(),Jo.set(e,i),i}function Xo(e){let t=Math.max(0,e),n=window.__portfolioScrollTo;n?n(t):window.scrollTo(0,t)}function Zo(){return window.matchMedia(`(max-width: 820px)`).matches&&/iPhone|iPad/.test(navigator.userAgent)}function Qo(e){return Zo()?(0,W.jsx)(Ko,{...e}):(0,W.jsx)($o,{...e})}function $o({mobile:e=!1,enabled:t=!0,onScrollReady:n,onMotionReady:r,seek:i}){let a=(0,B.useRef)(null),o=(0,B.useRef)(null),s=(0,B.useRef)(null),c=(0,B.useRef)(null),l=(0,B.useRef)(Promise.resolve()),u=(0,B.useRef)(i);u.current=i;let[d,f]=(0,B.useState)(!1),[p,m]=(0,B.useState)(!1),h=e?390:1920,g=e?844:1080;return(0,B.useEffect)(()=>{let e=a.current;if(!e)return;let t=()=>{let t=e.getBoundingClientRect();return t.bottom>=-900&&t.top<=window.innerHeight+1800},n=()=>{f(t())},r=new IntersectionObserver(n,{rootMargin:`1800px 0px 900px`,threshold:0});return r.observe(e),window.addEventListener(`scroll`,n,{passive:!0}),n(),()=>{r.disconnect(),window.removeEventListener(`scroll`,n)}},[]),(0,B.useLayoutEffect)(()=>{let t=a.current,n=o.current;if(!t||!n)return;let r=()=>{let r=Math.min(t.clientWidth/h,t.clientHeight/g),i=Zo();n.style.transform=i?`none`:`scale(${r})`,n.style.width=`${i?h*r:h}px`,n.style.height=`${i?g*r:g}px`;let a=s.current;if(a){let e=a.style.zoom;a.style.zoom=i?String(r):`1`,a.dataset.rasterFit=i?`layout`:`transform`,i&&e!==a.style.zoom&&a.dispatchEvent(new Event(`panda-v3-fit`))}n.style.left=`${(t.clientWidth-h*r)/2}px`,n.style.top=`${e?t.clientHeight-g*r:(t.clientHeight-g*r)/2}px`};r();let i=new ResizeObserver(r);return i.observe(t),()=>i.disconnect()},[g,e,h]),(0,B.useEffect)(()=>{if(!d||!t)return;let i=s.current;if(!i)return;let o=i.shadowRoot??i.attachShadow({mode:`open`}),f=!1,p=new AbortController,_=l.current,v,y,b,x,S,C;return m(!1),l.current=(async()=>{if(await _,f)return;let t=await Yo(`/panda-live/lite-${e?`mobile`:`desktop`}.html?v=52`,p.signal);if(f)return;let s=new DOMParser().parseFromString(t,`text/html`),l=document.createElement(`html`);l.className=`${e?`panda-mobile-embed`:``} panda-v3-screen-visual panda-lite-embed`,l.style.cssText=`--bg-color:#000;--bg-color2:#fff;--logo-color:#000;--text-color:#fff;--text-color2:#000;display:block;width:${h}px;height:${g}px;overflow:hidden`,Zo()&&(l.style.contain=`layout`);let d=document.createElement(`body`);d.style.cssText=`display:block;width:${h}px;height:${g}px;overflow:hidden;margin:0`;let w=document.createElement(`div`);for(w.id=`panda-lite-scroll`,w.style.cssText=`position:relative;width:${h}px;height:${g}px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto;scrollbar-width:none`;s.body.firstChild;)w.appendChild(s.body.firstChild);d.append(w),l.append(d);let T=[...s.head.querySelectorAll(`style, link[rel="stylesheet"]`)],E=t=>e?t:t.replace(/\((min|max)-(width|height):\s*([\d.]+)px\)/g,(e,t,n,r)=>{let i=n===`width`?h:g;return(t===`min`?i>=Number(r):i<=Number(r))?`(min-width:0px)`:`(max-width:0px)`}).replace(/(-?[\d.]+)vw\b/g,(e,t)=>`${Number(t)*h/100}px`).replace(/(-?[\d.]+)(?:vh|svh|dvh)\b/g,(e,t)=>`${Number(t)*g/100}px`),D=await Promise.all(T.map(async e=>{if(e.tagName===`STYLE`)return E((e.textContent??``).replaceAll(`url(_nuxt/`,`url(/panda-live/_nuxt/`));let t=e.href,n=await Yo(t,p.signal);if(f)return``;let r=new URL(t,location.origin);return E(n.replace(/url\((["']?)(?!data:|https?:|\/)([^)"']+)\1\)/g,(e,t,n)=>`url("${new URL(n,r).pathname}")`))}));if(f)return;for(let e of D){let t=document.createElement(`style`);t.textContent=e,o.append(t)}let O=document.createElement(`style`);O.textContent=`.panda-lite-embed .hero{height:${g}px!important;min-height:${g}px!important}${e?`.panda-lite-embed .hero{padding-bottom:${Math.min(120,Math.max(64,g*.14))}px!important}`:``}`,window.matchMedia(`(max-width: 820px)`).matches&&(O.textContent+=`.comm-section{contain:layout paint}`),o.append(O),o.append(l),c.current=w;let k=o.querySelector(`.hero`),A=w.scrollTop,j=-1,M=-1,N=e=>{if(!k)return;let t=Math.min(1,Math.max(0,e/g)),n=Math.round((1-.05*t)*1e3)/1e3,r=Math.round(28*t);n===j&&r===M||(j=n,M=r,k.style.transform=`translateZ(0) scale(${n})`,k.style.clipPath=`inset(0 round ${r}px)`)},P=()=>{A=w.scrollTop,N(A)};w.addEventListener(`scroll`,P,{passive:!0}),S=()=>w.removeEventListener(`scroll`,P),N(w.scrollTop);let F=o.querySelectorAll(`.section, .tpl-section, .comm-section, .persona-head, .loop-section, .curved-loop-jacket`),I=new IntersectionObserver(e=>{for(let t of e)t.isIntersecting&&(t.target.classList.add(`is-inview`,`is-active`,`vue-mounted`),I.unobserve(t.target))},{root:w,rootMargin:`15% 0px`});F.forEach(e=>I.observe(e)),y=()=>I.disconnect();let L=await qo(`/panda-live/source-curved-loop.js?v=3`);if(f)return;if(b=L.mountSourceCurvedLoops(o,w,e,i,window.matchMedia(`(max-width: 820px)`).matches),k){let t=document.createElement(`div`);t.className=`scanning-hero`,t.setAttribute(`aria-hidden`,`true`),k.querySelector(`.hero-bg`)?.after(t);try{let n=await qo(`/panda-live/source-scan-frames.js?v=57`);if(f)return;let o=!1,s=w.scrollTop<2200,c=0,l=Promise.resolve(),u=Promise.resolve(),d=async()=>{if(f||!s||v||o)return;o=!0;let m=c,h=!1;try{if(await u,f||!s)return;let o=await n.mountSourceScan(t,e,{scroller:w,visibilityElement:a.current??i,signal:p.signal});if(f||!s||m!==c){await o?.(),h=!f&&s;return}v=o,k.classList.add(`is-source-scan-ready`),r?.(!0)}finally{o=!1,h&&(l=d().catch(e=>console.warn(`[PandaAI] V3 scan restart failed`,e)))}},m=!1,h=e=>{k.style.contentVisibility!==e&&(k.style.contentVisibility=e)},g=()=>{let e=w.scrollTop;if(m){if(s&&c++,s=!1,v)u=Promise.resolve(v()),v=void 0,k.classList.remove(`is-source-scan-ready`);else if(o){let e=t.querySelector(`canvas`);e?.__pandaDispose&&(u=Promise.resolve(e.__pandaDispose()))}h(`hidden`);return}if(e>2200){h(`hidden`);return}e>=1500||(s=!0,h(``),o||(l=d().catch(e=>console.warn(`[PandaAI] V3 scan restart failed`,e))))},_=()=>{let e=(a.current??i).getBoundingClientRect(),t=e.bottom<=-900||e.top>window.innerHeight+1800;t!==m&&(m=t,g())};if(w.addEventListener(`scroll`,g,{passive:!0}),window.addEventListener(`scroll`,_,{passive:!0}),C=()=>{s=!1,c++,w.removeEventListener(`scroll`,g),window.removeEventListener(`scroll`,_),t.querySelector(`canvas`)?.__pandaDispose?.()},_(),g(),f)return}catch(e){if(f)return;console.warn(`[PandaAI] V3 scan unavailable`,e),r?.(!0)}}let R=k?.querySelector(`.hero-bg`);if(R&&await R.decode().catch(()=>void 0),await document.fonts.ready,f)return;let z=Zo(),B=0,V=0,H=e=>z&&B>0?e*V/B:e,U=()=>{let e=V>0?w.scrollTop/V:u.current?.value??0,t=i.style.zoom;i.style.zoom=`1`,B=Math.max(0,w.scrollHeight-w.clientHeight),i.style.zoom=t,V=Math.max(0,w.scrollHeight-w.clientHeight),w.scrollTop=Math.max(0,Math.min(1,e))*V,A=w.scrollTop,i.dataset.sourceScrollMax=String(B),i.dataset.layoutScrollMax=String(V)};z&&(U(),i.addEventListener(`panda-v3-fit`,U),x=()=>i.removeEventListener(`panda-v3-fit`,U)),w.scrollTop=Math.max(0,w.scrollHeight-w.clientHeight)*(u.current?.value??0),N(w.scrollTop),A=w.scrollTop,n?.({document:o,getState:()=>z?{top:V>0?w.scrollTop*B/V:0,max:B}:{top:w.scrollTop,max:Math.max(0,w.scrollHeight-w.clientHeight)},scrollBy:e=>w.scrollBy({top:H(e),behavior:`instant`}),scrollTo:(e,t=!1)=>{let n=H(e);Math.abs(A-n)>1&&(w.scrollTop=n,A=n),t||N(A)},flushMotion:()=>N(A)}),m(!0)})().catch(e=>{f||console.error(`[PandaAI] V3 view failed`,e)}),()=>{f=!0,p.abort(),C?.();let e=v?.();l.current=Promise.allSettled([l.current,e]).then(()=>void 0),window.dispatchEvent(new CustomEvent(`portfolio-gpu-retiring`,{detail:l.current})),y?.(),b?.(),S?.(),x?.(),n?.(null),r?.(!1),c.current=null;for(let e of o.querySelectorAll(`canvas`))e.__pandaDispose?.(),e.width=e.height=1;for(let e of o.querySelectorAll(`img`))e.removeAttribute(`srcset`),e.removeAttribute(`src`);o.querySelector(`#panda-lite-scroll`)?.replaceChildren(),o.replaceChildren(),m(!1)}},[t,g,e,d,r,n,h]),(0,B.useEffect)(()=>{let e=c.current;!e||!i||(e.scrollTop=Math.max(0,e.scrollHeight-e.clientHeight)*i.value)},[i]),(0,W.jsxs)(Go,{ref:a,device:e?`mobile`:`desktop`,className:`panda-live-site-viewport ${e?`is-mobile`:`is-desktop`} ${p?`is-ready`:``}`,children:[(0,W.jsx)(`img`,{className:`panda-live-loading-poster`,src:e?`/projects/pandaai/v3/v3-mobile-pages-opening.webp`:`/projects/pandaai/v3/v3-desktop-pages-opening.webp`,alt:``,"aria-hidden":`true`,loading:`eager`,decoding:`async`}),(0,W.jsx)(`div`,{ref:o,className:`panda-live-site-canvas`,style:{width:h,height:g},children:(0,W.jsx)(`div`,{ref:s,className:`panda-v3-shadow-host`,style:{width:h,height:g}})})]})}function es({mobile:e=!1,enabled:t=!0,src:n,title:r,posterSrc:i,className:a=``,frameWidth:o,frameHeight:s,onScrollProgress:c,onScrollReady:l,onMotionReady:u,seek:d}){let f=(0,B.useRef)(null),p=(0,B.useRef)(null),m=(0,B.useRef)(null),[h,g]=(0,B.useState)(!1),[_,v]=(0,B.useState)(!1),y=window.matchMedia(`(max-width: 820px)`).matches,[b,x]=(0,B.useState)(!y||!!n),S=o??(e?390:1920),C=s??(e?844:1080),w=n??(y?e?`/panda-live/lite-mobile.html?embed=source-mobile&v=50`:`/panda-live/lite-desktop.html?embed=desktop&v=50`:e?`/panda-live/index.html?embed=source-mobile&v=47`:`/panda-live/index.html?embed=desktop&v=47`);return(0,B.useEffect)(()=>{if(!y||n)return;let e=f.current;if(!e)return;let t=new IntersectionObserver(([e])=>{x(e.isIntersecting),e.isIntersecting||(g(!1),u?.(!1))},{rootMargin:`1800px 0px`,threshold:0});return t.observe(e),()=>t.disconnect()},[u,y,n]),(0,B.useEffect)(()=>{t||g(!1)},[t]),(0,B.useLayoutEffect)(()=>{let t=f.current,r=p.current;if(!t||!r)return;let i=()=>{let i=t.clientWidth/S,a=t.clientHeight/C,o=Math.min(i,a),s=(t.clientWidth-S*o)/2,c=e?t.clientHeight-C*o:(t.clientHeight-C*o)/2;y&&!n?(r.style.removeProperty(`zoom`),r.style.transform=`scale(${o})`,r.style.left=`${s}px`,r.style.top=`${c}px`):(r.style.transform=`none`,r.style.setProperty(`zoom`,`${o}`),r.style.left=`${s/o}px`,r.style.top=`${c/o}px`),v(!0)};i();let a=new ResizeObserver(i);return a.observe(t),()=>a.disconnect()},[C,e,y,n,S]),(0,B.useEffect)(()=>{let t=t=>{let n=m.current;if(!n||t.source!==n.contentWindow||t.origin!==window.location.origin)return;let r=e?`mobile`:`desktop`;t.data?.type===`panda-live-ready`&&t.data.mode===r&&g(!0),t.data?.type===`panda-live-motion-ready`&&t.data.mode===r&&u?.(!0)};return window.addEventListener(`message`,t),()=>window.removeEventListener(`message`,t)},[e,u]),(0,B.useEffect)(()=>{let e=m.current;if(!e||!h)return;let t=e.contentWindow,r=e.contentDocument;if(!t||!r)return;let i=y&&!n?r.getElementById(`panda-lite-scroll`):null,a=()=>{if(i)return{top:i.scrollTop,max:Math.max(0,i.scrollHeight-i.clientHeight)};let e=r.documentElement,n=r.body,a=Math.max(e.scrollHeight,n?.scrollHeight??0);return{top:t.scrollY,max:Math.max(0,a-t.innerHeight)}};l?.({document:r,getState:a,scrollBy:e=>i?i.scrollBy({top:e,behavior:`instant`}):t.scrollBy({top:e,behavior:`auto`}),scrollTo:e=>{if(i){Math.abs(i.scrollTop-e)>1&&(i.scrollTop=e);return}let n=r.scrollingElement;n?n.scrollTop=e:t.scrollTo({top:e,behavior:`auto`})}});let o=`panda-portfolio-embed-scrollbars`;if(!i&&!r.getElementById(o)){let e=r.createElement(`style`);e.id=o,e.textContent=`
+.scroll-stack-card-demo > div{display:contents}.scroll-stack-card-demo .stack-img-container{border-color:currentColor}`),n.replaceChildren(p,f),t===`logo`&&(u.push(...[...n.querySelectorAll(`*`)].flatMap(e=>e.getAnimations())),u.forEach(e=>e.pause())),await lo(Promise.all([document.fonts.ready,...[...f.querySelectorAll(`img`)].map(e=>e.decode().catch(()=>{}))]),d.signal),i)return;let m=!1,h=performance.now(),g=0,_=1,v=325,y=f.querySelector(`.scroll-stack-scroller`),b=f.querySelector(`.scroll-stack-inner`),x=[...f.querySelectorAll(`.scroll-stack-card`)],S=f.querySelector(`.scroll-stack-end`),C=f.querySelector(`#panda-proof-scroll`),w=f.querySelector(t===`stack`?`.tpl-section`:`.partner-editorial-section`),T=w&&C?w.offsetTop:0;e===`result`&&C&&(C.scrollTop=T);let E=n=>{if(s=0,i||!m)return;let a=Math.min(34,n-h);if(h=n,t===`stack`&&n>=g){if(e===`source`&&y&&b){let e=y.clientHeight*.2,t=y.clientHeight*.1,r=Math.max(0,x.length-1),i=Math.max(0,(x[r]?.offsetTop||0)-e-30*r+54);v=Math.max(0,Math.min(i,v+_*a*.65)),b.style.transform=`translate3d(0,${-v}px,0)`;let o=(S?.offsetTop||y.scrollHeight)-y.clientHeight/2;x.forEach((n,r)=>{let i=n.offsetTop,a=i-e-30*r,s=i-t,c=1-Math.max(0,Math.min(1,(v-a)/Math.max(1,s-a)))*(1-(.85+r*.03)),l=v>=a&&v<=o?v-i+e+30*r:v>o?o-i+e+30*r:0;n.style.transform=`translate3d(0,${l}px,0) scale(${c})`}),(v>=i-1||v<=1)&&(_*=-1,g=n+800)}else if(C&&w){let e=Math.max(0,w.scrollHeight-900+180);v=Math.max(0,Math.min(e,v+_*a*.34)),C.scrollTop=T+v,(v>=e||v<=0)&&(_*=-1,g=n+900)}}r.current.dataset.motionFrames=String(Number(r.current.dataset.motionFrames||0)+1),s=requestAnimationFrame(E)};c=new IntersectionObserver(([e])=>{m=e.isIntersecting,u.forEach(e=>m?e.play():e.pause()),m&&!s&&(h=performance.now(),s=requestAnimationFrame(E)),m||(cancelAnimationFrame(s),s=0)},{rootMargin:`0px 0px 240px 0px`}),c.observe(r.current),l(!0)})().catch(e=>{i||window.postMessage({type:`portfolio-motion-error`,message:String(e)},location.origin)}),p=()=>{i=!0,d.abort(),c?.disconnect(),cancelAnimationFrame(s),u.forEach(e=>e.cancel());for(let e of n.querySelectorAll(`img`))e.removeAttribute(`srcset`),e.removeAttribute(`src`);return n.replaceChildren(),f},m=uo(r.current,p);return()=>{m(),p()}},[o,e,t]),(0,W.jsxs)(`div`,{ref:r,"data-mobile-cost":`component`,"data-reference-inline":`${e}-${t}`,className:`panda-live-single-screen panda-proof-live-preview ${c?`is-loaded`:``}`,"aria-label":`${n} · 动态单屏预览`,children:[(0,W.jsx)(`img`,{className:`panda-live-single-poster`,src:`/projects/pandaai/proof-clips/${e}-${t===`logo`?`loop`:`stack`}.jpg`,alt:n,loading:`lazy`,decoding:`async`}),(0,W.jsx)(`div`,{ref:i,className:`panda-live-single-canvas`,style:{width:1440,height:900},children:(0,W.jsx)(`div`,{ref:a,inert:!0})})]})}function Io({kind:e,title:t}){let n=(0,B.useRef)(null),r=(0,B.useRef)(null),i=(0,B.useRef)(null),[a,o]=(0,B.useState)(!1),[s,c]=(0,B.useState)(!1);return(0,B.useLayoutEffect)(()=>{let e=()=>{if(!n.current||!r.current)return;let e=Math.max((n.current.clientWidth+6)/1440,(n.current.clientHeight+6)/900);Object.assign(r.current.style,{zoom:String(e),transform:`none`,left:`${(n.current.clientWidth-1440*e)/(2*e)}px`,top:`${(n.current.clientHeight-900*e)/(2*e)}px`})};e();let t=new ResizeObserver(e);return t.observe(n.current),()=>t.disconnect()},[]),(0,B.useEffect)(()=>Do(n.current,o),[]),(0,B.useEffect)(()=>{if(c(!1),!a||!i.current)return;let t=!1,r,o=new AbortController,s=Promise.resolve(),l=i.current.shadowRoot||i.current.attachShadow({mode:`open`}),u=document.createElement(`style`);u.textContent=`:host{display:block;width:1440px;height:900px;position:relative;overflow:hidden;background:#000}canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}img{position:absolute;inset:0;width:100%;height:100%;z-index:2;object-fit:fill;pointer-events:none}`+(e===`source`?`canvas{inset:-9%;width:118%;height:118%}`:``);let d=document.createElement(`canvas`);d.setAttribute(`aria-hidden`,`true`);let f=document.createElement(`img`);f.alt=``,f.src=`/panda-original/scan-frames/${e}/copy.webp`,l.replaceChildren(u,d,f);let p=Function(`url`,`return import(url)`);(async()=>{let a=await p(new URL(`/__panda_reference_scan_player.js?v=20261023`,window.location.href).href);if(t)return;let l=a.mountScanFrames(d,i.current,e,{continuousLoop:!0,entryRoot:n.current,owner:`phone-inline-${e}`,signal:o.signal});s=l;let u=l.then(e=>{r=e,t&&e()});await lo(Promise.all([u,f.decode()]),o.signal),t||c(!0)})().catch(e=>{t||window.postMessage({type:`portfolio-motion-error`,message:String(e)},location.origin)});let m=()=>{t=!0,o.abort();let e=d.__pandaDispose,n=e?.()??r?.();return d.width=d.height=1,f.removeAttribute(`src`),l.replaceChildren(),Promise.allSettled([s,n])},h=uo(n.current,m);return()=>{h(),m()}},[a,e]),(0,W.jsxs)(`div`,{ref:n,"data-mobile-cost":`component`,"data-scan-inline":e,className:`panda-live-single-screen panda-proof-live-preview panda-scan-inline ${s?`is-loaded`:``}`,"aria-label":`${t} · 动态单屏预览`,children:[(0,W.jsx)(`img`,{className:`panda-live-single-poster`,src:`/projects/pandaai/proof-clips/${e}-hero.jpg`,alt:t,loading:`lazy`,decoding:`async`}),(0,W.jsx)(`div`,{ref:r,className:`panda-live-single-canvas`,style:{width:1440,height:900},children:(0,W.jsx)(`div`,{ref:i,inert:!0})})]})}var Lo=`modulepreload`,Ro=function(e){return`/`+e},zo={},Bo=function(e,t,n){let r=Promise.resolve();if(t&&t.length>0){let e=document.getElementsByTagName(`link`),i=document.querySelector(`meta[property=csp-nonce]`),a=i?.nonce||i?.getAttribute(`nonce`);function o(e){return Promise.all(e.map(e=>Promise.resolve(e).then(e=>({status:`fulfilled`,value:e}),e=>({status:`rejected`,reason:e}))))}function s(e){return import.meta.resolve?import.meta.resolve(e):new URL(e,import.meta.url).href}r=o(t.map(t=>{if(t=Ro(t,n),t=s(t),t in zo)return;zo[t]=!0;let r=t.endsWith(`.css`);for(let n=e.length-1;n>=0;n--){let i=e[n];if(i.href===t&&(!r||i.rel===`stylesheet`))return}let i=document.createElement(`link`);if(i.rel=r?`stylesheet`:Lo,r||(i.as=`script`),i.crossOrigin=``,i.href=t,a&&i.setAttribute(`nonce`,a),document.head.appendChild(i),r)return new Promise((e,n)=>{i.addEventListener(`load`,e),i.addEventListener(`error`,()=>n(Error(`Unable to preload CSS for ${t}`)))})}))}function i(e){let t=new Event(`vite:preloadError`,{cancelable:!0});if(t.payload=e,window.dispatchEvent(t),!t.defaultPrevented)throw e}return r.then(t=>{for(let e of t||[])e.status===`rejected`&&i(e.reason);return e().catch(i)})},Vo=`/reference-sites/foreword-frames/player.js?v=pages-native-2`,Ho=()=>loadPandaReferencePlayer(Vo);function Uo({kind:e,title:t,poster:n}){let r=(0,B.useRef)(null),i=(0,B.useRef)(null),[a,o]=(0,B.useState)(!1),[s,c]=(0,B.useState)(!1);return(0,B.useEffect)(()=>{let t=r.current;if(t)return observePandaReference(t,o,loadPandaReferencePlayer,Vo)},[e]),(0,B.useEffect)(()=>{if(c(!1),!a||!i.current||!r.current)return;let t=i.current,n=r.current,o=!1,s,l=Ho().then(r=>{if(!o)return r.mountPresentation(t,e,n)}).then(e=>{e&&(o?e():(s=e,c(t.width>1&&t.height>1)))}).catch(e=>{o||(t.dataset.playbackError=String(e))}),u=()=>{o=!0,c(!1);let e=(s??t.__pandaDispose)?.();return Promise.resolve(e)},d=uo(n,u);return()=>{d(),u()}},[a,e]),(0,W.jsxs)(`div`,{ref:r,"data-mobile-cost":`component`,"data-foreword-presentation":e,className:`panda-reference-live-window${s?` is-loaded`:``}`,children:[(0,W.jsx)(`img`,{className:`panda-reference-poster`,src:window.__portfolioPandaReferencePosters[e],alt:t,decoding:`sync`}),(0,W.jsx)(`canvas`,{ref:i,role:`img`,"aria-label":`${t} · 自动播放预览`,width:1,height:1,style:{display:`block`,width:`100%`,height:`100%`,pointerEvents:`none`}})]})}function Wo({children:e,device:t=`desktop`,className:n=``,textPolicy:r=`rasterized`}){return(0,W.jsx)(`div`,{className:`showcase-runtime-light showcase-runtime-first-screen ${n}`,"data-showcase-mode":`first-screen`,"data-showcase-device":t,"data-showcase-text-policy":r,children:e})}var Go=(0,B.forwardRef)(function({children:e,device:t=`desktop`,className:n=``},r){return(0,W.jsx)(`div`,{ref:r,className:`showcase-runtime showcase-runtime-full-page ${n}`,"data-showcase-mode":`full-page`,"data-showcase-device":t,"data-showcase-text-policy":`document`,children:e})});function Ko({mobile:e=!1,enabled:t=!0,onScrollReady:n,onMotionReady:r,seek:i}){let a=(0,B.useRef)(null),o=(0,B.useRef)(null),s=(0,B.useRef)(null),c=(0,B.useRef)(i);c.current=i;let l=(0,B.useRef)(null),[u,d]=(0,B.useState)(!1),[f,p]=(0,B.useState)(!1),m=e?390:1920,h=e?844:1080,g=u&&t;return(0,B.useEffect)(()=>{let e=a.current;if(!e)return;let t=()=>{let t=e.getBoundingClientRect();d(t.bottom>=-900&&t.top<=innerHeight+3e3)},n=new IntersectionObserver(t,{rootMargin:`3000px 0px 900px`});return n.observe(e),addEventListener(`scroll`,t,{passive:!0}),t(),()=>{n.disconnect(),removeEventListener(`scroll`,t)}},[]),(0,B.useLayoutEffect)(()=>{let t=a.current,n=o.current,r=s.current;if(!t||!n)return;let i=()=>{let i=Math.min(t.clientWidth/m,t.clientHeight/h);Object.assign(n.style,{width:`${m*i}px`,height:`${h*i}px`,left:`${(t.clientWidth-m*i)/2}px`,top:`${e?t.clientHeight-h*i:(t.clientHeight-h*i)/2}px`,transform:`none`}),r&&(r.dataset.sourceScale=String(i),r.contentWindow?.__pandaFullViewport?.setScale())};i();let c=new ResizeObserver(i);return c.observe(t),()=>c.disconnect()},[g,m,h,e]),(0,B.useEffect)(()=>{let e=s.current;if(!g||!e)return;let t=!1,i=!1,a=0;p(!1),r?.(!1);let o=async()=>{if(t||i)return;let a=e.contentWindow,o=e.contentDocument;if(!a||!o?.querySelector(`.hero`)||!a.__pandaFullViewport)return;if(o.documentElement.dataset.detailPaintReady!==`1`||(i=!0,await o.fonts.ready,await o.querySelector(`.hero-bg,.scanning-hero img`)?.decode().catch(()=>{}),t))return;let u=o.documentElement,d=Math.max(0,u.scrollHeight-h),f=d,m=u.scrollTop,g=e=>{let t=Math.max(0,Math.min(d,e));Math.abs(m-t)>1&&(u.scrollTop=t,m=t)},_={document:o,getState:()=>({top:u.scrollTop,max:d}),scrollTo:g,scrollBy:e=>g(m+e)};e.dataset.sourceMax=String(d),e.dataset.layoutMax=String(f),l.current=_,_.scrollTo(d*(c.current?.value??0)),n?.(_),r?.(!0),p(!0)},u=()=>{o().catch(e=>console.warn(`[PandaAI] Original V3 readiness`,e)),!t&&!i&&(a=window.setTimeout(u,80))},d=t=>{t.source===e.contentWindow&&t.origin===location.origin&&o()};return addEventListener(`message`,d),u(),()=>{t=!0,clearTimeout(a),removeEventListener(`message`,d),l.current=null,n?.(null),r?.(!1),p(!1);try{e.contentWindow?.dispatchEvent(new Event(`pagehide`))}catch{}e.src=`about:blank`}},[g,m,h,n,r]),(0,B.useEffect)(()=>{if(i){let e=l.current;e?.scrollTo(e.getState().max*i.value)}},[i]),(0,W.jsxs)(Go,{ref:a,device:e?`mobile`:`desktop`,className:`panda-live-site-viewport ${e?`is-mobile`:`is-desktop`} ${f?`is-ready`:``}`,children:[(0,W.jsx)(`img`,{className:`panda-live-loading-poster`,src:`/projects/pandaai/v3/v3-${e?`mobile`:`desktop`}-first-screen.webp`,alt:``,"aria-hidden":`true`,loading:`eager`,decoding:`async`}),(0,W.jsx)(`div`,{ref:o,className:`panda-live-site-canvas`,children:g&&(0,W.jsx)(`iframe`,{ref:s,"data-full-original-v3":e?`mobile`:`desktop`,width:m,height:h,src:`/panda-live/index.html?embed=${e?`source-mobile`:`desktop`}&full-fit=2`,title:`PandaAI V3 ${e?`手机`:`电脑`}原页面`,scrolling:`no`,tabIndex:-1,style:{width:`100%`,height:`100%`,border:0,transform:`none`}})})]})}async function qo(e){let t=new URL(e,window.location.origin).href;return Function(`url`,`return import(url)`)(t)}var Jo=new Map;async function Yo(e,t){t.throwIfAborted();let n=Jo.get(e);if(n!==void 0)return n;let r=await fetch(e,{signal:t});if(!r.ok)throw Error(`V3 source HTTP ${r.status}: ${e}`);let i=await r.text();return t.throwIfAborted(),Jo.set(e,i),i}function Xo(e){let t=Math.max(0,e),n=window.__portfolioScrollTo;n?n(t):window.scrollTo(0,t)}function Zo(){return window.matchMedia(`(max-width: 820px)`).matches&&/iPhone|iPad/.test(navigator.userAgent)}function Qo(e){return(0,W.jsx)($o,{...e})}let portfolioOriginalV3Layouts;
+function preparePortfolioV3Layout(mobile, signal) {
+  const original = () => Yo(`/panda-live/lite-${mobile ? 'mobile' : 'desktop'}.html?v=52`, signal);
+  if (typeof DecompressionStream !== 'function') return original();
+  if (!portfolioOriginalV3Layouts) {
+    const pending = fetch('/panda-live/original-v3-layouts.gz', {signal:AbortSignal.timeout(2700)})
+      .then(response => {
+        if (!response.ok) throw new Error('Original V3 layout unavailable');
+        return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+      });
+    portfolioOriginalV3Layouts = pending;
+    pending.catch(() => { if (portfolioOriginalV3Layouts === pending) portfolioOriginalV3Layouts = undefined; });
+  }
+  return portfolioOriginalV3Layouts.then(layouts => {
+    signal.throwIfAborted();
+    return layouts[mobile ? 'mobile' : 'desktop'];
+  }, original);
+}
+
+const portfolioV3Curves=(()=>{// Recreate the archived CurvedLoop component on the SSR-only V3 preview.
+// Its server markup contains only a hidden measurement node; Vue added the
+// visible textPath and advanced startOffset by two pixels each frame.
+function mountSourceCurvedLoops(root, scroller, mobile, visibilityElement, observeOuterOnly = false) {
+  const disposers = []
+  root.querySelectorAll('.curved-loop-jacket').forEach((jacket, index) => {
+    const svg = jacket.querySelector('svg')
+    const measure = svg?.querySelector('text')
+    const path = svg?.querySelector('defs path')
+    if (!svg || !measure || !path) return
+
+    // The original path and typography are retained from the source markup.
+    // Give each copy an ID that is unique even when both device views coexist.
+    const id = `panda-v3-curve-${mobile ? 'm' : 'd'}-${index}`
+    path.id = id
+    const phrase = measure.textContent || '赛事活动 ✦ 赞助 ✦ PandaAI ✦\u00a0'
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+    text.setAttribute('font-weight', 'bold')
+    text.setAttribute('xml:space', 'preserve')
+    const textPath = document.createElementNS('http://www.w3.org/2000/svg', 'textPath')
+    textPath.setAttribute('href', `#${id}`)
+    textPath.setAttributeNS('http://www.w3.org/1999/xlink', 'href', `#${id}`)
+    textPath.setAttribute('xml:space', 'preserve')
+    const phraseWidth = Math.max(1, measure.getComputedTextLength())
+    textPath.textContent = phrase.repeat(Math.ceil(1800 / phraseWidth) + 2)
+    text.append(textPath)
+    svg.append(text)
+    jacket.style.visibility = 'visible'
+
+    let offset = -phraseWidth
+    let frame = 0
+    let visible = false
+    let outerVisible = !visibilityElement
+    let dragging = false
+    let pointerX = 0
+    let direction = -1
+    const speed = mobile ? 5 : 2
+    const render = () => textPath.setAttribute('startOffset', `${offset}px`)
+    const advance = delta => {
+      offset += delta
+      if (offset <= -phraseWidth) offset += phraseWidth
+      if (offset > 0) offset -= phraseWidth
+      render()
+    }
+    const tick = () => {
+      frame = 0
+      if (!visible || !outerVisible || document.hidden) return
+      if (!dragging) advance(direction * speed)
+      frame = requestAnimationFrame(tick)
+    }
+    const sync = () => {
+      if (visible && outerVisible && !document.hidden && !frame) frame = requestAnimationFrame(tick)
+      if ((!visible || !outerVisible || document.hidden) && frame) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting
+      sync()
+    }, { root: scroller })
+    observer.observe(jacket)
+    const syncOuter = () => {
+      if (visibilityElement) {
+        const rect = visibilityElement.getBoundingClientRect()
+        outerVisible = rect.bottom > 0 && rect.top < innerHeight
+      }
+      sync()
+    }
+    const outerObserver = visibilityElement ? new IntersectionObserver(entries => {
+      if (observeOuterOnly) {
+        outerVisible = !!entries[0]?.isIntersecting
+        sync()
+      } else syncOuter()
+    }) : null
+    outerObserver?.observe(visibilityElement)
+    if (visibilityElement && !observeOuterOnly) addEventListener('scroll', syncOuter, {passive:true})
+    if (!observeOuterOnly) syncOuter()
+    const down = event => {
+      dragging = true
+      pointerX = event.clientX
+      jacket.style.cursor = 'grabbing'
+      jacket.setPointerCapture(event.pointerId)
+    }
+    const move = event => {
+      if (!dragging) return
+      const delta = event.clientX - pointerX
+      pointerX = event.clientX
+      if (delta) direction = delta > 0 ? 1 : -1
+      advance(delta)
+    }
+    const up = () => { dragging = false; jacket.style.cursor = 'grab' }
+    jacket.addEventListener('pointerdown', down)
+    jacket.addEventListener('pointermove', move)
+    jacket.addEventListener('pointerup', up)
+    jacket.addEventListener('pointercancel', up)
+    jacket.addEventListener('pointerleave', up)
+    document.addEventListener('visibilitychange', sync)
+    render()
+    disposers.push(() => {
+      observer.disconnect()
+      outerObserver?.disconnect()
+      removeEventListener('scroll', syncOuter)
+      if (frame) cancelAnimationFrame(frame)
+      jacket.removeEventListener('pointerdown', down)
+      jacket.removeEventListener('pointermove', move)
+      jacket.removeEventListener('pointerup', up)
+      jacket.removeEventListener('pointercancel', up)
+      jacket.removeEventListener('pointerleave', up)
+      document.removeEventListener('visibilitychange', sync)
+      text.remove()
+    })
+  })
+  return () => disposers.forEach(dispose => dispose())
+}
+
+return {mountSourceCurvedLoops};})();
+const portfolioV3Scan=(()=>{// Mobile proof playback uses pixels captured from scanning-hero's unchanged
+// material, depth map and bloom. Only five pixel buffers are retained; the
+// desktop renderer never imports this module.
+async function mountScanFrames(canvas, root, kind, options = {}) {
+  const count = 96, min = -.05, range = 1.1
+  const width = options.width || 576, height = options.height || 360
+  const assetRoot = options.assetRoot || `/panda-original/scan-frames/${kind}`
+  // V3 deltas contain only transparent or opaque pixels. Drawing the two
+  // lossless bitmaps is equivalent to the pixel loop, without readback or
+  // hundreds of thousands of JavaScript assignments on a return gesture.
+  const bitmapFrames = options.bitmapFrames === true
+  // V3's contiguous bitmap queue never reads this drawing surface back.
+  // Keep it drawable without requesting a software readback buffer.
+  const context = canvas.getContext('2d', {alpha:true, willReadFrequently:!bitmapFrames})
+  canvas.width = width; canvas.height = height
+  canvas.dataset.scanDisplayMode = 'original-frame-sequence'
+  const compressed = new Map(), decoded = new Map(), decoding = new Map()
+  const controller = new AbortController()
+  let manifest, basePixels
+  const scratch = document.createElement('canvas')
+  const scratchContext = scratch.getContext('2d', {alpha:true, willReadFrequently:true})
+  let output = bitmapFrames ? null : context.createImageData(width,height)
+  const pixelReads = new Set()
+  const decodePixels = async blob => {
+    if (disposed) return null
+    const bitmap = await createImageBitmap(blob)
+    if (bitmapFrames) {
+      if (disposed) { bitmap.close(); return null }
+      return bitmap
+    }
+    try {
+      if (disposed) return null
+      scratch.width = bitmap.width; scratch.height = bitmap.height
+      scratchContext.drawImage(bitmap,0,0)
+      return scratchContext.getImageData(0,0,bitmap.width,bitmap.height)
+    } finally { bitmap.close(); scratch.width = scratch.height = 1 }
+  }
+  const readPixels = blob => {
+    const task = decodePixels(blob)
+    pixelReads.add(task)
+    task.finally(() => pixelReads.delete(task)).catch(() => {})
+    return task
+  }
+  let disposed = false, visible = false, ready = false, startedAt = performance.now() - 500
+  let localVisible = false, outerVisible = !options.visibilityElement
+  let raf = 0, last = -1, shown = false, preparing = false
+  let movingUntil = 0
+  const indexAt = milliseconds => {
+    const seconds = milliseconds / 1000
+    const progress = Math.min((seconds % 10) / 3.2, 1)
+    const eased = progress < .5 ? 2 * progress * progress : 1 - (-2 * progress + 2) ** 2 / 2
+    const scan = kind === 'source' ? Math.sin(seconds * .5) * .5 + .5 : min + range * eased
+    return Math.max(0, Math.min(count, Math.round((scan - min) / range * count)))
+  }
+  const bytes = index => {
+    if (!compressed.has(index)) compressed.set(index,
+      fetch(`${assetRoot}/${String(index).padStart(3,'0')}.webp`, {signal:controller.signal})
+        .then(response => { if (!response.ok) throw Error(`Scan frame ${response.status}`); return response.blob() }))
+    return compressed.get(index)
+  }
+  const image = index => {
+    if (decoded.has(index)) return Promise.resolve(decoded.get(index))
+    if (!decoding.has(index)) decoding.set(index, bytes(index).then(async blob => {
+      const pixels = await readPixels(blob)
+      if (disposed) { if (bitmapFrames) pixels?.close(); return null }
+      decoded.set(index, pixels)
+      return pixels
+    }).finally(() => decoding.delete(index)))
+    return decoding.get(index)
+  }
+  const paint = index => {
+    const bitmap = decoded.get(index)
+    if (!bitmap || disposed || last === index) return
+    const position = manifest.frames[index]
+    if (bitmapFrames) {
+      context.globalCompositeOperation = 'copy'
+      context.drawImage(basePixels, 0, 0)
+      context.globalCompositeOperation = 'source-over'
+      context.drawImage(bitmap, position.x, position.y)
+    } else {
+    output.data.set(basePixels.data)
+    for (let y=0;y<bitmap.height;y++) for (let x=0;x<bitmap.width;x++) {
+      const from = (y*bitmap.width+x)*4
+      if (!bitmap.data[from+3]) continue
+      const to = ((position.y+y)*canvas.width+position.x+x)*4
+      output.data[to]=bitmap.data[from]; output.data[to+1]=bitmap.data[from+1]
+      output.data[to+2]=bitmap.data[from+2]; output.data[to+3]=255
+    }
+    context.putImageData(output,0,0)
+    }
+    canvas.dataset.scanFrame = String(index)
+    canvas.dataset.motionCommit = 'pixels'
+    last = index
+    canvas.__pandaRenderedFrames = (canvas.__pandaRenderedFrames ?? 0) + 1
+    canvas.dataset.renderedFrames = String(canvas.__pandaRenderedFrames)
+    if (!shown) {
+      shown = true; canvas.style.opacity = '1'
+      canvas.dispatchEvent(new Event('panda-scan-ready'))
+      parent.postMessage({type:'portfolio-motion-ready',owner:options.owner || location.pathname,displayMode:canvas.dataset.scanDisplayMode,width:canvas.width,height:canvas.height},location.origin)
+    }
+  }
+  const prepare = async elapsed => {
+    if (preparing || disposed) return
+    preparing = true
+    const current = indexAt(elapsed)
+    // The V3 scan advances monotonically through captured frames. Sparse
+    // time offsets discarded near-future frames and repeatedly decoded them
+    // before they were displayed. Keep a contiguous four-frame queue instead.
+    const wanted = bitmapFrames && kind === 'result'
+      ? new Set([0,1,2,3].map(ahead => Math.min(count, current + ahead)))
+      : new Set([0,60,120,200].map(ahead => indexAt(elapsed + ahead)))
+    // Close outgoing decoded surfaces BEFORE allocating replacements.
+    for (const [index, pixels] of decoded) if (!wanted.has(index)) {
+      if (bitmapFrames) pixels.close()
+      decoded.delete(index)
+    }
+    try { await Promise.all([...wanted].map(image)) }
+    finally { preparing = false; canvas.dataset.decodedScanFrames = String(decoded.size + (basePixels ? 1 : 0)) }
+  }
+  const loop = () => {
+    if (disposed || !visible) { raf = 0; return }
+    const now = performance.now()
+    // Keep the archived scan timing while resting. During V3's cover exit,
+    // skip only its end hold so the visible scan does not become static.
+    if (options.keepMovingOnScroll && now < movingUntil && (now - startedAt) % 10000 >= 3200) {
+      startedAt = now - 500
+      last = -1
+    }
+    const elapsed = now - startedAt
+    paint(indexAt(elapsed))
+    void prepare(elapsed).catch(report)
+    raf = requestAnimationFrame(loop)
+  }
+  function report(error) {
+    if (!disposed) parent.postMessage({type:'portfolio-motion-error',message:String(error)},location.origin)
+  }
+  const enter = active => {
+    if (disposed || active === visible) return
+    visible = active
+    if (active) {
+      // The original result has a long end hold. Re-entry always begins in
+      // its actual scanning phase, rather than showing that static hold.
+      startedAt = performance.now() - 500; last = -1
+      if (!ready) return
+      void prepare(500).then(() => { if (!disposed && visible && !raf) raf = requestAnimationFrame(loop) }).catch(report)
+    } else { cancelAnimationFrame(raf); raf = 0 }
+  }
+  const onMessage = event => {
+    if (event.origin === location.origin && event.source === parent && event.data?.type === 'portfolio-preview-enter') enter(event.data.active)
+  }
+  const sync = () => {
+    if (options.visibilityElement) {
+      const rect = options.visibilityElement.getBoundingClientRect()
+      outerVisible = rect.bottom > 0 && rect.top < innerHeight
+    }
+    enter(localVisible && outerVisible)
+  }
+  const onInnerScroll = () => {
+    if (!options.keepMovingOnScroll || disposed || !ready || !visible) return
+    if (options.scroller.scrollTop >= options.coverHeight) return
+    movingUntil = performance.now() + 250
+  }
+  if (options.keepMovingOnScroll) options.scroller.addEventListener('scroll',onInnerScroll,{passive:true})
+  const observer = new IntersectionObserver(([entry]) => { localVisible = entry.isIntersecting; sync() }, {root:options.scroller || null})
+  const outerObserver = options.visibilityElement ? new IntersectionObserver(sync) : null
+  outerObserver?.observe(options.visibilityElement)
+  if (options.visibilityElement) addEventListener('scroll',sync,{passive:true})
+  let drained
+  const dispose = () => {
+    if (disposed) return drained
+    disposed = true; controller.abort(); cancelAnimationFrame(raf)
+    observer.disconnect(); outerObserver?.disconnect(); removeEventListener('scroll',sync)
+    if (options.keepMovingOnScroll) options.scroller.removeEventListener('scroll',onInnerScroll)
+    removeEventListener('message',onMessage); removeEventListener('pagehide',dispose)
+    options.signal?.removeEventListener('abort',dispose)
+    if (bitmapFrames) { basePixels?.close(); for (const pixels of decoded.values()) pixels.close() }
+    basePixels = null; output = null; scratch.width = scratch.height = 1
+    decoded.clear(); compressed.clear(); context.clearRect(0,0,canvas.width,canvas.height)
+    canvas.width = canvas.height = 1; delete canvas.__pandaDispose
+    drained = Promise.allSettled([...pixelReads, ...decoding.values()]).then(() => undefined)
+    return drained
+  }
+  canvas.__pandaDispose = dispose
+  options.signal?.addEventListener('abort',dispose,{once:true})
+  if (options.signal?.aborted) { await dispose(); return dispose }
+  addEventListener('message',onMessage); addEventListener('pagehide',dispose,{once:true})
+  const fetchAsset = async name => {
+    const response = await fetch(`${assetRoot}/${name}`, {signal:controller.signal})
+    if (!response.ok) throw Error(`Scan asset ${response.status}`)
+    return response
+  }
+  try {
+    manifest = await (await fetchAsset('manifest.json')).json()
+    const background = await readPixels(await (await fetchAsset('base.webp')).blob())
+    if (disposed) { if (bitmapFrames) background?.close(); await drained; return dispose }
+    basePixels = background
+    await prepare(500)
+  } catch (error) {
+    if (disposed) { await drained; return dispose }
+    dispose(); throw error
+  }
+  if (disposed) { await drained; return dispose }
+  paint(indexAt(500))
+  ready = true
+  observer.observe(options.entryRoot || root)
+  if (visible && !raf) raf = requestAnimationFrame(loop)
+  // Cache compressed frames, not decoded image surfaces. This completes
+  // before normal scroll entry, without creating dozens of GPU textures.
+  let next = 0
+  void Promise.all(Array.from({length:3}, async () => {
+    while (!disposed && next <= count) { const index = next++; await bytes(index) }
+  })).catch(report)
+  return dispose
+}
+
+// These lossless frames are captured from source-scan.js, at each original
+// scan position and with the monitor and phone's original, separate crops.
+// Only the shader layer changes; typography and the full page remain live DOM.
+
+async function mountSourceScan(root, mobile, options = {}) {
+  options.signal?.throwIfAborted()
+  const canvas = document.createElement('canvas')
+  canvas.className = 'scanning-canvas'
+  canvas.dataset.graphicsBackend = 'cpu-frames'
+  root.append(canvas)
+  let release
+  try { release = await mountScanFrames(canvas, root, 'result', {
+    ...options,
+    bitmapFrames:true,
+    keepMovingOnScroll:true,
+    coverHeight:mobile ? 844 : 1080,
+    width:mobile ? 390 : 960,
+    height:mobile ? 844 : 540,
+    assetRoot:`/panda-live/v3-scan-frames/${mobile?'mobile':'desktop'}`,
+    owner:`v3-${mobile?'mobile':'desktop'}-original-frames`,
+  }) } catch (error) { canvas.remove(); throw error }
+  canvas.classList.add('ready')
+  return () => { const drained = release(); canvas.remove(); return drained }
+}
+return {mountSourceScan};})();
+function $o({mobile:e=!1,enabled:t=!0,onScrollReady:n,onMotionReady:r,seek:i}){let a=(0,B.useRef)(null),o=(0,B.useRef)(null),s=(0,B.useRef)(null),c=(0,B.useRef)(null),l=(0,B.useRef)(Promise.resolve()),u=(0,B.useRef)(i);u.current=i;let[d,f]=(0,B.useState)(!1),[p,m]=(0,B.useState)(!1),h=e?390:1920,g=e?844:1080;return(0,B.useEffect)(()=>{let e=a.current;if(!e)return;let t=()=>{let t=e.getBoundingClientRect();return t.bottom>=-900&&t.top<=window.innerHeight+1800},n=()=>{f(t())},r=new IntersectionObserver(n,{rootMargin:`1800px 0px 900px`,threshold:0});return r.observe(e),window.addEventListener(`scroll`,n,{passive:!0}),n(),()=>{r.disconnect(),window.removeEventListener(`scroll`,n)}},[]),(0,B.useLayoutEffect)(()=>{let t=a.current,n=o.current;if(!t||!n)return;let r=()=>{let r=Math.min(t.clientWidth/h,t.clientHeight/g),i=Zo();n.style.transform=i?`none`:`scale(${r})`,n.style.width=`${i?h*r:h}px`,n.style.height=`${i?g*r:g}px`;let a=s.current;if(a){let e=a.style.zoom;a.style.zoom=i?String(r):`1`,a.dataset.rasterFit=i?`layout`:`transform`,i&&e!==a.style.zoom&&a.dispatchEvent(new Event(`panda-v3-fit`))}n.style.left=`${(t.clientWidth-h*r)/2}px`,n.style.top=`${e?t.clientHeight-g*r:(t.clientHeight-g*r)/2}px`};r();let i=new ResizeObserver(r);return i.observe(t),()=>i.disconnect()},[g,e,h]),(0,B.useEffect)(()=>{if(!d||!t)return;let i=s.current;if(!i)return;let o=i.shadowRoot??i.attachShadow({mode:`open`}),f=!1,p=new AbortController,_=l.current,v,y,b,x,S,C;return m(!1),l.current=(async()=>{if(await _,f)return;let t=await preparePortfolioV3Layout(e,p.signal);if(f)return;let s=new DOMParser().parseFromString(t,`text/html`),l=document.createElement(`html`);l.className=`${e?`panda-mobile-embed`:``} panda-v3-screen-visual panda-lite-embed`,l.style.cssText=`--bg-color:#000;--bg-color2:#fff;--logo-color:#000;--text-color:#fff;--text-color2:#000;display:block;width:${h}px;height:${g}px;overflow:hidden`,Zo()&&(l.style.contain=`layout`);let d=document.createElement(`body`);d.style.cssText=`display:block;width:${h}px;height:${g}px;overflow:hidden;margin:0`;let w=document.createElement(`div`);for(w.id=`panda-lite-scroll`,w.style.cssText=`position:relative;width:${h}px;height:${g}px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto;scrollbar-width:none`;s.body.firstChild;)w.appendChild(s.body.firstChild);d.append(w),l.append(d);let T=[...s.head.querySelectorAll(`style, link[rel="stylesheet"]`)],E=t=>e?t:t.replace(/\((min|max)-(width|height):\s*([\d.]+)px\)/g,(e,t,n,r)=>{let i=n===`width`?h:g;return(t===`min`?i>=Number(r):i<=Number(r))?`(min-width:0px)`:`(max-width:0px)`}).replace(/(-?[\d.]+)vw\b/g,(e,t)=>`${Number(t)*h/100}px`).replace(/(-?[\d.]+)(?:vh|svh|dvh)\b/g,(e,t)=>`${Number(t)*g/100}px`),D=await Promise.all(T.map(async e=>{if(e.tagName===`STYLE`)return E((e.textContent??``).replaceAll(`url(_nuxt/`,`url(/panda-live/_nuxt/`));let t=e.href,n=await Yo(t,p.signal);if(f)return``;let r=new URL(t,location.origin);return E(n.replace(/url\((["']?)(?!data:|https?:|\/)([^)"']+)\1\)/g,(e,t,n)=>`url("${new URL(n,r).pathname}")`))}));if(f)return;for(let e of D){let t=document.createElement(`style`);t.textContent=e,o.append(t)}let O=document.createElement(`style`);O.textContent=`.panda-lite-embed .hero{height:${g}px!important;min-height:${g}px!important}${e?`.panda-lite-embed .hero{padding-bottom:${Math.min(120,Math.max(64,g*.14))}px!important}`:``}`,window.matchMedia(`(max-width: 820px)`).matches&&(O.textContent+=`.comm-section{contain:layout paint}`),o.append(O),o.append(l),c.current=w;let k=o.querySelector(`.hero`),A=w.scrollTop,j=-1,M=-1,N=e=>{if(!k)return;let t=Math.min(1,Math.max(0,e/g)),n=Math.round((1-.05*t)*1e3)/1e3,r=Math.round(28*t);n===j&&r===M||(j=n,M=r,k.style.transform=`translateZ(0) scale(${n})`,k.style.clipPath=`inset(0 round ${r}px)`)},P=()=>{A=w.scrollTop,N(A)};w.addEventListener(`scroll`,P,{passive:!0}),S=()=>w.removeEventListener(`scroll`,P),N(w.scrollTop);let F=o.querySelectorAll(`.section, .tpl-section, .comm-section, .persona-head, .loop-section, .curved-loop-jacket`),I=new IntersectionObserver(e=>{for(let t of e)t.isIntersecting&&(t.target.classList.add(`is-inview`,`is-active`,`vue-mounted`),I.unobserve(t.target))},{root:w,rootMargin:`15% 0px`});F.forEach(e=>I.observe(e)),y=()=>I.disconnect();let R=k?.querySelector(`.hero-bg`);if(R&&await R.decode().catch(()=>void 0),f)return;let z=Zo(),B=0,V=0,H=e=>z&&B>0?e*V/B:e,U=()=>{let e=V>0?w.scrollTop/V:u.current?.value??0,t=i.style.zoom;i.style.zoom=`1`,B=Math.max(0,w.scrollHeight-w.clientHeight),i.style.zoom=t,V=Math.max(0,w.scrollHeight-w.clientHeight),w.scrollTop=Math.max(0,Math.min(1,e))*V,A=w.scrollTop,i.dataset.sourceScrollMax=String(B),i.dataset.layoutScrollMax=String(V)};z&&(U(),i.addEventListener(`panda-v3-fit`,U),x=()=>i.removeEventListener(`panda-v3-fit`,U)),w.scrollTop=Math.max(0,w.scrollHeight-w.clientHeight)*(u.current?.value??0),N(w.scrollTop),A=w.scrollTop,n?.({document:o,getState:()=>z?{top:V>0?w.scrollTop*B/V:0,max:B}:{top:w.scrollTop,max:Math.max(0,w.scrollHeight-w.clientHeight)},scrollBy:e=>w.scrollBy({top:H(e),behavior:`instant`}),scrollTo:(e,t=!1)=>{let n=H(e);Math.abs(A-n)>1&&(w.scrollTop=n,A=n),t||N(A)},flushMotion:()=>N(A)}),m(!0);let L=portfolioV3Curves;if(f)return;if(b=L.mountSourceCurvedLoops(o,w,e,i,window.matchMedia(`(max-width: 820px)`).matches),k){let t=document.createElement(`div`);t.className=`scanning-hero`,t.setAttribute(`aria-hidden`,`true`),k.querySelector(`.hero-bg`)?.after(t);try{let n=portfolioV3Scan;if(f)return;let o=!1,s=w.scrollTop<2200,c=0,l=Promise.resolve(),u=Promise.resolve(),d=async()=>{if(f||!s||v||o)return;o=!0;let m=c,h=!1;try{if(await u,f||!s)return;let o=await n.mountSourceScan(t,e,{scroller:w,visibilityElement:a.current??i,signal:p.signal});if(f||!s||m!==c){await o?.(),h=!f&&s;return}v=o,k.classList.add(`is-source-scan-ready`),r?.(!0)}finally{o=!1,h&&(l=d().catch(e=>console.warn(`[PandaAI] V3 scan restart failed`,e)))}},m=!1,h=e=>{k.style.contentVisibility!==e&&(k.style.contentVisibility=e)},g=()=>{let e=w.scrollTop;if(m){if(s&&c++,s=!1,v)u=Promise.resolve(v()),v=void 0,k.classList.remove(`is-source-scan-ready`);else if(o){let e=t.querySelector(`canvas`);e?.__pandaDispose&&(u=Promise.resolve(e.__pandaDispose()))}h(`hidden`);return}if(e>2200){h(`hidden`);return}e>=1500||(s=!0,h(``),o||(l=d().catch(e=>console.warn(`[PandaAI] V3 scan restart failed`,e))))},_=()=>{let e=(a.current??i).getBoundingClientRect(),t=e.bottom<=-900||e.top>window.innerHeight+1800;t!==m&&(m=t,g())};if(w.addEventListener(`scroll`,g,{passive:!0}),window.addEventListener(`scroll`,_,{passive:!0}),C=()=>{s=!1,c++,w.removeEventListener(`scroll`,g),window.removeEventListener(`scroll`,_),t.querySelector(`canvas`)?.__pandaDispose?.()},_(),g(),f)return}catch(e){if(f)return;console.warn(`[PandaAI] V3 scan unavailable`,e),r?.(!0)}}})().catch(e=>{f||console.error(`[PandaAI] V3 view failed`,e)}),()=>{f=!0,p.abort(),C?.();let e=v?.();l.current=Promise.allSettled([l.current,e]).then(()=>void 0),window.dispatchEvent(new CustomEvent(`portfolio-gpu-retiring`,{detail:l.current})),y?.(),b?.(),S?.(),x?.(),n?.(null),r?.(!1),c.current=null;for(let e of o.querySelectorAll(`canvas`))e.__pandaDispose?.(),e.width=e.height=1;for(let e of o.querySelectorAll(`img`))e.removeAttribute(`srcset`),e.removeAttribute(`src`);o.querySelector(`#panda-lite-scroll`)?.replaceChildren(),o.replaceChildren(),m(!1)}},[t,g,e,d,r,n,h]),(0,B.useEffect)(()=>{let e=c.current;!e||!i||(e.scrollTop=Math.max(0,e.scrollHeight-e.clientHeight)*i.value)},[i]),(0,W.jsxs)(Go,{ref:a,device:e?`mobile`:`desktop`,className:`panda-live-site-viewport ${e?`is-mobile`:`is-desktop`} ${p?`is-ready`:``}`,children:[(0,W.jsx)(`img`,{className:`panda-live-loading-poster`,src:e?`/projects/pandaai/v3/v3-mobile-pages-opening.webp`:`/projects/pandaai/v3/v3-desktop-pages-opening.webp`,alt:``,"aria-hidden":`true`,loading:`eager`,decoding:`async`}),(0,W.jsx)(`div`,{ref:o,className:`panda-live-site-canvas`,style:{width:h,height:g},children:(0,W.jsx)(`div`,{ref:s,className:`panda-v3-shadow-host`,style:{width:h,height:g}})})]})}function es({mobile:e=!1,enabled:t=!0,src:n,title:r,posterSrc:i,className:a=``,frameWidth:o,frameHeight:s,onScrollProgress:c,onScrollReady:l,onMotionReady:u,seek:d}){let f=(0,B.useRef)(null),p=(0,B.useRef)(null),m=(0,B.useRef)(null),[h,g]=(0,B.useState)(!1),[_,v]=(0,B.useState)(!1),y=window.matchMedia(`(max-width: 820px)`).matches,[b,x]=(0,B.useState)(!y||!!n),S=o??(e?390:1920),C=s??(e?844:1080),w=n??(y?e?`/panda-live/lite-mobile.html?embed=source-mobile&v=50`:`/panda-live/lite-desktop.html?embed=desktop&v=50`:e?`/panda-live/index.html?embed=source-mobile&v=47`:`/panda-live/index.html?embed=desktop&v=47`);return(0,B.useEffect)(()=>{if(!y||n)return;let e=f.current;if(!e)return;let t=new IntersectionObserver(([e])=>{x(e.isIntersecting),e.isIntersecting||(g(!1),u?.(!1))},{rootMargin:`1800px 0px`,threshold:0});return t.observe(e),()=>t.disconnect()},[u,y,n]),(0,B.useEffect)(()=>{t||g(!1)},[t]),(0,B.useLayoutEffect)(()=>{let t=f.current,r=p.current;if(!t||!r)return;let i=()=>{let i=t.clientWidth/S,a=t.clientHeight/C,o=Math.min(i,a),s=(t.clientWidth-S*o)/2,c=e?t.clientHeight-C*o:(t.clientHeight-C*o)/2;y&&!n?(r.style.removeProperty(`zoom`),r.style.transform=`scale(${o})`,r.style.left=`${s}px`,r.style.top=`${c}px`):(r.style.transform=`none`,r.style.setProperty(`zoom`,`${o}`),r.style.left=`${s/o}px`,r.style.top=`${c/o}px`),v(!0)};i();let a=new ResizeObserver(i);return a.observe(t),()=>a.disconnect()},[C,e,y,n,S]),(0,B.useEffect)(()=>{let t=t=>{let n=m.current;if(!n||t.source!==n.contentWindow||t.origin!==window.location.origin)return;let r=e?`mobile`:`desktop`;t.data?.type===`panda-live-ready`&&t.data.mode===r&&g(!0),t.data?.type===`panda-live-motion-ready`&&t.data.mode===r&&u?.(!0)};return window.addEventListener(`message`,t),()=>window.removeEventListener(`message`,t)},[e,u]),(0,B.useEffect)(()=>{let e=m.current;if(!e||!h)return;let t=e.contentWindow,r=e.contentDocument;if(!t||!r)return;let i=y&&!n?r.getElementById(`panda-lite-scroll`):null,a=()=>{if(i)return{top:i.scrollTop,max:Math.max(0,i.scrollHeight-i.clientHeight)};let e=r.documentElement,n=r.body,a=Math.max(e.scrollHeight,n?.scrollHeight??0);return{top:t.scrollY,max:Math.max(0,a-t.innerHeight)}};l?.({document:r,getState:a,scrollBy:e=>i?i.scrollBy({top:e,behavior:`instant`}):t.scrollBy({top:e,behavior:`auto`}),scrollTo:e=>{if(i){Math.abs(i.scrollTop-e)>1&&(i.scrollTop=e);return}let n=r.scrollingElement;n?n.scrollTop=e:t.scrollTo({top:e,behavior:`auto`})}});let o=`panda-portfolio-embed-scrollbars`;if(!i&&!r.getElementById(o)){let e=r.createElement(`style`);e.id=o,e.textContent=`
         html {
           overflow-x: clip !important;
           overflow-y: auto !important;
