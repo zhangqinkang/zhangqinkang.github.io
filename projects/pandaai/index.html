@@ -97,11 +97,8 @@
       doc.open();
       try {
         view.history.replaceState(null,'',source);
-        view.__pandaFullViewport={ready:false,setScale(){}};
+        view.__pandaFullViewport={ready:true,setScale(){}};
         doc.write(markup);
-        view.addEventListener('DOMContentLoaded',()=>{
-          view.__pandaFullViewport.ready=true;
-        },{once:true});
       } finally {
         doc.close();
       }
@@ -288,7 +285,7 @@ if (/^\/projects\/pandaai\/?$/.test(location.pathname)) {
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/pandaai-bootstrap-ba3560b70f0e.js","integrity":"ujVgtw8OKv6naLMlCA8DQahkK9NzlOOGQ3ZvTISKj/c=","mirror":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@cd40cabcd3162aef6207bb93c385b96f7ccbffca/__entries/pandaai-bootstrap-ba3560b70f0e.js"};
+  const asset={"path":"/__entries/pandaai-bootstrap-fead28c85983.js","integrity":"/q0oyFmDQSI4ZvvKPWYNw/K434TFTkWifkK2lbVJ6Wc=","mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9949cbff3df9a2a55a852dcb398231235b2588e9/__entries/pandaai-bootstrap-fead28c85983.js"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }

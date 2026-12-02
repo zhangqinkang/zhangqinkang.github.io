@@ -507,8 +507,9 @@
         state.resize?.observe(stack);
       }
       const hero=doc?.querySelector('img.hero-bg[src]');
-      if (hero && !hero.naturalWidth && hero.src.startsWith(
-          'https://design-ui-pandaai.pages.dev/_nuxt/hero-astronaut-wide.')) {
+      if (hero && !hero.naturalWidth && !hero.src.startsWith('data:') &&
+          (frame.hasAttribute('data-full-original-v3') || hero.src.startsWith(
+          'https://design-ui-pandaai.pages.dev/_nuxt/hero-astronaut-wide.'))) {
         hero.removeAttribute('srcset');
         hero.src=heroOpening;
       }

@@ -92,11 +92,8 @@
       doc.open();
       try {
         view.history.replaceState(null,'',source);
-        view.__pandaFullViewport={ready:false,setScale(){}};
+        view.__pandaFullViewport={ready:true,setScale(){}};
         doc.write(markup);
-        view.addEventListener('DOMContentLoaded',()=>{
-          view.__pandaFullViewport.ready=true;
-        },{once:true});
       } finally {
         doc.close();
       }
