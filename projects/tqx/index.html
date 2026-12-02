@@ -21,10 +21,17 @@ window.__portfolioMountProjectFirst = async () => {
   opening.innerHTML = window.__portfolioOpeningPresentation;
   const scene = opening.content.querySelector('[data-project-opening]');
   const first = scene.querySelector('img.pixel-city');
-  if(first) {
-    first.loading='eager';
-    first.decoding='sync';
-    await first.decode().catch(()=>{});
+  const cover = scene.querySelector('img.overview__entry-bg');
+  if (first || cover?.src.startsWith('data:')) {
+    if (first) {
+      first.loading='eager';
+      first.decoding='sync';
+      await first.decode().catch(()=>{});
+    } else {
+      const decoded = new Image();
+      decoded.src = cover.src;
+      await decoded.decode().catch(()=>{});
+    }
     if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
   }
   document.body.prepend(opening.content);
