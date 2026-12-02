@@ -275,7 +275,6 @@
       if (native) {
         delete surface.dataset.originalExhibitMotion;
         video.pause();
-        clearTimeout(state.fallbackTimer);
         activateProof(frame,state.visible);
       } else if (state.visible) {
         loadRecording(state);
@@ -292,8 +291,8 @@
     }
     new MutationObserver(reconcile).observe(surface,{attributes:true,attributeFilter:['class','data-motion-frames'],subtree:true,childList:true});
     if (proof) surface.addEventListener('load',reconcile,true);
-    if (foreword) prepareForeword.observe(surface);
-    else prepare.observe(surface);
+    (foreword ? prepareForewordRecording : prepareProofRecording).observe(surface);
+    if (proof) prepare.observe(surface);
     play.observe(surface);
     reconcile();
   }
@@ -311,7 +310,6 @@
       if (!state || state.native) continue;
       state.preparing=true;
       prepareProof(entry.target,state);
-      if (narrow) loadRecording(state);
       prepare.unobserve(entry.target);
     }
   },{rootMargin:'1800px 100px'});
@@ -331,17 +329,10 @@
         },200);
       }
       if (state.visible && !state.native) {
-        if (state.original || narrow) loadRecording(state);
-        else if (!state.video.src && !state.loading) {
-          state.fallbackTimer=setTimeout(()=>{
-            if (state.visible && !state.native) loadRecording(state);
-          },1100);
-        }
+        loadRecording(state);
         state.releaseFirstFrame?.();
-        if (state.video.src) state.video.play().catch(()=>{});
       } else {
         state.video.pause();
-        clearTimeout(state.fallbackTimer);
         state.reconcile?.();
       }
     }
@@ -365,12 +356,13 @@
     if (location.hostname === 'zhangqinkang.github.io') {
       const revision='14280b6ff56f25f566e41b834520bef7b4b0bde2';
       const backup='https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@'+revision+(state.original||state.clip);
-      sources.push(new Promise(resolve=>{hedge=setTimeout(resolve,300);}).then(()=>read(backup)));
+      sources.push(new Promise(resolve=>{hedge=setTimeout(resolve,160);}).then(()=>read(backup)));
     }
     state.loading=Promise.any(sources).then(({bytes,url})=>{
       if (!state.video.isConnected) return;
       state.objectURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
       state.video.dataset.recording=new URL(url,location.href).pathname;
+      state.video.preload='auto';
       state.video.src=state.objectURL;
       if (state.visible && !state.native) state.video.play().catch(()=>{});
     }).catch(()=>{
@@ -385,15 +377,16 @@
       state.loading=null;
     });
   }
-  const prepareForeword=new IntersectionObserver(entries=>{
-    for(const entry of entries){
-      if(!entry.isIntersecting)continue;
+  function warmRecordings(entries, observer) {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
       const state=states.get(entry.target);
-      if(!state)continue;
-      loadRecording(state);
-      prepareForeword.unobserve(entry.target);
+      if (state && !state.native) loadRecording(state);
+      observer.unobserve(entry.target);
     }
-  },{rootMargin:'13500px 100px'});
+  }
+  const prepareForewordRecording=new IntersectionObserver(warmRecordings,{rootMargin:'13500px 100px'});
+  const prepareProofRecording=new IntersectionObserver(warmRecordings,{rootMargin:'7900px 100px'});
   function scan(root) {
     if (!(root instanceof Element)) return;
     if (root.matches(referenceMarkSelector)) root.src = referenceMark;
