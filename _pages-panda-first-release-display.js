@@ -3,7 +3,8 @@
       !matchMedia('(max-width: 820px)').matches ||
       typeof DecompressionStream !== 'function' || window.__portfolioPandaFitPrewarm) return;
   window.__portfolioPandaFitPrewarm = true;
-  const payload = "/__entries/panda-fit-native-5b26e30de2ee.gz";
+  const payload = "/__entries/panda-fit-native-4434652ddf9f.gz";
+  const revision = "eb2a6f66cc91770aa3b89abc6647dff61b01ed4a";
   const selector = '.panda-v3-showcase iframe[data-full-original-v3]';
   const observed = new WeakSet();
   const style = document.createElement('style');
@@ -21,7 +22,7 @@
   function originalDocument() {
     if (documentRequest) return documentRequest;
     const controller = new AbortController();
-    const packagePath = '/gh/zhangqinkang/zhangqinkang.github.io@main' + payload;
+    const packagePath = '/gh/zhangqinkang/zhangqinkang.github.io@' + revision + payload;
     const sources = [payload];
     if (location.hostname === 'zhangqinkang.github.io') {
       sources.push('https://gcore.jsdelivr.net' + packagePath, 'https://testingcf.jsdelivr.net' + packagePath);
@@ -92,6 +93,7 @@
       doc.open();
       try {
         view.history.replaceState(null,'',source);
+        view.__portfolioPreparedV3Page=true;
         view.__pandaFullViewport={ready:true,setScale(){}};
         doc.write(markup);
       } finally {

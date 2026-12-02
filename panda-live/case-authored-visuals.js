@@ -522,7 +522,11 @@
         hero.addEventListener('load',schedule,{once:true});
       }
       if (doc?.body) queueUpcomingArtwork(doc);
-      const nativePainted=!!doc?.body && heroReady;
+      const prepared=frame?.contentWindow?.__portfolioPreparedV3Page;
+      const stylesReady=prepared
+        ? doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--portfolio-v3-styles-ready').trim()==='1'
+        : doc?.readyState!=='loading';
+      const nativePainted=!!doc?.body && heroReady && stylesReady;
       const fitted=nativePainted && nativeViewportMatches(frame, screen, doc);
       const live=screen.classList.contains('is-ready') && fitted &&
         doc.querySelectorAll('.page-stack > section').length>=8 &&
@@ -533,7 +537,7 @@
       const span=Math.max(1,bounds.height-innerHeight);
       const progress=Math.max(0,Math.min(1,(100-bounds.top)/span));
       const openingPending = !!frame && !live;
-      if (live || (progress<.023 && !openingPending)) {
+      if (live || (progress<.023 && !openingPending && !screen.classList.contains('is-ready'))) {
         screen.removeAttribute('data-v3-whole-page');
         continue;
       }
