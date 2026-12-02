@@ -9,12 +9,15 @@
   if (!project || !authored[project] || typeof DecompressionStream !== 'function') return;
   const mode = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
   const packed = authored[project][mode];
-  const openingRequest = fetch(packed, {
-    priority:'high', signal:AbortSignal.timeout?.(3000),
-  }).then(response => {
+  const coverCache = 'portfolio-project-covers-v1';
+  const openingRequest = (async () => {
+    const cached = await window.caches?.match(packed,{cacheName:coverCache}).catch(()=>null);
+    const response = cached || await fetch(packed, {
+      priority:'high', signal:AbortSignal.timeout?.(3000),
+    });
     if (!response.ok || !response.body) throw new Error('Project cover unavailable');
     return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
-  });
+  })();
   window.__portfolioProjectCoverRequest = openingRequest.then(content => {
     window.__portfolioFirstProjectMarkup = content;
 window.__portfolioMountProjectFirst = async () => {
@@ -426,7 +429,7 @@ if (/^\/projects\/pandaai\/?$/.test(location.pathname)) {
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/pandaai-bootstrap-b0c5a2635385.js","integrity":"sMWiY1OFh5tJWawh/+N1NUhvmSzUNBqGlV/H3A0AN2c="};
+  const asset={"path":"/__entries/pandaai-bootstrap-361376053a5f.js","integrity":"NhN2BTpftuhsJsZspH+fZzQR8H9gTdyjFjm0hxDAQ28="};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
