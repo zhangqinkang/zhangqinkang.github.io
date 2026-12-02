@@ -6,12 +6,10 @@
   try {
     const markup=await parent.__portfolioPreparedV3Markup();
     history.replaceState(history.state,'',locationForOriginal);
-    window.__pandaFullViewport={ready:false,setScale(){}};
     document.open();
+    window.__portfolioPreparedV3Page=true;
+    window.__pandaFullViewport={ready:true,setScale(){}};
     document.write(markup);
-    addEventListener('DOMContentLoaded',()=>{
-      window.__pandaFullViewport.ready=true;
-    },{once:true});
     document.close();
   } catch {
     location.replace(locationForOriginal);

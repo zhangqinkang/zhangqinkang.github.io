@@ -3,8 +3,8 @@
       window.__portfolioNativeExhibitDocument === document.documentElement) return;
   window.__portfolioNativeExhibitDocument = document.documentElement;
 
-  const delivery = {"motion":{"path":"/__entries/panda-native-foreword-motion-7b925f5ccb1d.gz","checksum":"7b925f5ccb1d4d2edb63c5b965a5c491f545cf81d75dbb26f42455f94a3882f4","size":135573,"source":"/reference-sites/motionsites/dark-preview.html","width":960,"height":600,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"},"electric":{"path":"/__entries/panda-native-foreword-electric-081d5bf11e7e.gz","checksum":"081d5bf11e7e6b75b51d70be687145a009ef084e8179c8f24d04ff0d7db80a6b","size":268393,"source":"/reference-sites/reactbits/electric-border/index.html","width":1440,"height":900,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"},"source-hero":{"path":"/__entries/panda-native-proof-1-9be58fc043ce.gz","checksum":"9be58fc043cef75fbf32529203b86ab4902ce371744cd687d3305fa4ad570413","size":342928,"source":"/reference-sites/21st/futuristic-hero/index.html","width":1440,"height":900,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"},"result-hero":{"path":"/__entries/panda-native-proof-1-9be58fc043ce.gz","checksum":"9be58fc043cef75fbf32529203b86ab4902ce371744cd687d3305fa4ad570413","size":342928,"source":"/panda-live/proof-hero.html?proof=hero&layout=authored","width":1440,"height":900,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"},"source-gallery":{"path":"/__entries/panda-native-proof-2-3e353cdba896.gz","checksum":"3e353cdba896207eb5cd0d744de82880af211c0cf197dd9a8ed7fc068897bd1e","size":128197,"source":"/reference-sites/21st/gallery4/index.html","width":1440,"height":900,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"},"result-gallery":{"path":"/__entries/panda-native-proof-2-3e353cdba896.gz","checksum":"3e353cdba896207eb5cd0d744de82880af211c0cf197dd9a8ed7fc068897bd1e","size":128197,"source":"/panda-live/proof-persona-carousel.html?proof=persona-carousel&layout=authored","width":1440,"height":900,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"},"source-stack":{"path":"/__entries/panda-native-proof-3-df3905fc328d.gz","checksum":"df3905fc328dcca61aa6464623677568ace46beedfd2cf9b0d9c67356fb1af05","size":213524,"source":"/reference-sites/reactbits/component-preview/stack/index.html","width":1440,"height":900,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"},"result-stack":{"path":"/__entries/panda-native-proof-3-df3905fc328d.gz","checksum":"df3905fc328dcca61aa6464623677568ace46beedfd2cf9b0d9c67356fb1af05","size":213524,"source":"/panda-live/proof-scroll-stack.html?proof=scroll-stack&layout=authored","width":1440,"height":900,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"},"source-loop":{"path":"/__entries/panda-native-proof-4-6083b24dd847.gz","checksum":"6083b24dd8476e40481e886653780d3943f36b5cc8611b4ef07f75a10a6f5f42","size":656711,"source":"/reference-sites/reactbits/component-preview/logo/index.html","width":1440,"height":900,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"},"result-loop":{"path":"/__entries/panda-native-proof-4-6083b24dd847.gz","checksum":"6083b24dd8476e40481e886653780d3943f36b5cc8611b4ef07f75a10a6f5f42","size":656711,"source":"/panda-live/proof-logo-loop.html?proof=logo-loop&layout=authored","width":1440,"height":900,"revision":"2c3d178e81464df0e0f9e1c60c2080e14c65b6ca","host":"gcore"}};
-  window.__portfolioPandaScan?.();
+  const delivery = {"motion":{"path":"/__entries/panda-native-foreword-motion-7b925f5ccb1d.gz","checksum":"7b925f5ccb1d4d2edb63c5b965a5c491f545cf81d75dbb26f42455f94a3882f4","size":135573,"source":"/reference-sites/motionsites/dark-preview.html","width":960,"height":600,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"electric":{"path":"/__entries/panda-native-foreword-electric-081d5bf11e7e.gz","checksum":"081d5bf11e7e6b75b51d70be687145a009ef084e8179c8f24d04ff0d7db80a6b","size":268393,"source":"/reference-sites/reactbits/electric-border/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"source-hero":{"path":"/__entries/panda-native-proof-1-3e540adb9414.gz","checksum":"3e540adb94140d0685af96cdbc7ffc81fc76a8eb2cf2ded6460df2daea16b66f","size":614623,"source":"/reference-sites/21st/futuristic-hero/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"result-hero":{"path":"/__entries/panda-native-proof-1-3e540adb9414.gz","checksum":"3e540adb94140d0685af96cdbc7ffc81fc76a8eb2cf2ded6460df2daea16b66f","size":614623,"source":"/panda-live/proof-hero.html?proof=hero&layout=authored","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"source-gallery":{"path":"/__entries/panda-native-proof-2-3e353cdba896.gz","checksum":"3e353cdba896207eb5cd0d744de82880af211c0cf197dd9a8ed7fc068897bd1e","size":128197,"source":"/reference-sites/21st/gallery4/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"testingcf"},"result-gallery":{"path":"/__entries/panda-native-proof-2-3e353cdba896.gz","checksum":"3e353cdba896207eb5cd0d744de82880af211c0cf197dd9a8ed7fc068897bd1e","size":128197,"source":"/panda-live/proof-persona-carousel.html?proof=persona-carousel&layout=authored","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"testingcf"},"source-stack":{"path":"/__entries/panda-native-proof-3-df3905fc328d.gz","checksum":"df3905fc328dcca61aa6464623677568ace46beedfd2cf9b0d9c67356fb1af05","size":213524,"source":"/reference-sites/reactbits/component-preview/stack/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"result-stack":{"path":"/__entries/panda-native-proof-3-df3905fc328d.gz","checksum":"df3905fc328dcca61aa6464623677568ace46beedfd2cf9b0d9c67356fb1af05","size":213524,"source":"/panda-live/proof-scroll-stack.html?proof=scroll-stack&layout=authored","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"source-loop":{"path":"/__entries/panda-native-proof-4-6083b24dd847.gz","checksum":"6083b24dd8476e40481e886653780d3943f36b5cc8611b4ef07f75a10a6f5f42","size":656711,"source":"/reference-sites/reactbits/component-preview/logo/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"result-loop":{"path":"/__entries/panda-native-proof-4-6083b24dd847.gz","checksum":"6083b24dd8476e40481e886653780d3943f36b5cc8611b4ef07f75a10a6f5f42","size":656711,"source":"/panda-live/proof-logo-loop.html?proof=logo-loop&layout=authored","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"}};
+  window.__portfolioStartCaseResources?.();
   const titles = {
     'MotionSites · Motion workflow': 'motion',
     'React Bits · Electric Border': 'electric',
@@ -89,6 +89,31 @@
     return result;
   }
 
+  function installScanArchive(modules) {
+    if (!modules || window.__portfolioExhibitScan) return;
+    const urls = new Map();
+    function moduleURL(path) {
+      if (urls.has(path)) return urls.get(path);
+      const source = modules[path];
+      if (typeof source !== 'string') throw new Error('Original scan module unavailable');
+      const address = new URL(path,location.origin);
+      let program = source.replace(/(\b(?:from|import)\s*)(["'])(\.\/[^"']+)\2/g,
+        (_,prefix,quote,relative)=>prefix+quote+moduleURL(new URL(relative,address).pathname)+quote);
+      if (path === '/panda-original/scanning-hero.js') {
+        const clock = 'let startedAt = performance.now()';
+        program = program.replace(clock,clock+
+          "\n  canvas.addEventListener('portfolio-proof-enter',()=>{startedAt=performance.now()-440});");
+      }
+      const url = URL.createObjectURL(new Blob([program],{type:'text/javascript'}));
+      urls.set(path,url);
+      return url;
+    }
+    window.__portfolioExhibitScan = moduleURL('/panda-original/scanning-hero.js');
+    addEventListener('pagehide',event=>{
+      if(!event.persisted)urls.forEach(url=>URL.revokeObjectURL(url));
+    },{once:true});
+  }
+
   function size(state) {
     const {surface,holder,entry} = state;
     const scale = Math.max(surface.clientWidth/entry.width, surface.clientHeight/entry.height);
@@ -166,6 +191,7 @@
   function preload(state) {
     if (state.markup || state.waiting) return;
     state.waiting = readPackage(state.entry).then(markups => {
+      installScanArchive(markups.scanner);
       state.markup = markups[state.key];
       mount(state);
     }).catch(()=>{
@@ -173,14 +199,16 @@
     }).finally(()=>{state.waiting=null;});
   }
 
-  const early = new IntersectionObserver(entries => {
+  function warm(entries, observer) {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       const state=states.get(entry.target);
       if (state) preload(state);
-      early.unobserve(entry.target);
+      observer.unobserve(entry.target);
     }
-  },{rootMargin:'7600px 0px'});
+  }
+  const early = new IntersectionObserver(warm,{rootMargin:'7600px 0px'});
+  const earlyForeword = new IntersectionObserver(warm,{rootMargin:'13500px 0px'});
   const approaching = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const state=states.get(entry.target);
@@ -236,7 +264,7 @@
     const state={key,title,entry,holder,board,surface};
     states.set(surface,state);
     retire(surface,holder);
-    early.observe(surface);
+    (content[key] ? early : earlyForeword).observe(surface);
     approaching.observe(surface);
     visible.observe(surface);
     resize.observe(surface);
@@ -247,6 +275,7 @@
       for (const surface of states.keys()) {
         if (surface.isConnected) continue;
         early.unobserve(surface);
+        earlyForeword.unobserve(surface);
         approaching.unobserve(surface);
         visible.unobserve(surface);
         resize.unobserve(surface);
