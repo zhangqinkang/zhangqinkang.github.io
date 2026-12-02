@@ -70,7 +70,8 @@
     const original = '/reference-sites/foreword-frames/panda-' + (motion ? 'motion' : 'electric') + '.mp4';
     return {
       poster, image:picture,
-      clip:motion && narrow ? '/reference-sites/foreword-frames/panda-motion-mobile.mp4' : original,
+      clip:motion && narrow ? '/reference-sites/foreword-frames/panda-motion-mobile.mp4' :
+        original.replace('.mp4','-compact.mp4'),
       original, entry:motion ? .087 : 2.006, foreword:true,
     };
   }
@@ -245,23 +246,62 @@
       if(!state?.video) continue;
       state.visible=entry.isIntersecting;
       if (state.visible && !state.native) {
-        if (!state.video.src) state.video.src=state.clip;
+        if (state.original) loadForeword(state);
+        else if (!state.video.src) state.video.src=state.clip;
         state.releaseFirstFrame?.();
-        state.video.play().catch(()=>{});
-        prepareBackup(state);
+        if (state.video.src) state.video.play().catch(()=>{});
+        if (!state.original) prepareBackup(state);
       } else {
         state.video.pause();
         if(!state.backup)retireHedge(state);
       }
     }
   },{threshold:.04});
+  function loadForeword(state) {
+    if (state.loading || state.video.src) return;
+    const controller=new AbortController();
+    state.transfer=controller;
+    const read=async url=>{
+      const response=await fetch(url,{signal:controller.signal,credentials:'omit'});
+      if (!response.ok) throw new Error('Foreword recording unavailable');
+      const bytes=await response.arrayBuffer();
+      if (bytes.byteLength<100000 || new TextDecoder().decode(bytes.slice(4,8))!=='ftyp') {
+        throw new Error('Foreword recording is incomplete');
+      }
+      return {bytes,url};
+    };
+    let hedge;
+    const deadline=setTimeout(()=>controller.abort(),17000);
+    const sources=[read(state.clip)];
+    if (location.hostname === 'zhangqinkang.github.io') {
+      const revision='14280b6ff56f25f566e41b834520bef7b4b0bde2';
+      const backup='https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@'+revision+state.original;
+      sources.push(new Promise(resolve=>{hedge=setTimeout(resolve,300);}).then(()=>read(backup)));
+    }
+    state.loading=Promise.any(sources).then(({bytes,url})=>{
+      if (!state.video.isConnected) return;
+      state.objectURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+      state.video.dataset.recording=new URL(url,location.href).pathname;
+      state.video.src=state.objectURL;
+      if (state.visible) state.video.play().catch(()=>{});
+    }).catch(()=>{
+      if (state.video.isConnected) {
+        state.video.src=state.clip;
+        if (state.visible) state.video.play().catch(()=>{});
+      }
+    }).finally(()=>{
+      clearTimeout(hedge);
+      clearTimeout(deadline);
+      controller.abort();
+      state.loading=null;
+    });
+  }
   const prepareForeword=new IntersectionObserver(entries=>{
     for(const entry of entries){
       if(!entry.isIntersecting)continue;
       const state=states.get(entry.target);
       if(!state)continue;
-      if(!state.video.src)state.video.src=state.clip;
-      state.video.preload='auto';
+      loadForeword(state);
       prepareForeword.unobserve(entry.target);
     }
   },{rootMargin:'5200px 100px'});
@@ -279,7 +319,11 @@
   addEventListener('pagehide',event=>{
     if(event.persisted)return;
     for(const surface of document.querySelectorAll(target)){
-      const state=states.get(surface);if(state?.video)retireHedge(state);
+      const state=states.get(surface);
+      if (!state?.video) continue;
+      retireHedge(state);
+      state.transfer?.abort();
+      if (state.objectURL) URL.revokeObjectURL(state.objectURL);
     }
   },{once:true});
   scan(document.documentElement);
