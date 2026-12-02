@@ -2,10 +2,9 @@
   if (!/^\/projects\/pandaai\/?$/.test(location.pathname) ||
       typeof DecompressionStream !== 'function' || window.__portfolioPandaFitPrewarm) return;
   window.__portfolioPandaFitPrewarm = true;
-  const payload = "/__entries/panda-fit-native-7cda9a371ba0.gz";
-  const revision = "4d8d445416cb3faa41b6ec81d66a39b48ed54b2b";
-  const parts = ["/__entries/panda-fit-native-7cda9a371ba0-0.bin","/__entries/panda-fit-native-7cda9a371ba0-1.bin","/__entries/panda-fit-native-7cda9a371ba0-2.bin"];
-  const narrow = matchMedia('(max-width: 820px)').matches;
+  const payload = "/__entries/panda-fit-native-f02a230e6da3.gz";
+  const revision = "main";
+  const parts = ["/__entries/panda-fit-native-f02a230e6da3-0.bin","/__entries/panda-fit-native-f02a230e6da3-1.bin","/__entries/panda-fit-native-f02a230e6da3-2.bin"];
   const selector = '.panda-v3-showcase iframe[data-full-original-v3],.panda-v3-showcase iframe.panda-v3-live-frame';
   const observed = new WeakSet();
   const style = document.createElement('style');
@@ -48,7 +47,7 @@
     }
     const deadline=setTimeout(()=>controller.abort(),12500);
     async function receive(url) {
-      const response=await fetch(url,{priority:'high',credentials:'omit',signal:controller.signal});
+      const response=await fetch(url,{priority:'low',credentials:'omit',signal:controller.signal});
       if (!response.ok || !response.body) throw new Error('Original V3 viewport unavailable');
       return response;
     }
@@ -73,7 +72,7 @@
   }
 
   window.__portfolioPreparedV3Markup = originalDocument;
-  originalDocument().catch(()=>{});
+  Promise.resolve(window.__portfolioProjectCoverRequest).then(originalDocument).catch(()=>{});
 
   const fit = new ResizeObserver(entries=>{
     for (const {target} of entries) {
@@ -85,7 +84,7 @@
 
   function fitFrame(frame, screen) {
     const board = frame.closest('.panda-live-site-canvas');
-    const mobile = frame.dataset.fullOriginalV3 === 'mobile';
+    const mobile = screen.classList.contains('is-mobile');
     const width = mobile ? 390 : 1920, height = mobile ? 844 : 1080;
     const scale = Math.min(screen.clientWidth/width,screen.clientHeight/height);
     if (!board || !scale) return;
@@ -102,7 +101,8 @@
     const screen=frame.closest('.panda-live-site-viewport');
     if (!screen) return;
     observed.add(frame);
-    if(narrow){fitFrame(frame,screen);fit.observe(screen);}
+    fitFrame(frame,screen);
+    fit.observe(screen);
     frame.addEventListener('load',()=>{
       const child=frame.contentWindow;
       if (child && frame.contentDocument?.querySelector('.page-stack') && !child.__pandaFullViewport) {
