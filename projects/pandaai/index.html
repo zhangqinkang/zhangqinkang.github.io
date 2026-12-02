@@ -3,7 +3,105 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>张勤康 · 作品集</title><script>
+<title>张勤康 · 作品集</title><script>(() => {
+  if (!/^\/projects\/pandaai\/?$/.test(location.pathname) ||
+      !matchMedia('(max-width: 820px)').matches ||
+      typeof DecompressionStream !== 'function' || window.__portfolioPandaFitPrewarm) return;
+  window.__portfolioPandaFitPrewarm = true;
+  const payload = "/__entries/panda-fit-native-5b26e30de2ee.gz";
+  const selector = '.panda-v3-showcase iframe[data-full-original-v3]';
+  const observed = new WeakSet();
+  const style = document.createElement('style');
+  style.textContent = `
+    .panda-v3-showcase .panda-live-site-canvas[data-panda-natural-fit] {
+      width:var(--panda-fit-width)!important;height:var(--panda-fit-height)!important;
+      zoom:1!important;transform-origin:0 0!important;
+      transform:scale(var(--panda-fit-scale))!important;
+      left:var(--panda-fit-left)!important;top:var(--panda-fit-top)!important;
+    }
+  `;
+  document.head.append(style);
+  let documentRequest;
+
+  function originalDocument() {
+    if (documentRequest) return documentRequest;
+    const controller = new AbortController();
+    const packagePath = '/gh/zhangqinkang/zhangqinkang.github.io@main' + payload;
+    const sources = [payload];
+    if (location.hostname === 'zhangqinkang.github.io') {
+      sources.push('https://gcore.jsdelivr.net' + packagePath, 'https://testingcf.jsdelivr.net' + packagePath);
+    }
+    const deadline=setTimeout(()=>controller.abort(),12500);
+    documentRequest = Promise.any(sources.map(async url => {
+      const response=await fetch(url,{priority:'high',credentials:'omit',signal:controller.signal});
+      if (!response.ok || !response.body) throw new Error('Original V3 viewport unavailable');
+      const markup=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+      if (!markup.includes('class="page-stack"')) throw new Error('Original V3 layout unavailable');
+      return markup;
+    })).catch(error=>{
+      documentRequest=undefined;
+      throw error;
+    }).finally(()=>{
+      clearTimeout(deadline);
+      controller.abort();
+    });
+    return documentRequest;
+  }
+
+  window.__portfolioPreparedV3Markup = originalDocument;
+  originalDocument().catch(()=>{});
+
+  const fit = new ResizeObserver(entries=>{
+    for (const {target} of entries) {
+      const frame=target.querySelector(selector);
+      if (frame) fitFrame(frame,target);
+      else fit.unobserve(target);
+    }
+  });
+
+  function fitFrame(frame, screen) {
+    const board = frame.closest('.panda-live-site-canvas');
+    const mobile = frame.dataset.fullOriginalV3 === 'mobile';
+    const width = mobile ? 390 : 1920, height = mobile ? 844 : 1080;
+    const scale = Math.min(screen.clientWidth/width,screen.clientHeight/height);
+    if (!board || !scale) return;
+    board.dataset.pandaNaturalFit='';
+    board.style.setProperty('--panda-fit-width',width+'px');
+    board.style.setProperty('--panda-fit-height',height+'px');
+    board.style.setProperty('--panda-fit-scale',scale);
+    board.style.setProperty('--panda-fit-left',(screen.clientWidth-width*scale)/2+'px');
+    board.style.setProperty('--panda-fit-top',(screen.clientHeight-height*scale)*(mobile?1:.5)+'px');
+  }
+
+  function prepare(frame) {
+    if (observed.has(frame)) return;
+    const screen=frame.closest('.panda-live-site-viewport');
+    if (!screen) return;
+    observed.add(frame);
+    fitFrame(frame,screen);
+    fit.observe(screen);
+    frame.addEventListener('load',()=>{
+      const child=frame.contentWindow;
+      if (child && frame.contentDocument?.querySelector('.page-stack') && !child.__pandaFullViewport) {
+        child.__pandaFullViewport={ready:true,setScale(){}};
+      }
+    });
+    const embed=frame.dataset.fullOriginalV3==='mobile'?'source-mobile':'desktop';
+    frame.src='/__entries/panda-fit-prepared.html?embed='+embed+'&v=40';
+  }
+
+  function scan(node) {
+    if (!(node instanceof Element)) return;
+    if (node.matches(selector)) prepare(node);
+    node.querySelectorAll(selector).forEach(prepare);
+  }
+  new MutationObserver(records => {
+    if (!style.isConnected) document.head?.append(style);
+    for (const record of records) for (const added of record.addedNodes) scan(added);
+  }).observe(document, {subtree:true,childList:true});
+  scan(document.documentElement);
+})();
+</script><script>
 (() => {
   const archives=[{"path":"/__entries/panda-desktop-startup.gz","digest":"949a3f901b13cb0f3d2503171dd35a1610035630fd43b10daf5c11da56c9e35d","preferred":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-desktop-startup.gz","recovery":true,"artwork":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@4c847b16d655c02f4924d32f3a6c126ecc876d98/__entries/panda-deep-original-posters.json","fonts":["https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@28d62227c8b34e79ed590eb12d57d2709b3b71df/fonts/panda-alibaba-puhuiti-regular.woff2","https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@28d62227c8b34e79ed590eb12d57d2709b3b71df/fonts/panda-alibaba-puhuiti-bold.woff2","https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@28d62227c8b34e79ed590eb12d57d2709b3b71df/fonts/panda-alibaba-puhuiti-heavy.woff2"],"pandaFrame":{"path":"/__entries/panda-mockup-index.html","digest":"c7fe8d029431ca442a076c269394faa61b5d8f073ff2bd4d7bc81aa6915f351b","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/__entries/panda-mockup-index.html","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6348051537bdb451b22f1872034046bc9ae1579e/__entries/panda-mockup-index.html","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6348051537bdb451b22f1872034046bc9ae1579e/__entries/panda-mockup-index.html","size":592530,"pack":{"path":"/__startup-packs/c7fe8d029431ca442a076c26/","parts":5}},"pandaScan":{"path":"/panda-original/pages-scan-modules.gz","digest":"0e3f664d4eea7fcf6252ad117e176c30398c934bb72f65b0727650542609be28","mirror":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@99e48b5c2fcde5a93f4bbfa9ce79a9e750ef7ce3/panda-original/pages-scan-modules.gz","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6dbdcd2b336466e2e12b80eeab69e0ce83113b75/panda-original/pages-scan-modules.gz","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6dbdcd2b336466e2e12b80eeab69e0ce83113b75/panda-original/pages-scan-modules.gz","size":270844,"pack":{"path":"/__startup-packs/0e3f664d4eea7fcf6252ad11/","parts":6}},"motionViewport":{"path":"/__entries/panda-reference-viewport.gz","mirror":"/__entries/panda-reference-viewport.gz","size":308445,"digest":"ec52c137adc37c665c2049ad66dcfd3efb7c05502a9da5c2226ec0a90566e9d9","hedgeDelay":450,"preferred":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/__entries/panda-reference-viewport.gz","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e5d30b4028259524ba138ea7b2dfb4972a3fcb01/__entries/panda-reference-viewport.gz"},"pandaField":{"path":"/__entries/panda-field-photos.json?v=5cec78fc151d","digest":"5cec78fc151dd2f811e8c6c65d30e84a563b095c3d84ff11c50cf84173771728","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@4c847b16d655c02f4924d32f3a6c126ecc876d98/__entries/panda-field-photos.json","reserve":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@4c847b16d655c02f4924d32f3a6c126ecc876d98/__entries/panda-field-photos.json"},"reserve":"/__entries/panda-desktop-startup.gz","size":642228,"residentParts":["https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-desktop-resident-parts/0.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-desktop-resident-parts/1.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-desktop-resident-parts/2.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-desktop-resident-parts/3.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-desktop-resident-parts/4.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-desktop-resident-parts/5.bin"]},{"path":"/__entries/panda-mobile-startup.gz","digest":"eca708cacd1fd72c970f91b95d8749c1039e3ed0ef9232d9268a09956e193c62","preferred":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-mobile-startup.gz","recovery":true,"mobileReference":{"path":"/reference-sites/foreword-frames/player.js?v=pages-native-2","digest":"2cc3f479d31ac616a0c4e284d55077dc6ca90bd1342c0f9a1099a64e7d23243c","preferred":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@63fff4d1ec0b12c693201ddd3d3de6119ba52c18/reference-sites/foreword-frames/player.js","reserve":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@63fff4d1ec0b12c693201ddd3d3de6119ba52c18/reference-sites/foreword-frames/player.js"},"reserve":"/__entries/panda-mobile-startup.gz","size":1108500,"residentParts":["https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-mobile-resident-parts/0.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-mobile-resident-parts/1.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-mobile-resident-parts/2.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-mobile-resident-parts/3.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-mobile-resident-parts/4.bin","https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@6b92e25b7a4cfa231a7bb6aa6978cb5248c63c4d/__entries/panda-mobile-resident-parts/5.bin"]}];
   if(!archives)return;
@@ -170,7 +268,7 @@ if (/^\/projects\/pandaai\/?$/.test(location.pathname)) {
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/pandaai-bootstrap-be193b912748.js","integrity":"vhk7kSdIQjyZdhf/bswaYp/3ho0oWNPMfT2hh5hloHE=","mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9a6109d9097c3c1aac399767653f8bac4d0d877b/__entries/pandaai-bootstrap-be193b912748.js"};
+  const asset={"path":"/__entries/pandaai-bootstrap-898f248b6f35.js","integrity":"iY8ki281uKH/j1+TdJ2fwLPM/urB2p8nMZcn1HeE8TY=","mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@32b2ba640295482cec837dc135b759e5f69a63aa/__entries/pandaai-bootstrap-898f248b6f35.js"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }

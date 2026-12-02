@@ -36,6 +36,7 @@ export function warmPack(kind) {
   return promise;
 }
 export async function mountPresentation(canvas, kind, root) {
+  if (root.dataset.originalExhibitKind === 'foreword') return () => {};
   let disposed=false, frameRequest=0, timer=0, busy=false, visible=false, last=-1;
   let start=performance.now();
   let tick=()=>{};

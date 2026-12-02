@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<script>
+(async () => {
+  const locationForOriginal='/panda-live/index.html'+location.search;
+  try {
+    const markup=await parent.__portfolioPreparedV3Markup();
+    history.replaceState(history.state,'',locationForOriginal);
+    window.__pandaFullViewport={ready:false,setScale(){}};
+    document.open();
+    document.write(markup);
+    addEventListener('DOMContentLoaded',()=>{
+      window.__pandaFullViewport.ready=true;
+    },{once:true});
+    document.close();
+  } catch {
+    location.replace(locationForOriginal);
+  }
+})();
+</script>
+</html>
