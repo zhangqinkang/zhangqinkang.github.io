@@ -2,9 +2,9 @@
   if (!/^\/projects\/pandaai\/?$/.test(location.pathname) ||
       typeof DecompressionStream !== 'function' || window.__portfolioPandaFitPrewarm) return;
   window.__portfolioPandaFitPrewarm = true;
-  const payload = "/__entries/panda-fit-native-c21f76668c8e.gz";
-  const revision = "86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8";
-  const parts = ["/__entries/panda-fit-native-c21f76668c8e-0.bin","/__entries/panda-fit-native-c21f76668c8e-1.bin","/__entries/panda-fit-native-c21f76668c8e-2.bin"];
+  const payload = "/__entries/panda-fit-native-7cda9a371ba0.gz";
+  const revision = "4d8d445416cb3faa41b6ec81d66a39b48ed54b2b";
+  const parts = ["/__entries/panda-fit-native-7cda9a371ba0-0.bin","/__entries/panda-fit-native-7cda9a371ba0-1.bin","/__entries/panda-fit-native-7cda9a371ba0-2.bin"];
   const narrow = matchMedia('(max-width: 820px)').matches;
   const selector = '.panda-v3-showcase iframe[data-full-original-v3],.panda-v3-showcase iframe.panda-v3-live-frame';
   const observed = new WeakSet();
