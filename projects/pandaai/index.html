@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0a0a0a">
 <title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><body><script>(() => {
   const project = location.pathname.match(/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/)?.[1];
-  const authored = {"pandaai":{"mobile":"/__entries/project-opening/pandaai-mobile-be6220d8b772.gz","desktop":"/__entries/project-opening/pandaai-desktop-81ee9b9c1844.gz"}};
+  const authored = {"pandaai":{"mobile":"/__entries/project-opening/pandaai-mobile-2c8505270327.gz","desktop":"/__entries/project-opening/pandaai-desktop-e35bb559442a.gz"}};
   if (!project || !authored[project] || typeof DecompressionStream !== 'function') return;
   const mode = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
   const packed = authored[project][mode];
@@ -27,6 +27,13 @@ window.__portfolioMountProjectFirst = async () => {
   window.__portfolioOpeningPresentation ??= window.__portfolioFirstProjectMarkup;
   opening.innerHTML = window.__portfolioOpeningPresentation;
   const scene = opening.content.querySelector('[data-project-opening]');
+  const fontData = scene.querySelector('[data-project-opening-fonts]');
+  const fonts = fontData ? JSON.parse(fontData.textContent).map(([family, weight, unicodeRange, bytes]) =>
+    new FontFace(family, 'url(data:font/woff2;base64,' + bytes + ')', {weight, unicodeRange})) : [];
+  const typography = Promise.all(fonts.map(face=>face.load().catch(()=>null))).then(results=>{
+    window.__portfolioOpeningFonts = results.filter(Boolean);
+    for (const face of window.__portfolioOpeningFonts) document.fonts.add(face);
+  });
   const first = scene.querySelector('img.pixel-city');
   const cover = scene.querySelector('img.overview__entry-bg');
   const devices = [...scene.querySelectorAll('.jack-device-scene img,.taskboard-project-panel img')]
@@ -51,6 +58,8 @@ window.__portfolioMountProjectFirst = async () => {
     }
     if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
   }
+  await typography;
+  if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
   document.body.prepend(opening.content);
   let stopScene = () => {};
   if (first) {
@@ -429,7 +438,7 @@ if (/^\/projects\/pandaai\/?$/.test(location.pathname)) {
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/pandaai-bootstrap-361376053a5f.js","integrity":"NhN2BTpftuhsJsZspH+fZzQR8H9gTdyjFjm0hxDAQ28="};
+  const asset={"path":"/__entries/pandaai-bootstrap-33aacced770d.js","integrity":"M6rM7XcNuVMqy5Voz4TlmTMYhJMDxOiKc161n155Las="};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }

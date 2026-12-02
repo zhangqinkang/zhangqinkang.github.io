@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#0a0a0a">
 <title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><body><script>(() => {
   const project = location.pathname.match(/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/)?.[1];
-  const authored = {"taskboard":{"mobile":"/__entries/project-opening/taskboard-mobile-ae2c375b3ee3.gz","desktop":"/__entries/project-opening/taskboard-desktop-d4307d934352.gz"}};
+  const authored = {"taskboard":{"mobile":"/__entries/project-opening/taskboard-mobile-8babe1984b36.gz","desktop":"/__entries/project-opening/taskboard-desktop-ea17f5e1e526.gz"}};
   if (!project || !authored[project] || typeof DecompressionStream !== 'function') return;
   const mode = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
   const packed = authored[project][mode];
@@ -27,6 +27,13 @@ window.__portfolioMountProjectFirst = async () => {
   window.__portfolioOpeningPresentation ??= window.__portfolioFirstProjectMarkup;
   opening.innerHTML = window.__portfolioOpeningPresentation;
   const scene = opening.content.querySelector('[data-project-opening]');
+  const fontData = scene.querySelector('[data-project-opening-fonts]');
+  const fonts = fontData ? JSON.parse(fontData.textContent).map(([family, weight, unicodeRange, bytes]) =>
+    new FontFace(family, 'url(data:font/woff2;base64,' + bytes + ')', {weight, unicodeRange})) : [];
+  const typography = Promise.all(fonts.map(face=>face.load().catch(()=>null))).then(results=>{
+    window.__portfolioOpeningFonts = results.filter(Boolean);
+    for (const face of window.__portfolioOpeningFonts) document.fonts.add(face);
+  });
   const first = scene.querySelector('img.pixel-city');
   const cover = scene.querySelector('img.overview__entry-bg');
   const devices = [...scene.querySelectorAll('.jack-device-scene img,.taskboard-project-panel img')]
@@ -51,6 +58,8 @@ window.__portfolioMountProjectFirst = async () => {
     }
     if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
   }
+  await typography;
+  if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
   document.body.prepend(opening.content);
   let stopScene = () => {};
   if (first) {
@@ -214,7 +223,7 @@ else document.addEventListener('DOMContentLoaded',window.__portfolioMountProject
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/taskboard-bootstrap-63a5ba726821.js","integrity":"Y6W6cmghJYlv1N7A5cHSvijAtINHxme1Y8ZjX2IRYtI="};
+  const asset={"path":"/__entries/taskboard-bootstrap-df9943a6e8f2.js","integrity":"35lDpujyfNNTgM/a+uGMmKS5PwFPnLw5JMG411t4Rh4="};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
