@@ -87,7 +87,27 @@
       }
     });
     const embed=frame.dataset.fullOriginalV3==='mobile'?'source-mobile':'desktop';
-    frame.src='/__entries/panda-fit-prepared.html?embed='+embed+'&v=40';
+    const source='/panda-live/?embed='+embed+'&v=40';
+    originalDocument().then(markup=>{
+      if (!frame.isConnected || frame.contentDocument?.querySelector('.page-stack')) return;
+      const view=frame.contentWindow;
+      const doc=frame.contentDocument;
+      if (!view || !doc) return;
+      view.stop();
+      doc.open();
+      try {
+        view.history.replaceState(null,'',source);
+        view.__pandaFullViewport={ready:false,setScale(){}};
+        doc.write(markup);
+        view.addEventListener('DOMContentLoaded',()=>{
+          view.__pandaFullViewport.ready=true;
+        },{once:true});
+      } finally {
+        doc.close();
+      }
+    }).catch(()=>{
+      if (frame.isConnected) frame.src='/__entries/panda-fit-prepared.html?embed='+embed+'&v=40';
+    });
   }
 
   function scan(node) {
@@ -268,7 +288,7 @@ if (/^\/projects\/pandaai\/?$/.test(location.pathname)) {
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/pandaai-bootstrap-898f248b6f35.js","integrity":"iY8ki281uKH/j1+TdJ2fwLPM/urB2p8nMZcn1HeE8TY=","mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@32b2ba640295482cec837dc135b759e5f69a63aa/__entries/pandaai-bootstrap-898f248b6f35.js"};
+  const asset={"path":"/__entries/pandaai-bootstrap-ba3560b70f0e.js","integrity":"ujVgtw8OKv6naLMlCA8DQahkK9NzlOOGQ3ZvTISKj/c=","mirror":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@cd40cabcd3162aef6207bb93c385b96f7ccbffca/__entries/pandaai-bootstrap-ba3560b70f0e.js"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }

@@ -36,6 +36,7 @@
       .forEach(surface => states.get(surface)?.refresh?.());
   }).catch(()=>{});
   const states = new WeakMap();
+  const documents = new Map();
   const target = '.panda-proof-live-preview,.panda-reference-live-window';
   const css = document.createElement('style');
   css.textContent = `
@@ -103,6 +104,50 @@
     frame.dataset.authoredProof=state.proof;
     surface.dataset.portfolioProofFit='';
     fitProof(surface);
+    if (state.requestedFrame!==frame) {
+      state.requestedFrame=frame;
+      readProofDocument(source).then(markup=>{
+        if (!frame.isConnected || frame.getAttribute('src')!==source) return;
+        const doc=frame.contentDocument, view=frame.contentWindow;
+        if (!doc || !view || doc.body?.childElementCount) return;
+        view.stop();
+        doc.open();
+        try {
+          view.history.replaceState(null,'',source);
+          doc.write(markup);
+        } finally {
+          doc.close();
+        }
+        state.reconcile?.();
+      }).catch(()=>{});
+    }
+  }
+
+  function readProofDocument(source) {
+    if (documents.has(source)) return documents.get(source);
+    async function request(url,signal) {
+      const response=await fetch(url,{signal,credentials:'omit'});
+      if (!response.ok) throw new Error('Proof document unavailable');
+      const markup=await response.text();
+      if (!/<body[\s>]/i.test(markup)) throw new Error('Proof document invalid');
+      return markup;
+    }
+    const controller=new AbortController();
+    const options=[source];
+    if(location.hostname==='zhangqinkang.github.io'){
+      const path=new URL(source,location.href).pathname;
+      options.push('https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@58ec07aebb8bc1ea12317010844cb7ed1924f09b'+path);
+    }
+    const deadline=setTimeout(()=>controller.abort(),9000);
+    const ready=Promise.any(options.map(url=>request(url,controller.signal))).catch(error=>{
+      documents.delete(source);
+      throw error;
+    }).finally(()=>{
+      clearTimeout(deadline);
+      controller.abort();
+    });
+    documents.set(source,ready);
+    return ready;
   }
 
   function nativeVisible(surface,state) {
@@ -348,7 +393,7 @@
       loadRecording(state);
       prepareForeword.unobserve(entry.target);
     }
-  },{rootMargin:'5200px 100px'});
+  },{rootMargin:'13500px 100px'});
   function scan(root) {
     if (!(root instanceof Element)) return;
     if (root.matches(referenceMarkSelector)) root.src = referenceMark;

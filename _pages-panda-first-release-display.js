@@ -82,7 +82,27 @@
       }
     });
     const embed=frame.dataset.fullOriginalV3==='mobile'?'source-mobile':'desktop';
-    frame.src='/__entries/panda-fit-prepared.html?embed='+embed+'&v=40';
+    const source='/panda-live/?embed='+embed+'&v=40';
+    originalDocument().then(markup=>{
+      if (!frame.isConnected || frame.contentDocument?.querySelector('.page-stack')) return;
+      const view=frame.contentWindow;
+      const doc=frame.contentDocument;
+      if (!view || !doc) return;
+      view.stop();
+      doc.open();
+      try {
+        view.history.replaceState(null,'',source);
+        view.__pandaFullViewport={ready:false,setScale(){}};
+        doc.write(markup);
+        view.addEventListener('DOMContentLoaded',()=>{
+          view.__pandaFullViewport.ready=true;
+        },{once:true});
+      } finally {
+        doc.close();
+      }
+    }).catch(()=>{
+      if (frame.isConnected) frame.src='/__entries/panda-fit-prepared.html?embed='+embed+'&v=40';
+    });
   }
 
   function scan(node) {
