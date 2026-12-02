@@ -21,10 +21,26 @@ window.__portfolioMountProjectFirst = async () => {
   opening.innerHTML = window.__portfolioOpeningPresentation;
   const scene = opening.content.querySelector('[data-project-opening]');
   const first = scene.querySelector('img.pixel-city');
-  if(first) {
-    first.loading='eager';
-    first.decoding='sync';
-    await first.decode().catch(()=>{});
+  const cover = scene.querySelector('img.overview__entry-bg');
+  const devices = [...scene.querySelectorAll('.jack-device-scene img')].filter(image=>image.src.startsWith('data:'));
+  if (devices.length) {
+    await Promise.all(devices.map(image=>{
+      const decoded = new Image();
+      decoded.src = image.src;
+      return decoded.decode().catch(()=>{});
+    }));
+    if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
+  }
+  if (first || cover?.src.startsWith('data:')) {
+    if (first) {
+      first.loading='eager';
+      first.decoding='sync';
+      await first.decode().catch(()=>{});
+    } else {
+      const decoded = new Image();
+      decoded.src = cover.src;
+      await decoded.decode().catch(()=>{});
+    }
     if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
   }
   document.body.prepend(opening.content);
@@ -43,14 +59,6 @@ window.__portfolioMountProjectFirst = async () => {
   for (const video of scene.querySelectorAll('video[autoplay]')) {
     video.muted = true;
     video.play().catch(() => {});
-  }
-  if (location.pathname.startsWith('/projects/pandaai') && !window.__portfolioCoverContinuity &&
-      !document.querySelector('script[data-project-opening-motion]')) {
-    const motion = document.createElement('script');
-    motion.src = '/_pages-visual-starts.js?v=first-visible';
-    motion.dataset.projectOpeningMotion = '';
-    window.__portfolioOpeningUsedPandaMotion = true;
-    document.head.append(motion);
   }
   function dispose() {
     ready.disconnect();
