@@ -37,7 +37,6 @@
       position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;
       opacity:0;pointer-events:none;
     }
-    [data-original-exhibit-motion="starting"]>.panda-original-clip,
     [data-original-exhibit-motion="playing"]>.panda-original-clip{opacity:1}
     [data-original-exhibit-kind="foreword"] iframe{visibility:hidden!important}
     [data-original-exhibit-kind="foreword"]:not([data-original-exhibit-motion="playing"])>.panda-reference-poster {
@@ -49,8 +48,8 @@
       top:var(--panda-proof-top,0px)!important;
       transform:scale(var(--panda-proof-scale,1))!important;
     }
-    [data-portfolio-proof-frame="pending"]:has(iframe)>.panda-live-single-canvas {opacity:0!important}
-    [data-portfolio-proof-frame="pending"]:has(iframe)>.panda-live-single-poster {display:block!important;opacity:1!important}
+    [data-portfolio-proof-frame="pending"]>.panda-live-single-canvas {opacity:0!important}
+    [data-portfolio-proof-frame="pending"]>.panda-live-single-poster {display:block!important;opacity:1!important}
   `;
   document.head.append(css);
 
@@ -149,7 +148,7 @@
     surface.append(video);
     surface.dataset.originalExhibitKind=foreword?'foreword':proof;
     if (proof) surface.dataset.portfolioProofFrame='pending';
-    const state={video,clip,entry,original,visible:false,native:false,refresh,advanced:false};
+    const state={video,clip,entry,original,visible:false,native:false,refresh};
     states.set(surface,state);
     if (entry) video.addEventListener('loadedmetadata',()=> {video.currentTime=Math.min(entry,video.duration||entry);},{once:true});
     const onFirstFrame=()=>{
@@ -159,13 +158,12 @@
     };
     const releaseFirstFrame=()=>{
       if (!state.visible || state.native || video.seeking || video.readyState<2) return;
-      if (!foreword && !surface.dataset.originalExhibitMotion) surface.dataset.originalExhibitMotion='starting';
       if (video.paused) video.play().catch(()=>{});
     };
     state.releaseFirstFrame=releaseFirstFrame;
     video.addEventListener('loadeddata',releaseFirstFrame);
     video.addEventListener('seeked',releaseFirstFrame);
-    video.addEventListener('timeupdate',()=>{ if(video.currentTime>entry+.02){state.advanced=true;onFirstFrame();} });
+    video.addEventListener('timeupdate',()=>{if(video.currentTime>entry+.02)onFirstFrame();});
     video.addEventListener('playing',()=>{
       if (typeof video.requestVideoFrameCallback==='function') video.requestVideoFrameCallback(onFirstFrame);
       else onFirstFrame();
@@ -173,8 +171,10 @@
     const reconcile=()=>{
       const native=!foreword&&nativeVisible(surface);
       const frame=surface.querySelector('iframe');
-      if (frame && proof) {
+      if (proof && surface.dataset.portfolioProofFrame!==(native?'ready':'pending')) {
         surface.dataset.portfolioProofFrame=native?'ready':'pending';
+      }
+      if (frame && proof) {
         const doc=frame.contentDocument;
         if (doc && state.frameDocument!==doc) {
           state.frameDocument=doc;
@@ -186,8 +186,11 @@
       if (native) {
         delete surface.dataset.originalExhibitMotion;
         video.pause();
-        if(!state.backup)retireHedge(state);
-      } else if (state.visible) video.play().catch(()=>{});
+        clearTimeout(state.fallbackTimer);
+      } else if (state.visible) {
+        loadRecording(state);
+        if (video.src) video.play().catch(()=>{});
+      }
     };
     if (proof && !narrow) {
       surface.dataset.portfolioProofFit='';
@@ -206,37 +209,12 @@
     reconcile();
   }
 
-  function retireHedge(state) {
-    clearTimeout(state.timer);
-    state.timer=0;
-  }
-
-  function prepareBackup(state) {
-    if (state.timer || state.backup || state.native ||
-        location.hostname !== 'zhangqinkang.github.io') return;
-    state.timer=setTimeout(()=>{
-      state.timer=0;
-      if (!state.visible || state.native || state.advanced || state.video.readyState >= 2) return;
-      const path=state.original || new URL(state.clip,location.href).pathname;
-      const revision='14280b6ff56f25f566e41b834520bef7b4b0bde2';
-      state.backup=true;
-      const playFrom = url => {
-        if (state.entry) state.video.addEventListener('loadedmetadata',()=>{state.video.currentTime=state.entry;},{once:true});
-        if (state.video.parentElement) delete state.video.parentElement.dataset.originalExhibitMotion;
-        state.video.src=url;
-        if (state.visible) state.video.play().catch(()=>{});
-      };
-      state.video.addEventListener('error',()=>playFrom(state.clip),{once:true});
-      playFrom('https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@'+revision+path);
-    },state.original ? 4500 : 1200);
-  }
   const prepare=new IntersectionObserver(entries=>{
     for (const entry of entries) {
       if(!entry.isIntersecting) continue;
       const state=states.get(entry.target);
       if (!state || state.native) continue;
-      if(!state.video.src) state.video.src=state.clip;
-      state.video.preload='metadata';
+      if (narrow) loadRecording(state);
       prepare.unobserve(entry.target);
     }
   },{rootMargin:'950px 100px'});
@@ -246,27 +224,30 @@
       if(!state?.video) continue;
       state.visible=entry.isIntersecting;
       if (state.visible && !state.native) {
-        if (state.original) loadForeword(state);
-        else if (!state.video.src) state.video.src=state.clip;
+        if (state.original || narrow) loadRecording(state);
+        else if (!state.video.src && !state.loading) {
+          state.fallbackTimer=setTimeout(()=>{
+            if (state.visible && !state.native) loadRecording(state);
+          },450);
+        }
         state.releaseFirstFrame?.();
         if (state.video.src) state.video.play().catch(()=>{});
-        if (!state.original) prepareBackup(state);
       } else {
         state.video.pause();
-        if(!state.backup)retireHedge(state);
+        clearTimeout(state.fallbackTimer);
       }
     }
   },{threshold:.04});
-  function loadForeword(state) {
+  function loadRecording(state) {
     if (state.loading || state.video.src) return;
     const controller=new AbortController();
     state.transfer=controller;
     const read=async url=>{
       const response=await fetch(url,{signal:controller.signal,credentials:'omit'});
-      if (!response.ok) throw new Error('Foreword recording unavailable');
+      if (!response.ok) throw new Error('Exhibit recording unavailable');
       const bytes=await response.arrayBuffer();
       if (bytes.byteLength<100000 || new TextDecoder().decode(bytes.slice(4,8))!=='ftyp') {
-        throw new Error('Foreword recording is incomplete');
+        throw new Error('Exhibit recording is incomplete');
       }
       return {bytes,url};
     };
@@ -275,7 +256,7 @@
     const sources=[read(state.clip)];
     if (location.hostname === 'zhangqinkang.github.io') {
       const revision='14280b6ff56f25f566e41b834520bef7b4b0bde2';
-      const backup='https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@'+revision+state.original;
+      const backup='https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@'+revision+(state.original||state.clip);
       sources.push(new Promise(resolve=>{hedge=setTimeout(resolve,300);}).then(()=>read(backup)));
     }
     state.loading=Promise.any(sources).then(({bytes,url})=>{
@@ -283,9 +264,9 @@
       state.objectURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
       state.video.dataset.recording=new URL(url,location.href).pathname;
       state.video.src=state.objectURL;
-      if (state.visible) state.video.play().catch(()=>{});
+      if (state.visible && !state.native) state.video.play().catch(()=>{});
     }).catch(()=>{
-      if (state.video.isConnected) {
+      if (state.video.isConnected && !state.native) {
         state.video.src=state.clip;
         if (state.visible) state.video.play().catch(()=>{});
       }
@@ -301,7 +282,7 @@
       if(!entry.isIntersecting)continue;
       const state=states.get(entry.target);
       if(!state)continue;
-      loadForeword(state);
+      loadRecording(state);
       prepareForeword.unobserve(entry.target);
     }
   },{rootMargin:'5200px 100px'});
@@ -321,7 +302,7 @@
     for(const surface of document.querySelectorAll(target)){
       const state=states.get(surface);
       if (!state?.video) continue;
-      retireHedge(state);
+      clearTimeout(state.fallbackTimer);
       state.transfer?.abort();
       if (state.objectURL) URL.revokeObjectURL(state.objectURL);
     }
