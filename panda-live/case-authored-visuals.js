@@ -350,13 +350,23 @@
       }
       return {bytes,url};
     };
-    let hedge;
+    const hedges=[];
+    const delayed=(url,ms)=>new Promise(resolve=>{hedges.push(setTimeout(resolve,ms));}).then(()=>read(url));
     const deadline=setTimeout(()=>controller.abort(),17000);
     const sources=[read(state.clip)];
     if (location.hostname === 'zhangqinkang.github.io') {
-      const revision='14280b6ff56f25f566e41b834520bef7b4b0bde2';
-      const backup='https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@'+revision+(state.original||state.clip);
-      sources.push(new Promise(resolve=>{hedge=setTimeout(resolve,160);}).then(()=>read(backup)));
+      const github='/gh/zhangqinkang/zhangqinkang.github.io@';
+      const archive='14280b6ff56f25f566e41b834520bef7b4b0bde2';
+      if (state.original) {
+        const compact='5ee1db896d9988f792671a42fdb0e3074425c3ef';
+        const phoneRecording=state.clip.endsWith('-mobile.mp4');
+        const hosts=phoneRecording ? ['cdn','gcore'] : ['gcore','testingcf'];
+        const secondary=phoneRecording ? state.clip.replace('-mobile','-compact') : state.clip;
+        sources.push(read('https://'+hosts[0]+'.jsdelivr.net'+github+compact+state.clip));
+        sources.push(delayed('https://'+hosts[1]+'.jsdelivr.net'+github+compact+secondary,450));
+      }
+      const backup='https://gcore.jsdelivr.net'+github+archive+(state.original||state.clip);
+      sources.push(delayed(backup,state.original?1600:160));
     }
     state.loading=Promise.any(sources).then(({bytes,url})=>{
       if (!state.video.isConnected) return;
@@ -371,7 +381,7 @@
         if (state.visible) state.video.play().catch(()=>{});
       }
     }).finally(()=>{
-      clearTimeout(hedge);
+      hedges.forEach(timer=>clearTimeout(timer));
       clearTimeout(deadline);
       controller.abort();
       state.loading=null;
