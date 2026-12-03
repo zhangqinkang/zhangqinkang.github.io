@@ -14,8 +14,11 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   const mirrors = revision && location.hostname==='zhangqinkang.github.io' ?
     ['https://gcore.jsdelivr.net','https://fastly.jsdelivr.net'].map(host=>
       host+'/gh/zhangqinkang/zhangqinkang.github.io@'+revision+path) : [];
+  const handedOff = navigator.serviceWorker?.controller &&
+    path.startsWith('/__entries/live-parts/');
   const sources = mirrors.length
-    ? [mirrors[0], ...(index % 2 ? [direct,mirrors[1]] : [mirrors[1],direct])]
+    ? handedOff ? [direct,mirrors[0],mirrors[1]] :
+      [mirrors[0], ...(index % 2 ? [direct,mirrors[1]] : [mirrors[1],direct])]
     : [direct];
   const controllers = sources.map(()=>new AbortController());
   const stop = () => controllers.forEach(controller=>controller.abort());
@@ -28,7 +31,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
         timers.push(setTimeout(()=>{
           if (signal.aborted) { reject(signal.reason); return; }
           get(url,controllers[position]).then(resolve,reject);
-        },position*320));
+        },position*(handedOff ? 200 : 320)));
       })));
   } finally {
     timers.forEach(clearTimeout);
