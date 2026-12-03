@@ -87,10 +87,31 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
     } catch {}
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6800);
-    const response = Promise.all(archive.transportParts.map((path,index) =>
+    let hedge;
+    const verify = async bytes => {
+      const checksum = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      const hash = Array.from(checksum, byte => byte.toString(16).padStart(2, '0')).join('');
+      if (hash !== archive.digest) throw new Error('Portfolio startup archive changed');
+      return new Response(bytes);
+    };
+    const segments = Promise.all(archive.transportParts.map((path,index) =>
       window.__portfolioReadLivePart(path,index,controller.signal,archive.transportRevision)
-    )).then(bytes => new Response(new Blob(bytes))).catch(() => null)
-      .finally(() => clearTimeout(timeout));
+    )).then(parts => new Blob(parts).arrayBuffer()).then(verify);
+    const whole = new Promise(resolve => { hedge = setTimeout(resolve, 2300); }).then(async () => {
+      const revision = '35f5921987542246a43a2403194695b625e5d82d';
+      const mirror = 'https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@' + revision + archive.path;
+      const addresses = location.hostname === 'zhangqinkang.github.io' ? [archive.path, mirror] : [archive.path];
+      return Promise.any(addresses.map(async path => {
+        const file = await fetch(path, {signal:controller.signal,credentials:'omit',priority:'high'});
+        if (!file.ok) throw new Error('Portfolio startup archive unavailable');
+        return verify(await file.arrayBuffer());
+      }));
+    });
+    const response = Promise.any([segments, whole]).catch(() => null).finally(() => {
+      clearTimeout(timeout);
+      clearTimeout(hedge);
+      controller.abort();
+    });
     window.__portfolioLiveArchive = {path:archive.path,response};
     if (archive.previewImages) {
       window.__portfolioEntryPreviewImages = archive.previewImages.map(path => {
