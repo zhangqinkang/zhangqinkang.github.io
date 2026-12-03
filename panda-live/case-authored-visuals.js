@@ -180,7 +180,8 @@
     if (state.opening) {
       state.opening.preload = 'auto';
       setTimeout(() => recoverDocument(state), 1850);
-      const mirror = window.__portfolioPandaMirror?.(entry.opening);
+      const mirror = !window.__portfolioForewordOpening?.[state.key] &&
+        window.__portfolioPandaMirror?.(entry.opening);
       if (mirror) setTimeout(() => {
         const video = state.opening;
         if (!video || video.readyState >= 2) return;
@@ -271,7 +272,7 @@
       video.playsInline = true;
       video.loop = true;
       video.preload = 'none';
-      video.src = entry.opening;
+      video.src = window.__portfolioForewordOpening?.[key] || entry.opening;
       video.setAttribute('aria-hidden', 'true');
       video.addEventListener('playing', () => { video.dataset.playing = ''; }, {once:true});
       surface.append(video);
