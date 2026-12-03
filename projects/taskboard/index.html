@@ -4,8 +4,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
 <title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><script>
+window.__portfolioReadLivePart = async (path,index,signal,revision) => {
+  const get = async (url,controller) => {
+    const reply = await fetch(url,{priority:'high',credentials:'omit',signal:controller.signal});
+    if (!reply.ok) throw new Error('Startup part unavailable');
+    return reply.arrayBuffer();
+  };
+  const direct = new URL(path,location.origin).href;
+  const mirrors = revision && location.hostname==='zhangqinkang.github.io' ?
+    ['https://gcore.jsdelivr.net','https://fastly.jsdelivr.net'].map(host=>
+      host+'/gh/zhangqinkang/zhangqinkang.github.io@'+revision+path) : [];
+  const links = [direct,...mirrors];
+  const sources = links.map((_,offset)=>links[(index+offset+1)%links.length]);
+  const controllers = sources.map(()=>new AbortController());
+  const stop = () => controllers.forEach(controller=>controller.abort());
+  if (signal.aborted) throw signal.reason;
+  signal.addEventListener('abort',stop,{once:true});
+  const timers = [];
+  try {
+    return await Promise.any(sources.map((url,position)=>position===0 ? get(url,controllers[position]) :
+      new Promise((resolve,reject)=>{
+        timers.push(setTimeout(()=>{
+          if (signal.aborted) { reject(signal.reason); return; }
+          get(url,controllers[position]).then(resolve,reject);
+        },position*320));
+      })));
+  } finally {
+    timers.forEach(clearTimeout);
+    signal.removeEventListener('abort',stop);
+    stop();
+  }
+};
+</script><script>
 (() => {
-  const archives=[{"path":"/__entries/taskboard-desktop-startup.gz","digest":"c04a15ca72606c73b465683709172ecb01b726257d2975096d609f1c503aa8a1","preferred":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14280b6ff56f25f566e41b834520bef7b4b0bde2/__entries/taskboard-desktop-startup.gz","recovery":true,"reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@bd9dd6ad842af3644dacdd7787c1d0cf747bec06/__entries/taskboard-desktop-startup.gz","transportParts":["/__entries/live-parts/taskboard-desktop-c04a15ca7260-0.bin","/__entries/live-parts/taskboard-desktop-c04a15ca7260-1.bin","/__entries/live-parts/taskboard-desktop-c04a15ca7260-2.bin"]},{"path":"/__entries/taskboard-mobile-startup.gz","digest":"7a7d77b3618b3285cebf0b799b424356fe7dc85557c9aeb864309c4005704dea","preferred":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14280b6ff56f25f566e41b834520bef7b4b0bde2/__entries/taskboard-mobile-startup.gz","recovery":true,"reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@bd9dd6ad842af3644dacdd7787c1d0cf747bec06/__entries/taskboard-mobile-startup.gz","transportParts":["/__entries/live-parts/taskboard-mobile-7a7d77b3618b-0.bin","/__entries/live-parts/taskboard-mobile-7a7d77b3618b-1.bin","/__entries/live-parts/taskboard-mobile-7a7d77b3618b-2.bin"]}];
+  const archives=[{"path":"/__entries/taskboard-desktop-startup.gz","digest":"c04a15ca72606c73b465683709172ecb01b726257d2975096d609f1c503aa8a1","preferred":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14280b6ff56f25f566e41b834520bef7b4b0bde2/__entries/taskboard-desktop-startup.gz","recovery":true,"reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@bd9dd6ad842af3644dacdd7787c1d0cf747bec06/__entries/taskboard-desktop-startup.gz","transportParts":["/__entries/live-parts/taskboard-desktop-c04a15ca7260-0.bin","/__entries/live-parts/taskboard-desktop-c04a15ca7260-1.bin","/__entries/live-parts/taskboard-desktop-c04a15ca7260-2.bin"],"transportRevision":"46a7b4d1adf6176dbd0eee920d289a4131e64cf6"},{"path":"/__entries/taskboard-mobile-startup.gz","digest":"7a7d77b3618b3285cebf0b799b424356fe7dc85557c9aeb864309c4005704dea","preferred":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14280b6ff56f25f566e41b834520bef7b4b0bde2/__entries/taskboard-mobile-startup.gz","recovery":true,"reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@bd9dd6ad842af3644dacdd7787c1d0cf747bec06/__entries/taskboard-mobile-startup.gz","transportParts":["/__entries/live-parts/taskboard-mobile-7a7d77b3618b-0.bin","/__entries/live-parts/taskboard-mobile-7a7d77b3618b-1.bin","/__entries/live-parts/taskboard-mobile-7a7d77b3618b-2.bin"],"transportRevision":"46a7b4d1adf6176dbd0eee920d289a4131e64cf6"}];
   if(!archives)return;
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const archive=archives[mobile&&archives.length===2?1:0];
@@ -41,12 +73,10 @@
   if(archive.mobileReference)window.__portfolioEarlyPandaMobileReference=archive.mobileReference;
   if (archive.transportParts?.length) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4200);
-    const response = Promise.all(archive.transportParts.map(async path => {
-      const reply = await fetch(path, {priority:'high',signal:controller.signal});
-      if (!reply.ok) throw new Error('Startup part unavailable');
-      return reply.arrayBuffer();
-    })).then(bytes => new Response(new Blob(bytes))).catch(() => null)
+    const timeout = setTimeout(() => controller.abort(), 6800);
+    const response = Promise.all(archive.transportParts.map((path,index) =>
+      window.__portfolioReadLivePart(path,index,controller.signal,archive.transportRevision)
+    )).then(bytes => new Response(new Blob(bytes))).catch(() => null)
       .finally(() => clearTimeout(timeout));
     window.__portfolioLiveArchive = {path:archive.path,response};
     window.__portfolioEarlyWholeArchive = new Map(
@@ -108,7 +138,7 @@
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/taskboard-bootstrap-0c8dc29b53fb.js","integrity":"DI3Cm1P7Pjug7yXDG5yX5pXC37OsG2ibCqDx298agfc=","parts":["/__entries/live-parts/taskboard-entry-54753418e033-0.bin","/__entries/live-parts/taskboard-entry-54753418e033-1.bin"]};
+  const asset={"path":"/__entries/taskboard-bootstrap-0c8dc29b53fb.js","integrity":"DI3Cm1P7Pjug7yXDG5yX5pXC37OsG2ibCqDx298agfc=","parts":["/__entries/live-parts/taskboard-entry-54753418e033-0.bin","/__entries/live-parts/taskboard-entry-54753418e033-1.bin"],"transportRevision":"b32512c14bd09dbc5de6441b811ac0e67c4bd776"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
@@ -138,11 +168,7 @@
     return new TextDecoder().decode(bytes);
   };
   const loadParts = async () => {
-    const bytes = await Promise.all(asset.parts.map(async path => {
-      const reply = await fetch(path,{priority:'high',signal:guard.signal});
-      if (!reply.ok) throw new Error('Entry part unavailable');
-      return reply.arrayBuffer();
-    }));
+    const bytes = await Promise.all(asset.parts.map((path,index)=>window.__portfolioReadLivePart(path,index,guard.signal,asset.transportRevision)));
     const stream = new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'));
     return applyVerifiedBytes(await new Response(stream).arrayBuffer());
   };
