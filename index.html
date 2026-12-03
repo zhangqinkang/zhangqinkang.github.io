@@ -177,7 +177,9 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/home-bootstrap-7b7f723394e4.js","integrity":"e39yM5TkhT8VcliqBOFPTL3meCgoX5lWDGJrRDEjSAc=","parts":["/__entries/live-parts/home-entry-fda63bff2ac9-0.bin","/__entries/live-parts/home-entry-fda63bff2ac9-1.bin"],"transportRevision":"6dcde61077f3307bf82d350da41964740fd383af"};
+  const asset={"path":"/__entries/home-bootstrap-cb8d4dd243fa.js","integrity":"y41N0kP6Sf5/0g2cCs2B8FHhvttNYiqgAMR3As4WGSQ=","parts":["/__entries/live-parts/home-entry-60d7e1ebf365-0.bin","/__entries/live-parts/home-entry-60d7e1ebf365-1.bin"],"transportRevision":"e9dc33f5ef6825e2401adde1c0ef0e34e97b70c8","mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@59dcad31b11c9b273bc860dc0f73ccc0f727cdd5/__entries/home-bootstrap-cb8d4dd243fa.js","mobileVariant":{"path":"/__entries/home-mobile-bootstrap-7706369b3a0a.js","integrity":"dwY2mzoKTT5JaspKbItb9H3c+T9Di6tsPH9krN/d/kQ=","parts":["/__entries/live-parts/home-mobile-entry-69096706620f-0.bin","/__entries/live-parts/home-mobile-entry-69096706620f-1.bin","/__entries/live-parts/home-mobile-entry-69096706620f-2.bin"],"transportRevision":"e9dc33f5ef6825e2401adde1c0ef0e34e97b70c8","mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@59dcad31b11c9b273bc860dc0f73ccc0f727cdd5/__entries/home-mobile-bootstrap-7706369b3a0a.js"}};
+  if (/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)) Object.assign(asset, asset.mobileVariant);
+
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
       navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
@@ -237,7 +239,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let timer;
   if(location.hostname==='zhangqinkang.github.io'&&asset.mirror){
-    sources.push(new Promise(resolve=>{timer=setTimeout(resolve,700)}).then(()=>load(asset.mirror)));
+    sources.push(new Promise(resolve=>{timer=setTimeout(resolve,1700)}).then(()=>load(asset.mirror)));
   }
   Promise.any(sources).then(apply).catch(()=>{
     const script=document.createElement('script');
