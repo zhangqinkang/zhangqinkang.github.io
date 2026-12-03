@@ -2,7 +2,8 @@
   if (!/^\/projects\/pandaai\/?$/.test(location.pathname) || window.__portfolioPandaDirectV3) return;
   window.__portfolioPandaDirectV3 = true;
 
-  const original = "/panda-live/portfolio-v3-6633c7320f92.html";
+  const original = "/panda-live/portfolio-v3-1b5f5f772b76.html";
+  const checksum = "1b5f5f772b76ef6edce8869186656526e0892bf70b098f0f544ef2d29a2937fc";
   const selector = '.panda-v3-showcase iframe:is(.panda-v3-live-frame,[data-full-original-v3])';
   const observed = new WeakSet();
   const style = document.createElement('style');
@@ -38,6 +39,49 @@
     board.style.setProperty('--panda-fit-top', (screen.clientHeight - height * scale) * (mobile ? 1 : .5) + 'px');
   }
 
+  let recoveryDocument;
+  function loadRecoveryDocument() {
+    if (recoveryDocument) return recoveryDocument;
+    recoveryDocument = (async () => {
+      const response = await fetch(original + '?delivery=sample', {
+        priority:'high', signal:AbortSignal.timeout(6500)
+      });
+      if (!response.ok) throw new Error('Original V3 document unavailable');
+      const bytes = await response.arrayBuffer();
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+      const found = Array.from(digest,byte => byte.toString(16).padStart(2,'0')).join('');
+      if (found !== checksum) throw new Error('Incomplete V3 document');
+      return new TextDecoder().decode(bytes);
+    })();
+    return recoveryDocument;
+  }
+
+  function hasContent(frame) {
+    return Boolean(frame.contentDocument?.querySelector('.page-stack .hero'));
+  }
+
+  async function recover(frame, mode) {
+    if (!frame.isConnected || hasContent(frame)) return;
+    const address = original + '?embed=' + mode + '&v=40';
+    try {
+      const markup = await loadRecoveryDocument();
+      if (!frame.isConnected || hasContent(frame)) return;
+      const view = frame.contentWindow;
+      if (!view || !frame.contentDocument) return;
+      view.stop();
+      const doc = frame.contentDocument;
+      doc.open();
+      try {
+        view.history.replaceState(null, '', address);
+        doc.write(markup);
+      } finally {
+        doc.close();
+      }
+    } catch {
+      if (frame.isConnected && !hasContent(frame)) frame.src = address + '&retry=1';
+    }
+  }
+
   function prepare(frame) {
     if (observed.has(frame)) return;
     const screen = frame.closest('.panda-live-site-viewport');
@@ -47,7 +91,13 @@
     fit.observe(screen);
 
     const mode = screen.classList.contains('is-mobile') ? 'source-mobile' : 'desktop';
-    frame.src = original + '?embed=' + mode + '&v=40';
+    // Both modes reference the same HTTP resource. Their fragment selects
+    // the device layout before the archived styles or scripts are parsed.
+    const retry = setTimeout(() => recover(frame, mode), 2200);
+    frame.addEventListener('load', () => {
+      if (hasContent(frame)) clearTimeout(retry);
+    });
+    frame.src = original + '#' + mode;
   }
 
   function scan(node) {
