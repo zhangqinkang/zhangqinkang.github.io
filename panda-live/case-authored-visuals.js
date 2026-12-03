@@ -3,7 +3,7 @@
       window.__portfolioNativeExhibitDocument === document.documentElement) return;
   window.__portfolioNativeExhibitDocument = document.documentElement;
 
-  const delivery = {"motion":{"document":"/reference-sites/motionsites/portfolio-motion-b471a6975a2a.html","width":960,"height":600,"opening":"/reference-sites/foreword-frames/panda-motion-compact.mp4"},"electric":{"document":"/reference-sites/reactbits/electric-border/portfolio-electric-33b991707422.html","width":1440,"height":900,"opening":"/reference-sites/foreword-frames/panda-electric-compact.mp4"},"source-hero":{"document":"/reference-sites/21st/futuristic-hero/portfolio-source-hero-93e965534b81.html","width":1440,"height":900},"result-hero":{"document":"/panda-live/portfolio-result-hero-a64f7cc0254e.html?proof=hero&layout=authored","width":1440,"height":900},"source-gallery":{"document":"/reference-sites/21st/gallery4/portfolio-source-gallery-e8550b98d949.html","width":1440,"height":900},"result-gallery":{"document":"/panda-live/portfolio-result-gallery-70275eab2ec4.html?proof=persona-carousel&layout=authored","width":1440,"height":900},"source-stack":{"document":"/reference-sites/reactbits/component-preview/stack/portfolio-source-stack-756ea46903d8.html","width":1440,"height":900},"result-stack":{"document":"/panda-live/portfolio-result-stack-d63a4ec5b816.html?proof=scroll-stack&layout=authored","width":1440,"height":900},"source-loop":{"document":"/reference-sites/reactbits/component-preview/logo/portfolio-source-loop-800585b2e9d0.html","width":1440,"height":900},"result-loop":{"document":"/panda-live/portfolio-result-loop-0d8f53a49eed.html?proof=logo-loop&layout=authored","width":1440,"height":900}};
+  const delivery = {"motion":{"document":"/reference-sites/motionsites/portfolio-motion-b471a6975a2a.html","width":960,"height":600,"checksum":"b471a6975a2afd7975f320d2c1545683dafa1c50b829d4fec2a46aa4bb99ad75","opening":"/reference-sites/foreword-frames/panda-motion-compact.mp4"},"electric":{"document":"/reference-sites/reactbits/electric-border/portfolio-electric-33b991707422.html","width":1440,"height":900,"checksum":"33b991707422bf6a6b15d0486aa4c5179e14c51ba10fee8c950c31209bc71cbc","opening":"/reference-sites/foreword-frames/panda-electric-compact.mp4"},"source-hero":{"document":"/reference-sites/21st/futuristic-hero/portfolio-source-hero-93e965534b81.html","width":1440,"height":900,"checksum":"93e965534b818353f41e623703e136b7f974c6a6c206fb19ace901f276816ec8"},"result-hero":{"document":"/panda-live/portfolio-result-hero-a64f7cc0254e.html?proof=hero&layout=authored","width":1440,"height":900,"checksum":"a64f7cc0254ee2bb54b3ba9836b619f72ada57b106c0c7448441adabe0754a5f"},"source-gallery":{"document":"/reference-sites/21st/gallery4/portfolio-source-gallery-e8550b98d949.html","width":1440,"height":900,"checksum":"e8550b98d949bfeeda4b6beb7214660334584c55a2393303cfd1ddd34bf59a68"},"result-gallery":{"document":"/panda-live/portfolio-result-gallery-70275eab2ec4.html?proof=persona-carousel&layout=authored","width":1440,"height":900,"checksum":"70275eab2ec432220217acef8f07ff5148e809e77d29489911276efbedc44425"},"source-stack":{"document":"/reference-sites/reactbits/component-preview/stack/portfolio-source-stack-756ea46903d8.html","width":1440,"height":900,"checksum":"756ea46903d81e1a2315d76f8a481a922b08cb1b3499c355f7e88e8f8acbb95b"},"result-stack":{"document":"/panda-live/portfolio-result-stack-d63a4ec5b816.html?proof=scroll-stack&layout=authored","width":1440,"height":900,"checksum":"d63a4ec5b8160f6233970b4ab4a307a1d81418b165eec2e3418dbc9543535d5c"},"source-loop":{"document":"/reference-sites/reactbits/component-preview/logo/portfolio-source-loop-800585b2e9d0.html","width":1440,"height":900,"checksum":"800585b2e9d0dea98a66ab475931b13556de539afe5438d5fc808d64892f100b"},"result-loop":{"document":"/panda-live/portfolio-result-loop-0d8f53a49eed.html?proof=logo-loop&layout=authored","width":1440,"height":900,"checksum":"0d8f53a49eeda0fadd03c629a96273172e842c595db7df92a5e35c4deb26efe9"}};
   window.__portfolioStartCaseResources?.();
   const titles = {
     'MotionSites · Motion workflow': 'motion',
@@ -119,9 +119,13 @@
     activate(state);
   }
 
+  function hasDocument(state) {
+    return state.frame?.contentDocument?.documentElement?.dataset.pandaNativeDocument === state.key;
+  }
+
   function check(state) {
     const view = state.frame?.contentWindow;
-    if (view?.document.documentElement?.dataset.pandaNativeDocument !== state.key) return;
+    if (!view || !hasDocument(state)) return;
     const witness = content[state.key];
     if (!witness) {
       if (view.__portfolioReferenceReady) ready(state);
@@ -133,6 +137,28 @@
     if (node.tagName==='CANVAS' && Number(view.getComputedStyle(node).opacity)<.5) return;
     if (!node.getBoundingClientRect().width) return;
     ready(state);
+  }
+
+  async function recoverDocument(state) {
+    if (!state.surface.isConnected || hasDocument(state) || !window.__portfolioReadPandaDocument) return;
+    try {
+      const {entry, frame} = state;
+      const markup = await window.__portfolioReadPandaDocument(entry.document, entry.checksum);
+      if (!frame.isConnected || hasDocument(state)) return;
+      const view = frame.contentWindow, doc = frame.contentDocument;
+      if (!view || !doc) return;
+      view.stop();
+      doc.open();
+      try {
+        view.history.replaceState(null, '', entry.document);
+        doc.write(markup);
+      } finally {
+        doc.close();
+      }
+      activate(state);
+    } catch {
+      // The archived moving preview can keep playing while the original loads.
+    }
   }
 
   function mount(state) {
@@ -151,7 +177,17 @@
     state.frame = frame;
     state.board.append(frame);
     size(state);
-    if (state.opening) state.opening.preload = 'auto';
+    if (state.opening) {
+      state.opening.preload = 'auto';
+      setTimeout(() => recoverDocument(state), 1850);
+      const mirror = window.__portfolioPandaMirror?.(entry.opening);
+      if (mirror) setTimeout(() => {
+        const video = state.opening;
+        if (!video || video.readyState >= 2) return;
+        video.src = mirror;
+        activate(state);
+      }, 1900);
+    }
 
     const pending = setInterval(() => {
       if (!frame.isConnected || surface.dataset.pandaNativeStatus === 'ready') clearInterval(pending);
@@ -174,6 +210,12 @@
       if (!state) continue;
       state.visible=entry.isIntersecting;
       if (state.visible) mount(state);
+      if (state.visible && !state.opening && !state.recovery) {
+        state.recovery = setTimeout(() => {
+          state.recovery = null;
+          if (state.visible) recoverDocument(state);
+        }, 1850);
+      }
       if(state.visible)check(state);
       activate(state);
     }

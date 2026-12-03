@@ -4,6 +4,9 @@
 
   const original = "/panda-live/portfolio-v3-1b5f5f772b76.html";
   const checksum = "1b5f5f772b76ef6edce8869186656526e0892bf70b098f0f544ef2d29a2937fc";
+  const revision = "d19e97c53bcd785b16558e8aca1fc8071222ee13";
+  const mirror = host => 'https://' + host + '.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@' + revision;
+  const useMirrors = revision && location.hostname === 'zhangqinkang.github.io';
   const selector = '.panda-v3-showcase iframe:is(.panda-v3-live-frame,[data-full-original-v3])';
   const observed = new WeakSet();
   const style = document.createElement('style');
@@ -40,21 +43,32 @@
   }
 
   let recoveryDocument;
-  function loadRecoveryDocument() {
-    if (recoveryDocument) return recoveryDocument;
-    recoveryDocument = (async () => {
-      const response = await fetch(original + '?delivery=sample', {
-        priority:'high', signal:AbortSignal.timeout(6500)
-      });
+  window.__portfolioPandaMirror = path => useMirrors ? mirror('cdn') + path : null;
+  window.__portfolioReadPandaDocument = async (address, expected) => {
+    const origin = new URL(address, location.origin);
+    origin.searchParams.set('delivery', 'sample');
+    const sources = [origin.href];
+    if (useMirrors) {
+      for (const host of ['cdn','gcore']) sources.push(mirror(host) + origin.pathname);
+    }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    async function read(url) {
+      const response = await fetch(url, {priority:'high', signal:controller.signal});
       if (!response.ok) throw new Error('Original V3 document unavailable');
       const bytes = await response.arrayBuffer();
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       const found = Array.from(digest,byte => byte.toString(16).padStart(2,'0')).join('');
-      if (found !== checksum) throw new Error('Incomplete V3 document');
+      if (found !== expected) throw new Error('Incomplete document');
       return new TextDecoder().decode(bytes);
-    })();
-    return recoveryDocument;
-  }
+    }
+    try {
+      return await Promise.any(sources.map(read));
+    } finally {
+      clearTimeout(timeout);
+      controller.abort();
+    }
+  };
 
   function hasContent(frame) {
     return Boolean(frame.contentDocument?.querySelector('.page-stack .hero'));
@@ -64,7 +78,7 @@
     if (!frame.isConnected || hasContent(frame)) return;
     const address = original + '?embed=' + mode + '&v=40';
     try {
-      const markup = await loadRecoveryDocument();
+      const markup = await (recoveryDocument ??= window.__portfolioReadPandaDocument(original, checksum));
       if (!frame.isConnected || hasContent(frame)) return;
       const view = frame.contentWindow;
       if (!view || !frame.contentDocument) return;
