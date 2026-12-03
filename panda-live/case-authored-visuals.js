@@ -3,7 +3,7 @@
       window.__portfolioNativeExhibitDocument === document.documentElement) return;
   window.__portfolioNativeExhibitDocument = document.documentElement;
 
-  const delivery = {"motion":{"document":"/reference-sites/motionsites/portfolio-motion-99babd4e4ec4.html","width":960,"height":600,"opening":"/reference-sites/foreword-frames/panda-motion-compact.mp4"},"electric":{"document":"/reference-sites/reactbits/electric-border/portfolio-electric-bffc169d131a.html","width":1440,"height":900,"opening":"/reference-sites/foreword-frames/panda-electric-compact.mp4"},"source-hero":{"document":"/reference-sites/21st/futuristic-hero/portfolio-source-hero-93e965534b81.html","width":1440,"height":900},"result-hero":{"document":"/panda-live/portfolio-result-hero-a64f7cc0254e.html?proof=hero&layout=authored","width":1440,"height":900},"source-gallery":{"document":"/reference-sites/21st/gallery4/portfolio-source-gallery-e8550b98d949.html","width":1440,"height":900},"result-gallery":{"document":"/panda-live/portfolio-result-gallery-70275eab2ec4.html?proof=persona-carousel&layout=authored","width":1440,"height":900},"source-stack":{"document":"/reference-sites/reactbits/component-preview/stack/portfolio-source-stack-756ea46903d8.html","width":1440,"height":900},"result-stack":{"document":"/panda-live/portfolio-result-stack-d63a4ec5b816.html?proof=scroll-stack&layout=authored","width":1440,"height":900},"source-loop":{"document":"/reference-sites/reactbits/component-preview/logo/portfolio-source-loop-800585b2e9d0.html","width":1440,"height":900},"result-loop":{"document":"/panda-live/portfolio-result-loop-0d8f53a49eed.html?proof=logo-loop&layout=authored","width":1440,"height":900}};
+  const delivery = {"motion":{"document":"/reference-sites/motionsites/portfolio-motion-b471a6975a2a.html","width":960,"height":600,"opening":"/reference-sites/foreword-frames/panda-motion-compact.mp4"},"electric":{"document":"/reference-sites/reactbits/electric-border/portfolio-electric-33b991707422.html","width":1440,"height":900,"opening":"/reference-sites/foreword-frames/panda-electric-compact.mp4"},"source-hero":{"document":"/reference-sites/21st/futuristic-hero/portfolio-source-hero-93e965534b81.html","width":1440,"height":900},"result-hero":{"document":"/panda-live/portfolio-result-hero-a64f7cc0254e.html?proof=hero&layout=authored","width":1440,"height":900},"source-gallery":{"document":"/reference-sites/21st/gallery4/portfolio-source-gallery-e8550b98d949.html","width":1440,"height":900},"result-gallery":{"document":"/panda-live/portfolio-result-gallery-70275eab2ec4.html?proof=persona-carousel&layout=authored","width":1440,"height":900},"source-stack":{"document":"/reference-sites/reactbits/component-preview/stack/portfolio-source-stack-756ea46903d8.html","width":1440,"height":900},"result-stack":{"document":"/panda-live/portfolio-result-stack-d63a4ec5b816.html?proof=scroll-stack&layout=authored","width":1440,"height":900},"source-loop":{"document":"/reference-sites/reactbits/component-preview/logo/portfolio-source-loop-800585b2e9d0.html","width":1440,"height":900},"result-loop":{"document":"/panda-live/portfolio-result-loop-0d8f53a49eed.html?proof=logo-loop&layout=authored","width":1440,"height":900}};
   window.__portfolioStartCaseResources?.();
   const titles = {
     'MotionSites · Motion workflow': 'motion',
@@ -51,6 +51,9 @@
       pointer-events:none!important
     }
     [data-panda-native-exhibit] {touch-action:pan-y}
+    [data-panda-native-exhibit]::after {
+      content:"";position:absolute;inset:0;z-index:5;pointer-events:auto
+    }
     [data-panda-native-exhibit]>.panda-native-opening {
       position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
       pointer-events:none;visibility:hidden;z-index:3
@@ -66,6 +69,21 @@
     [data-panda-native-status="ready"]>.panda-live-single-poster {visibility:hidden!important}
   `;
   document.head.append(style);
+
+  // Preview animation has no independent user scroll. Keep the wheel on
+  // the portfolio even when an embedded renderer uses a scroll container.
+  addEventListener('wheel', event => {
+    if (!event.cancelable || event.ctrlKey || event.metaKey || !event.deltaY ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
+        !(event.target instanceof Element) || !event.target.closest(selector)) return;
+    const scale = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? innerHeight : 1;
+    const position = scrollY + event.deltaY * scale;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (window.__portfolioScrollTo) window.__portfolioScrollTo(position);
+    else document.scrollingElement.scrollTop = position;
+  }, {capture:true, passive:false});
 
   function size(state) {
     const {surface,holder,entry} = state;
@@ -191,6 +209,7 @@
     if (!entry) return;
     const holder=document.createElement('div');
     holder.className='panda-native-renderer';
+    surface.setAttribute('data-lenis-prevent-wheel', '');
     surface.dataset.pandaNativeExhibit=key;
     surface.dataset.pandaNativeStatus='preparing';
     surface.append(holder);
