@@ -3,7 +3,7 @@
       window.__portfolioNativeExhibitDocument === document.documentElement) return;
   window.__portfolioNativeExhibitDocument = document.documentElement;
 
-  const delivery = {"motion":{"path":"/__entries/panda-native-foreword-motion-7b925f5ccb1d.gz","checksum":"7b925f5ccb1d4d2edb63c5b965a5c491f545cf81d75dbb26f42455f94a3882f4","size":135573,"source":"/reference-sites/motionsites/dark-preview.html","width":960,"height":600,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"electric":{"path":"/__entries/panda-native-foreword-electric-081d5bf11e7e.gz","checksum":"081d5bf11e7e6b75b51d70be687145a009ef084e8179c8f24d04ff0d7db80a6b","size":268393,"source":"/reference-sites/reactbits/electric-border/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"source-hero":{"path":"/__entries/panda-native-proof-1-3e540adb9414.gz","checksum":"3e540adb94140d0685af96cdbc7ffc81fc76a8eb2cf2ded6460df2daea16b66f","size":614623,"source":"/reference-sites/21st/futuristic-hero/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"result-hero":{"path":"/__entries/panda-native-proof-1-3e540adb9414.gz","checksum":"3e540adb94140d0685af96cdbc7ffc81fc76a8eb2cf2ded6460df2daea16b66f","size":614623,"source":"/panda-live/proof-hero.html?proof=hero&layout=authored","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"source-gallery":{"path":"/__entries/panda-native-proof-2-3e353cdba896.gz","checksum":"3e353cdba896207eb5cd0d744de82880af211c0cf197dd9a8ed7fc068897bd1e","size":128197,"source":"/reference-sites/21st/gallery4/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"testingcf"},"result-gallery":{"path":"/__entries/panda-native-proof-2-3e353cdba896.gz","checksum":"3e353cdba896207eb5cd0d744de82880af211c0cf197dd9a8ed7fc068897bd1e","size":128197,"source":"/panda-live/proof-persona-carousel.html?proof=persona-carousel&layout=authored","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"testingcf"},"source-stack":{"path":"/__entries/panda-native-proof-3-df3905fc328d.gz","checksum":"df3905fc328dcca61aa6464623677568ace46beedfd2cf9b0d9c67356fb1af05","size":213524,"source":"/reference-sites/reactbits/component-preview/stack/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"result-stack":{"path":"/__entries/panda-native-proof-3-df3905fc328d.gz","checksum":"df3905fc328dcca61aa6464623677568ace46beedfd2cf9b0d9c67356fb1af05","size":213524,"source":"/panda-live/proof-scroll-stack.html?proof=scroll-stack&layout=authored","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"source-loop":{"path":"/__entries/panda-native-proof-4-6083b24dd847.gz","checksum":"6083b24dd8476e40481e886653780d3943f36b5cc8611b4ef07f75a10a6f5f42","size":656711,"source":"/reference-sites/reactbits/component-preview/logo/index.html","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"},"result-loop":{"path":"/__entries/panda-native-proof-4-6083b24dd847.gz","checksum":"6083b24dd8476e40481e886653780d3943f36b5cc8611b4ef07f75a10a6f5f42","size":656711,"source":"/panda-live/proof-logo-loop.html?proof=logo-loop&layout=authored","width":1440,"height":900,"revision":"86a0fefdbb80b3ec5305d51c4ac7477c7929f9d8","host":"gcore"}};
+  const delivery = {"motion":{"document":"/reference-sites/motionsites/portfolio-motion-99babd4e4ec4.html","width":960,"height":600,"opening":"/reference-sites/foreword-frames/panda-motion-compact.mp4"},"electric":{"document":"/reference-sites/reactbits/electric-border/portfolio-electric-bffc169d131a.html","width":1440,"height":900,"opening":"/reference-sites/foreword-frames/panda-electric-compact.mp4"},"source-hero":{"document":"/reference-sites/21st/futuristic-hero/portfolio-source-hero-93e965534b81.html","width":1440,"height":900},"result-hero":{"document":"/panda-live/portfolio-result-hero-a64f7cc0254e.html?proof=hero&layout=authored","width":1440,"height":900},"source-gallery":{"document":"/reference-sites/21st/gallery4/portfolio-source-gallery-e8550b98d949.html","width":1440,"height":900},"result-gallery":{"document":"/panda-live/portfolio-result-gallery-70275eab2ec4.html?proof=persona-carousel&layout=authored","width":1440,"height":900},"source-stack":{"document":"/reference-sites/reactbits/component-preview/stack/portfolio-source-stack-756ea46903d8.html","width":1440,"height":900},"result-stack":{"document":"/panda-live/portfolio-result-stack-d63a4ec5b816.html?proof=scroll-stack&layout=authored","width":1440,"height":900},"source-loop":{"document":"/reference-sites/reactbits/component-preview/logo/portfolio-source-loop-800585b2e9d0.html","width":1440,"height":900},"result-loop":{"document":"/panda-live/portfolio-result-loop-0d8f53a49eed.html?proof=logo-loop&layout=authored","width":1440,"height":900}};
   window.__portfolioStartCaseResources?.();
   const titles = {
     'MotionSites · Motion workflow': 'motion',
@@ -29,7 +29,6 @@
   };
   const selector = '.panda-proof-live-preview,.panda-reference-live-window';
   const states = new Map();
-  const packages = new Map();
   const style = document.createElement('style');
   style.textContent = `
     [data-panda-native-exhibit] {position:relative}
@@ -44,8 +43,22 @@
     }
     .panda-native-exhibit-board>iframe {
       display:block!important;position:absolute!important;inset:0!important;
+      pointer-events:none!important;
       width:100%!important;height:100%!important;transform:none!important;
       opacity:1!important;visibility:inherit!important;border:0!important;zoom:1!important;
+    }
+    .panda-reference-live-window iframe,.panda-proof-live-preview iframe {
+      pointer-events:none!important
+    }
+    [data-panda-native-exhibit] {touch-action:pan-y}
+    [data-panda-native-exhibit]>.panda-native-opening {
+      position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+      pointer-events:none;visibility:hidden;z-index:3
+    }
+    [data-panda-native-status="preparing"]>.panda-native-opening[data-playing] {visibility:visible}
+    [data-panda-native-status="preparing"]>.panda-reference-poster,
+    [data-panda-native-status="preparing"]>.panda-live-single-poster {
+      display:block!important;opacity:1!important;visibility:visible!important
     }
     [data-panda-native-status="ready"]>.panda-native-renderer {visibility:visible}
     [data-panda-native-status="ready"]>canvas,
@@ -53,66 +66,6 @@
     [data-panda-native-status="ready"]>.panda-live-single-poster {visibility:hidden!important}
   `;
   document.head.append(style);
-
-  async function readPackage(entry) {
-    if (packages.has(entry.path)) return packages.get(entry.path);
-    const result = (async () => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
-      const urls = [entry.path];
-      if (location.hostname === 'zhangqinkang.github.io' && entry.revision) {
-        const path = '/gh/zhangqinkang/zhangqinkang.github.io@'+entry.revision+entry.path;
-        urls.push('https://'+entry.host+'.jsdelivr.net'+path, 'https://cdn.jsdelivr.net'+path);
-      }
-      async function open(url) {
-        const response = await fetch(url, {signal:controller.signal, credentials:'omit'});
-        if (!response.ok) throw new Error('Original reference package unavailable');
-        const bytes = await response.arrayBuffer();
-        if (bytes.byteLength !== entry.size) throw new Error('Incomplete reference package');
-        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))]
-          .map(value=>value.toString(16).padStart(2,'0')).join('');
-        if (hash !== entry.checksum) throw new Error('Reference package checksum did not match');
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-        return new Response(stream).json();
-      }
-      try {
-        return await Promise.any([...new Set(urls)].map(open));
-      } finally {
-        clearTimeout(timer);
-        controller.abort();
-      }
-    })().catch(error => {
-      packages.delete(entry.path);
-      throw error;
-    });
-    packages.set(entry.path,result);
-    return result;
-  }
-
-  function installScanArchive(modules) {
-    if (!modules || window.__portfolioExhibitScan) return;
-    const urls = new Map();
-    function moduleURL(path) {
-      if (urls.has(path)) return urls.get(path);
-      const source = modules[path];
-      if (typeof source !== 'string') throw new Error('Original scan module unavailable');
-      const address = new URL(path,location.origin);
-      let program = source.replace(/(\b(?:from|import)\s*)(["'])(\.\/[^"']+)\2/g,
-        (_,prefix,quote,relative)=>prefix+quote+moduleURL(new URL(relative,address).pathname)+quote);
-      if (path === '/panda-original/scanning-hero.js') {
-        const clock = 'let startedAt = performance.now()';
-        program = program.replace(clock,clock+
-          "\n  canvas.addEventListener('portfolio-proof-enter',()=>{startedAt=performance.now()-440});");
-      }
-      const url = URL.createObjectURL(new Blob([program],{type:'text/javascript'}));
-      urls.set(path,url);
-      return url;
-    }
-    window.__portfolioExhibitScan = moduleURL('/panda-original/scanning-hero.js');
-    addEventListener('pagehide',event=>{
-      if(!event.persisted)urls.forEach(url=>URL.revokeObjectURL(url));
-    },{once:true});
-  }
 
   function size(state) {
     const {surface,holder,entry} = state;
@@ -125,6 +78,10 @@
 
   function activate(state) {
     const view = state.frame?.contentWindow;
+    if (state.opening && state.surface.dataset.pandaNativeStatus !== 'ready') {
+      if (state.visible) state.opening.play().catch(() => {});
+      else state.opening.pause();
+    }
     if (!view) return;
     for (const type of ['portfolio-preview-active','portfolio-preview-visible','portfolio-preview-enter']) {
       view.postMessage({type,active:state.visible},location.origin);
@@ -139,16 +96,17 @@
     state.surface.dataset.pandaNativeStatus='ready';
     state.surface.dataset.portfolioProofFrame='ready';
     state.surface.querySelector(':scope > canvas')?.__pandaDispose?.();
+    state.opening?.remove();
+    state.opening = null;
     activate(state);
   }
 
   function check(state) {
     const view = state.frame?.contentWindow;
-    if (!view || view.__portfolioNativeExhibit !== state.key) return;
+    if (view?.document.documentElement?.dataset.pandaNativeDocument !== state.key) return;
     const witness = content[state.key];
     if (!witness) {
-      const nested = view.document.querySelector('iframe')?.contentWindow;
-      if (view.__portfolioReferenceReady || (state.key==='motion' && nested?.__portfolioReferenceReady)) ready(state);
+      if (view.__portfolioReferenceReady) ready(state);
       return;
     }
     const node = view.document.querySelector(witness);
@@ -160,78 +118,58 @@
   }
 
   function mount(state) {
-    if (!state.markup || !state.near || state.frame || !state.surface.isConnected) return;
-    const {entry,surface} = state;
+    if (state.frame || !state.surface.isConnected) return;
+    const {entry, surface} = state;
     const frame = document.createElement('iframe');
-    frame.width=entry.width;frame.height=entry.height;frame.tabIndex=-1;
-    frame.title=state.title;
+    frame.width = entry.width;
+    frame.height = entry.height;
+    frame.tabIndex = -1;
+    frame.title = state.title;
+    frame.src = entry.document;
+    frame.addEventListener('load', () => {
+      check(state);
+      activate(state);
+    });
+    state.frame = frame;
     state.board.append(frame);
-    state.frame=frame;
     size(state);
+    if (state.opening) state.opening.preload = 'auto';
 
-    const view=frame.contentWindow, doc=frame.contentDocument;
-    doc.open();
-    try {
-      view.history.replaceState(null,'',entry.source);
-      view.__portfolioNativeExhibit=state.key;
-      doc.write(state.markup);
-    } finally {
-      doc.close();
-    }
-    activate(state);
-    const loaded=()=>check(state);
-    doc.addEventListener('load',loaded,true);
-    const pending=setInterval(()=>{
-      if(!frame.isConnected || surface.dataset.pandaNativeStatus==='ready') clearInterval(pending);
-      else check(state);
-    },80);
-    loaded();
+    const pending = setInterval(() => {
+      if (!frame.isConnected || surface.dataset.pandaNativeStatus === 'ready') clearInterval(pending);
+      else if (state.visible || state.near) check(state);
+    }, 100);
+    setTimeout(() => clearInterval(pending), 20000);
   }
 
-  function preload(state) {
-    if (state.markup || state.waiting) return;
-    state.waiting = readPackage(state.entry).then(markups => {
-      installScanArchive(markups.scanner);
-      state.markup = markups[state.key];
-      mount(state);
-    }).catch(()=>{
-      if (state.visible) setTimeout(()=>preload(state),500);
-    }).finally(()=>{state.waiting=null;});
-  }
-
-  function warm(entries, observer) {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const state=states.get(entry.target);
-      if (state) preload(state);
-      observer.unobserve(entry.target);
-    }
-  }
-  const early = new IntersectionObserver(warm,{rootMargin:'7600px 0px'});
-  const earlyForeword = new IntersectionObserver(warm,{rootMargin:'13500px 0px'});
   const approaching = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      const state=states.get(entry.target);
+      const state = states.get(entry.target);
       if (!state) continue;
-      state.near=entry.isIntersecting;
-      if (state.near) {
-        preload(state);
-        mount(state);
-      }
+      state.near = entry.isIntersecting;
+      if (state.near) mount(state);
     }
-  },{rootMargin:'1450px 0px'});
+  }, {rootMargin:'4350px 0px'});
   const visible = new IntersectionObserver(entries => {
     for (const entry of entries) {
       const state=states.get(entry.target);
       if (!state) continue;
       state.visible=entry.isIntersecting;
-      if(state.visible && !state.markup)preload(state);
+      if (state.visible) mount(state);
       if(state.visible)check(state);
       activate(state);
     }
   },{threshold:.04});
   const resize=new ResizeObserver(entries=>{
     entries.forEach(({target})=>{const state=states.get(target);if(state)size(state);});
+  });
+
+  addEventListener('message', event => {
+    if (event.origin !== location.origin ||
+        !['portfolio-reference-ready', 'portfolio-proof-ready'].includes(event.data?.type)) return;
+    for (const state of states.values()) {
+      if (state.frame?.contentWindow === event.source) check(state);
+    }
   });
 
   // End archived alternate renderers before they start their playback clocks.
@@ -264,7 +202,20 @@
     const state={key,title,entry,holder,board,surface};
     states.set(surface,state);
     retire(surface,holder);
-    (content[key] ? early : earlyForeword).observe(surface);
+    if (entry.opening) {
+      const video = document.createElement('video');
+      video.className = 'panda-native-opening';
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.loop = true;
+      video.preload = 'none';
+      video.src = entry.opening;
+      video.setAttribute('aria-hidden', 'true');
+      video.addEventListener('playing', () => { video.dataset.playing = ''; }, {once:true});
+      surface.append(video);
+      state.opening = video;
+    }
     approaching.observe(surface);
     visible.observe(surface);
     resize.observe(surface);
@@ -274,8 +225,6 @@
     if (records.some(record=>record.removedNodes.length)) {
       for (const surface of states.keys()) {
         if (surface.isConnected) continue;
-        early.unobserve(surface);
-        earlyForeword.unobserve(surface);
         approaching.unobserve(surface);
         visible.unobserve(surface);
         resize.unobserve(surface);
@@ -305,6 +254,7 @@
   const frames = new Map();
   const photo = document.createElement('style');
   photo.textContent = `
+    ${selector}:not([data-v3-content-ready])>.panda-live-loading-poster {visibility:visible!important;opacity:1!important}
     ${selector}[data-v3-content-ready]>.panda-live-loading-poster {visibility:hidden!important;opacity:0!important}
   `;
   document.head.append(photo);
@@ -359,6 +309,7 @@
         state.document?.removeEventListener('load',schedule,true);
         state.resize?.disconnect();
         state.stack=null;
+        state.extent=undefined;
         state.document=doc;
         doc.addEventListener('load',schedule,true);
         doc.addEventListener('scroll',schedule,{passive:true,capture:true});
@@ -396,8 +347,22 @@
         doc.querySelectorAll('.page-stack > section').length>=8 &&
         (frame.contentWindow?.__pandaFullViewport?.ready || doc.readyState!=='loading');
       screen.toggleAttribute('data-v3-content-ready',live);
-      if (live) screen.dataset.v3Renderer='live-document';
-      else delete screen.dataset.v3Renderer;
+      if (live) {
+        screen.dataset.v3Renderer='live-document';
+        const root=doc.scrollingElement;
+        const extent=root.scrollHeight-root.clientHeight;
+        if (state.extent!==extent) {
+          state.extent=extent;
+          window.dispatchEvent(new CustomEvent('tqx-live-frame-resize',{detail:doc}));
+        }
+        const phase=screen.closest('.panda-v3-showcase')?.dataset.scrollPhase;
+        const remaining=extent-root.scrollTop;
+        // The sticky controller may have measured before the footer fonts
+        // settled. Reconcile its end boundary with the actual document end.
+        if ((phase==='bottom-boundary'||phase==='bottom-ready') && remaining>0 && remaining<=32) {
+          root.scrollTop=extent;
+        }
+      } else delete screen.dataset.v3Renderer;
     }
   }
 
