@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
 <title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><script>
-window.__portfolioReadLivePart = async (path,index,signal,revision) => {
+window.__portfolioReadLivePart = async (path,index,signal,revision,priority='high') => {
   const get = async (url,controller) => {
-    const reply = await fetch(url,{priority:'high',credentials:'omit',signal:controller.signal});
+    const reply = await fetch(url,{priority,credentials:'omit',signal:controller.signal});
     if (!reply.ok) throw new Error('Startup part unavailable');
     return reply.arrayBuffer();
   };
@@ -14,8 +14,9 @@ window.__portfolioReadLivePart = async (path,index,signal,revision) => {
   const mirrors = revision && location.hostname==='zhangqinkang.github.io' ?
     ['https://gcore.jsdelivr.net','https://fastly.jsdelivr.net'].map(host=>
       host+'/gh/zhangqinkang/zhangqinkang.github.io@'+revision+path) : [];
-  const links = [direct,...mirrors];
-  const sources = links.map((_,offset)=>links[(index+offset+1)%links.length]);
+  const sources = mirrors.length
+    ? [mirrors[0], ...(index % 2 ? [direct,mirrors[1]] : [mirrors[1],direct])]
+    : [direct];
   const controllers = sources.map(()=>new AbortController());
   const stop = () => controllers.forEach(controller=>controller.abort());
   if (signal.aborted) throw signal.reason;
@@ -72,6 +73,12 @@ window.__portfolioReadLivePart = async (path,index,signal,revision) => {
   if(archive.motionViewport)window.__portfolioEarlyMotionViewport=archive.motionViewport;
   if(archive.mobileReference)window.__portfolioEarlyPandaMobileReference=archive.mobileReference;
   if (archive.transportParts?.length) {
+    try {
+      const prepared = sessionStorage.getItem('portfolio-prepared-project:' + archive.path);
+      const home = archive.path.startsWith('/__entries/home-') &&
+        sessionStorage.getItem('portfolio-home-startup-bytes');
+      if ((prepared || home)?.startsWith(archive.digest + ':')) return;
+    } catch {}
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6800);
     const response = Promise.all(archive.transportParts.map((path,index) =>
@@ -164,7 +171,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision) => {
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/home-bootstrap-848dc88b92cc.js","integrity":"hI3Ii5LMFSJBzt2Wfxne6HZTOKM3MQYfrG5+/sQJmJo=","parts":["/__entries/live-parts/home-entry-8071f0b486eb-0.bin","/__entries/live-parts/home-entry-8071f0b486eb-1.bin"],"transportRevision":"498af4abae25bc5357d7064f401bf30b8383c4aa"};
+  const asset={"path":"/__entries/home-bootstrap-2b523d1f8124.js","integrity":"K1I9H4Ekzsv1XLWLFfzKT28yc4ncX9ZfRewdO6uZNrU=","parts":["/__entries/live-parts/home-entry-4a25d6afe9e2-0.bin","/__entries/live-parts/home-entry-4a25d6afe9e2-1.bin"],"transportRevision":"93e124dd7940e46f8df7a8d328325a98901b7f82"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     addEventListener('DOMContentLoaded',()=>requestAnimationFrame(()=>{
       navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
@@ -197,14 +204,31 @@ window.__portfolioReadLivePart = async (path,index,signal,revision) => {
   };
   const loadParts = async () => {
     const bytes = await Promise.all(asset.parts.map((path,index)=>window.__portfolioReadLivePart(path,index,guard.signal,asset.transportRevision)));
-    const stream = new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'));
+    return unpackBoot(new Blob(bytes));
+  };
+  const unpackBoot = async blob => {
+    const stream = blob.stream().pipeThrough(new DecompressionStream('gzip'));
     return applyVerifiedBytes(await new Response(stream).arrayBuffer());
   };
   const usesParts = asset.parts && typeof DecompressionStream === 'function';
   let whole;
-  const sources = usesParts ? [loadParts(), new Promise(resolve=>{
+  const network = () => usesParts ? Promise.any([loadParts(), new Promise(resolve=>{
     whole = setTimeout(resolve,450);
-  }).then(()=>load(asset.path))] : [load(asset.path)];
+  }).then(()=>load(asset.path))]) : load(asset.path);
+  const key = 'portfolio-live-boot:' + location.pathname;
+  const preparedBoot = async () => {
+    const saved = sessionStorage.getItem(key);
+    if (!saved?.startsWith(asset.path + ':')) throw new Error('No prepared project entry');
+    const encoded = saved.slice(asset.path.length + 1);
+    const bytes = Uint8Array.fromBase64?.(encoded) ?? Uint8Array.from(atob(encoded), value=>value.charCodeAt(0));
+    try {
+      return await unpackBoot(new Blob([bytes]));
+    } catch (error) {
+      sessionStorage.removeItem(key);
+      throw error;
+    }
+  };
+  const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let timer;
   if(location.hostname==='zhangqinkang.github.io'&&asset.mirror){
     sources.push(new Promise(resolve=>{timer=setTimeout(resolve,700)}).then(()=>load(asset.mirror)));
