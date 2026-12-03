@@ -3,9 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><link rel="preload" as="fetch" href="/__entries/tqx-bootstrap-7ea1ce797c52.js" crossorigin="use-credentials" fetchpriority="high"><script>
+<title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><script>
 (() => {
-  const archives=[{"path":"/__entries/tqx-startup.gz","digest":"334ccd989b125a904ec6d20101a43dce6a9ab962aa70a26d4e9231f132527b57","preferred":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14280b6ff56f25f566e41b834520bef7b4b0bde2/__entries/tqx-startup.gz","recovery":true,"artwork":"/__entries/tqx-scroll-posters.json?v=86aba67c9110","scrollArtwork":{"path":"/__entries/tqx-scroll-posters.json?v=86aba67c9110","digest":"86aba67c9110eb0965c44eee0a731252825b667c9227f0f3038b23cd0d56a04e","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json"},"reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@bd9dd6ad842af3644dacdd7787c1d0cf747bec06/__entries/tqx-startup.gz"}];
+  const archives=[{"path":"/__entries/tqx-startup.gz","digest":"334ccd989b125a904ec6d20101a43dce6a9ab962aa70a26d4e9231f132527b57","preferred":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14280b6ff56f25f566e41b834520bef7b4b0bde2/__entries/tqx-startup.gz","recovery":true,"artwork":"/__entries/tqx-scroll-posters.json?v=86aba67c9110","scrollArtwork":{"path":"/__entries/tqx-scroll-posters.json?v=86aba67c9110","digest":"86aba67c9110eb0965c44eee0a731252825b667c9227f0f3038b23cd0d56a04e","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json"},"reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@bd9dd6ad842af3644dacdd7787c1d0cf747bec06/__entries/tqx-startup.gz","transportParts":["/__entries/live-parts/tqx-334ccd989b12-0.bin","/__entries/live-parts/tqx-334ccd989b12-1.bin","/__entries/live-parts/tqx-334ccd989b12-2.bin","/__entries/live-parts/tqx-334ccd989b12-3.bin","/__entries/live-parts/tqx-334ccd989b12-4.bin","/__entries/live-parts/tqx-334ccd989b12-5.bin"]}];
   if(!archives)return;
   const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
   const archive=archives[mobile&&archives.length===2?1:0];
@@ -39,6 +39,33 @@
   if(archive.pandaFrame)window.__portfolioEarlyPanda=archive;
   if(archive.motionViewport)window.__portfolioEarlyMotionViewport=archive.motionViewport;
   if(archive.mobileReference)window.__portfolioEarlyPandaMobileReference=archive.mobileReference;
+  if (archive.transportParts?.length) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4200);
+    const response = Promise.all(archive.transportParts.map(async path => {
+      const reply = await fetch(path, {priority:'high',signal:controller.signal});
+      if (!reply.ok) throw new Error('Startup part unavailable');
+      return reply.arrayBuffer();
+    })).then(bytes => new Response(new Blob(bytes))).catch(() => null)
+      .finally(() => clearTimeout(timeout));
+    window.__portfolioEarlyWholeArchive = new Map(
+      [archive.path, archive.preferred].filter(Boolean).map(path => {
+        const url = new URL(path, location.href).href;
+        return [url, {url, deadline:0, controller:new AbortController(),
+          response:response.then(value=>value?.clone())}];
+      })
+    );
+    if (archive.recovery) {
+      let launched = false;
+      const recover = () => {
+        if (launched || window.__portfolioNormalBoot || typeof recoverStalledPortfolioEntry !== 'function') return;
+        launched = true;
+        void recoverStalledPortfolioEntry(archive,response);
+      };
+      window.__portfolioTryEarlyRecovery = window.__portfolioTryHomeRecovery = recover;
+    }
+    return;
+  }
   const start=url=>{
     const controller=new AbortController();
     const deadline=setTimeout(()=>controller.abort(),8000);
@@ -82,7 +109,7 @@
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/tqx-bootstrap-7ea1ce797c52.js","integrity":"fqHOeXxSfRuEySFXd3kPTyLwXJnwkOeFElkmkgWMge0="};
+  const asset={"path":"/__entries/tqx-bootstrap-7ea1ce797c52.js","integrity":"fqHOeXxSfRuEySFXd3kPTyLwXJnwkOeFElkmkgWMge0=","parts":["/__entries/live-parts/tqx-entry-22a62c55d18e-0.bin","/__entries/live-parts/tqx-entry-22a62c55d18e-1.bin"],"mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e8b1f910756e1f14bae9ad7c61a14cd20b65fa64/__entries/tqx-bootstrap-7ea1ce797c52.js"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
@@ -103,12 +130,28 @@
     const response=await fetch(url,{signal:guard.signal,priority:'high'});
     if(!response.ok)throw new Error('Entry script unavailable');
     const bytes=await response.arrayBuffer();
+    return applyVerifiedBytes(bytes);
+  };
+  const applyVerifiedBytes = async bytes => {
     const hash=await crypto.subtle.digest('SHA-256',bytes);
     const encoded=btoa(String.fromCharCode(...new Uint8Array(hash)));
     if(encoded!==asset.integrity)throw new Error('Entry script bytes changed');
     return new TextDecoder().decode(bytes);
   };
-  const sources=[load(asset.path)];
+  const loadParts = async () => {
+    const bytes = await Promise.all(asset.parts.map(async path => {
+      const reply = await fetch(path,{priority:'high',signal:guard.signal});
+      if (!reply.ok) throw new Error('Entry part unavailable');
+      return reply.arrayBuffer();
+    }));
+    const stream = new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'));
+    return applyVerifiedBytes(await new Response(stream).arrayBuffer());
+  };
+  const usesParts = asset.parts && typeof DecompressionStream === 'function';
+  let whole;
+  const sources = usesParts ? [loadParts(), new Promise(resolve=>{
+    whole = setTimeout(resolve,450);
+  }).then(()=>load(asset.path))] : [load(asset.path)];
   let timer;
   if(location.hostname==='zhangqinkang.github.io'&&asset.mirror){
     sources.push(new Promise(resolve=>{timer=setTimeout(resolve,700)}).then(()=>load(asset.mirror)));
@@ -118,7 +161,7 @@
     script.src=asset.path;
     script.integrity='sha256-'+asset.integrity;
     document.head.append(script);
-  }).finally(()=>{clearTimeout(timer);clearTimeout(deadline);guard.abort()});
+  }).finally(()=>{clearTimeout(whole);clearTimeout(timer);clearTimeout(deadline);guard.abort()});
 })();
 </script><style>html,body{background:#080808;margin:0}</style><body><script>(() => {
   if (!/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/.test(location.pathname) ||
