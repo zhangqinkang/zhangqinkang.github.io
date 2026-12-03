@@ -48,6 +48,7 @@
       return reply.arrayBuffer();
     })).then(bytes => new Response(new Blob(bytes))).catch(() => null)
       .finally(() => clearTimeout(timeout));
+    window.__portfolioLiveArchive = {path:archive.path,response};
     window.__portfolioEarlyWholeArchive = new Map(
       [archive.path, archive.preferred].filter(Boolean).map(path => {
         const url = new URL(path, location.href).href;
@@ -147,7 +148,7 @@
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/pandaai-bootstrap-49845f2a1a84.js","integrity":"SYRfKhqEmDyOYFutpBPGqio/uY3dxC8hd0loVGjrs8M=","parts":["/__entries/live-parts/pandaai-entry-80bf474201d9-0.bin","/__entries/live-parts/pandaai-entry-80bf474201d9-1.bin"],"mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e8b1f910756e1f14bae9ad7c61a14cd20b65fa64/__entries/pandaai-bootstrap-49845f2a1a84.js"};
+  const asset={"path":"/__entries/pandaai-bootstrap-34c5ce50696b.js","integrity":"NMXOUGlrLyMhG4ksnvQjpu3UIk39OVOmxQCajWEWDBw=","parts":["/__entries/live-parts/pandaai-entry-9da86864a61d-0.bin","/__entries/live-parts/pandaai-entry-9da86864a61d-1.bin"]};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }

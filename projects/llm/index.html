@@ -48,6 +48,7 @@
       return reply.arrayBuffer();
     })).then(bytes => new Response(new Blob(bytes))).catch(() => null)
       .finally(() => clearTimeout(timeout));
+    window.__portfolioLiveArchive = {path:archive.path,response};
     window.__portfolioEarlyWholeArchive = new Map(
       [archive.path, archive.preferred].filter(Boolean).map(path => {
         const url = new URL(path, location.href).href;
@@ -112,7 +113,7 @@ window.__portfolioLiveLlmFonts = Promise.all([["LLM Pixel","400","U+20,U+2E-39,U
 })).then(faces=>faces.filter(Boolean));
 </script><script>
 (() => {
-  const asset={"path":"/__entries/llm-bootstrap-a75342684faa.js","integrity":"p1NCaE+qSWAl8UR/vNBX0EQr8jrQzdaqREpeCla5/mk=","parts":["/__entries/live-parts/llm-entry-d7114547f51e-0.bin"]};
+  const asset={"path":"/__entries/llm-bootstrap-40a57c116e1c.js","integrity":"QKV8EW4cUWtdJk/fy3a1X3ylj8zTkoEI3NzDL2/khU8=","parts":["/__entries/live-parts/llm-entry-ccbd368e2759-0.bin"]};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }

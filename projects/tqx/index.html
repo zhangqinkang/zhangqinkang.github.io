@@ -48,6 +48,7 @@
       return reply.arrayBuffer();
     })).then(bytes => new Response(new Blob(bytes))).catch(() => null)
       .finally(() => clearTimeout(timeout));
+    window.__portfolioLiveArchive = {path:archive.path,response};
     window.__portfolioEarlyWholeArchive = new Map(
       [archive.path, archive.preferred].filter(Boolean).map(path => {
         const url = new URL(path, location.href).href;
@@ -109,7 +110,7 @@
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/tqx-bootstrap-7ea1ce797c52.js","integrity":"fqHOeXxSfRuEySFXd3kPTyLwXJnwkOeFElkmkgWMge0=","parts":["/__entries/live-parts/tqx-entry-22a62c55d18e-0.bin","/__entries/live-parts/tqx-entry-22a62c55d18e-1.bin"],"mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e8b1f910756e1f14bae9ad7c61a14cd20b65fa64/__entries/tqx-bootstrap-7ea1ce797c52.js"};
+  const asset={"path":"/__entries/tqx-bootstrap-da767f2c3d73.js","integrity":"2nZ/LD1z7a4E4NdaL8k8DzIPukU/NwzcJlIbW/J4vHk=","parts":["/__entries/live-parts/tqx-entry-7f00b4277878-0.bin","/__entries/live-parts/tqx-entry-7f00b4277878-1.bin"]};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }

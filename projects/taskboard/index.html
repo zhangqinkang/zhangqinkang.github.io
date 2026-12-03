@@ -48,6 +48,7 @@
       return reply.arrayBuffer();
     })).then(bytes => new Response(new Blob(bytes))).catch(() => null)
       .finally(() => clearTimeout(timeout));
+    window.__portfolioLiveArchive = {path:archive.path,response};
     window.__portfolioEarlyWholeArchive = new Map(
       [archive.path, archive.preferred].filter(Boolean).map(path => {
         const url = new URL(path, location.href).href;
@@ -107,7 +108,7 @@
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/taskboard-bootstrap-e922ec58492b.js","integrity":"6SLsWEkrLZDyDOvgyPL0ypRrIowZkxyuRNFfZ2Givhg=","parts":["/__entries/live-parts/taskboard-entry-62aee837ee8f-0.bin","/__entries/live-parts/taskboard-entry-62aee837ee8f-1.bin"],"mirror":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e8b1f910756e1f14bae9ad7c61a14cd20b65fa64/__entries/taskboard-bootstrap-e922ec58492b.js"};
+  const asset={"path":"/__entries/taskboard-bootstrap-0c8dc29b53fb.js","integrity":"DI3Cm1P7Pjug7yXDG5yX5pXC37OsG2ibCqDx298agfc=","parts":["/__entries/live-parts/taskboard-entry-54753418e033-0.bin","/__entries/live-parts/taskboard-entry-54753418e033-1.bin"]};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
