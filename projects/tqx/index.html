@@ -3,125 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><body><script>(() => {
-  const project = location.pathname.match(/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/)?.[1];
-  const authored = {"tqx":{"mobile":"/__entries/project-opening/tqx-mobile-ddabe760fc8e.gz","desktop":"/__entries/project-opening/tqx-desktop-9062de10705d.gz"}};
-  if (!project || !authored[project] || typeof DecompressionStream !== 'function') return;
-  const mode = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
-  const packed = authored[project][mode];
-  const coverCache = 'portfolio-project-covers-v1';
-  const openingRequest = (async () => {
-    const cached = await window.caches?.match(packed,{cacheName:coverCache}).catch(()=>null);
-    const response = cached || await fetch(packed, {
-      priority:'high', signal:AbortSignal.timeout?.(3000),
-    });
-    if (!response.ok || !response.body) throw new Error('Project cover unavailable');
-    return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
-  })();
-  window.__portfolioProjectCoverRequest = openingRequest.then(content => {
-    window.__portfolioFirstProjectMarkup = content;
-window.__portfolioMountProjectFirst = async () => {
-  const main = () => document.querySelector('#root')?.firstElementChild;
-  if (!document.body || main() || document.querySelector('[data-project-opening],[data-project-opening-handoff]')) return;
-  const opening = document.createElement('template');
-  window.__portfolioOpeningPresentation ??= window.__portfolioFirstProjectMarkup;
-  opening.innerHTML = window.__portfolioOpeningPresentation;
-  const scene = opening.content.querySelector('[data-project-opening]');
-  const fontData = scene.querySelector('[data-project-opening-fonts]');
-  const fonts = fontData ? JSON.parse(fontData.textContent).map(([family, weight, unicodeRange, bytes]) =>
-    new FontFace(family, 'url(data:font/woff2;base64,' + bytes + ')', {weight, unicodeRange})) : [];
-  const typography = Promise.all(fonts.map(face=>face.load().catch(()=>null))).then(results=>{
-    window.__portfolioOpeningFonts = results.filter(Boolean);
-    for (const face of window.__portfolioOpeningFonts) document.fonts.add(face);
-  });
-  const first = scene.querySelector('img.pixel-city');
-  const cover = scene.querySelector('img.overview__entry-bg');
-  const devices = [...scene.querySelectorAll('.jack-device-scene img,.taskboard-project-panel img')]
-    .filter(image=>image.src.startsWith('data:'));
-  if (devices.length) {
-    await Promise.all(devices.map(image=>{
-      const decoded = new Image();
-      decoded.src = image.src;
-      return decoded.decode().catch(()=>{});
-    }));
-    if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
-  }
-  if (first || cover?.src.startsWith('data:')) {
-    if (first) {
-      first.loading='eager';
-      first.decoding='sync';
-      await first.decode().catch(()=>{});
-    } else {
-      const decoded = new Image();
-      decoded.src = cover.src;
-      await decoded.decode().catch(()=>{});
-    }
-    if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
-  }
-  await typography;
-  if(main()||document.querySelector('[data-project-opening],[data-project-opening-handoff]'))return;
-  document.body.prepend(opening.content);
-  let stopScene = () => {};
-  if (first) {
-    import('/assets/pixel-city-renderer-CcLwTB12.js').then(({t:startPixelCity}) => {
-      if (!scene.isConnected) return;
-      const canvas = document.createElement('canvas');
-      canvas.className = 'pixel-city';
-      canvas.setAttribute('aria-hidden', 'true');
-      first.before(canvas);
-      stopScene = startPixelCity(canvas);
-      const sample = document.createElement('canvas');
-      sample.width = 64;
-      sample.height = 40;
-      const context = sample.getContext('2d', {willReadFrequently:true});
-      const waitForCity = () => {
-        if (!scene.isConnected) return;
-        if (canvas.dataset.motionFrame && context) {
-          context.drawImage(canvas, 0, 0, 64, 40);
-          const pixels = context.getImageData(0, 23, 64, 17).data;
-          let visible = 0;
-          for (let i=0;i<pixels.length;i+=4) {
-            if (pixels[i+3]>70 && Math.max(pixels[i],pixels[i+1],pixels[i+2])>70) visible++;
-          }
-          if (visible>=26) {
-            first.remove();
-            return;
-          }
-        }
-        setTimeout(waitForCity, 80);
-      };
-      waitForCity();
-    }).catch(() => {});
-  }
-  for (const video of scene.querySelectorAll('video[autoplay]')) {
-    video.muted = true;
-    video.play().catch(() => {});
-  }
-  function dispose() {
-    ready.disconnect();
-    stopScene();
-    scene.remove();
-    if (window.__portfolioDisposeProjectOpening === dispose) delete window.__portfolioDisposeProjectOpening;
-  }
-  const ready = new MutationObserver(() => {
-    if (!main()) return;
-    ready.disconnect();
-    const reveal = () => {
-      const headline = main()?.querySelector('h1, [aria-label="封面"]');
-      if (headline?.getBoundingClientRect().height > 0 && Number(getComputedStyle(headline).opacity) > .96) {
-        requestAnimationFrame(dispose);
-      } else if (scene.isConnected) requestAnimationFrame(reveal);
-    };
-    requestAnimationFrame(reveal);
-  });
-  window.__portfolioDisposeProjectOpening = dispose;
-  ready.observe(document.getElementById('root') || document.documentElement, {childList:true,subtree:true});
-};
-if (document.body) return window.__portfolioMountProjectFirst();
-else document.addEventListener('DOMContentLoaded',window.__portfolioMountProjectFirst,{once:true});
-
-  }).catch(() => {});
-})();</script><script>
+<title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><link rel="preload" as="fetch" href="/__entries/tqx-bootstrap-7ea1ce797c52.js" crossorigin="use-credentials" fetchpriority="high"><script>
 (() => {
   const archives=[{"path":"/__entries/tqx-startup.gz","digest":"334ccd989b125a904ec6d20101a43dce6a9ab962aa70a26d4e9231f132527b57","preferred":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@14280b6ff56f25f566e41b834520bef7b4b0bde2/__entries/tqx-startup.gz","recovery":true,"artwork":"/__entries/tqx-scroll-posters.json?v=86aba67c9110","scrollArtwork":{"path":"/__entries/tqx-scroll-posters.json?v=86aba67c9110","digest":"86aba67c9110eb0965c44eee0a731252825b667c9227f0f3038b23cd0d56a04e","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1007bd958c12d98b10e4322df941987152f5cd9c/__entries/tqx-scroll-posters.json"},"reserve":"https://fastly.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@bd9dd6ad842af3644dacdd7787c1d0cf747bec06/__entries/tqx-startup.gz"}];
   if(!archives)return;
@@ -198,34 +80,9 @@ else document.addEventListener('DOMContentLoaded',window.__portfolioMountProject
     setTimeout(window.__portfolioTryEarlyRecovery, 350);
   }
 })();
-</script><script>(() => {
-  if (!/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/.test(location.pathname) ||
-      matchMedia('(max-width: 820px) and (pointer: coarse)').matches ||
-      history.length < 2 || !document.referrer) return;
-  const referrer = new URL(document.referrer);
-  if (referrer.origin !== location.origin || !['/', '/index.html'].includes(referrer.pathname)) return;
-  try {
-    if (sessionStorage.getItem('portfolio-project-entry') === null) return;
-  } catch { return; }
-
-  let returning = false;
-  addEventListener('pageshow', () => { returning = false; });
-  addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-        event.altKey || event.shiftKey) return;
-    const link = event.target.closest?.('a[href]');
-    if (!link || link.origin !== location.origin || link.pathname !== '/' || link.search || link.hash ||
-        link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (returning) return;
-    returning = true;
-    history.back();
-  }, {capture:true});
-})();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/tqx-bootstrap-9d6d2f7404e4.js","integrity":"nW0vdATkB1bBHA5JBjhRtdibtXsumuQu2CnwueqERzE="};
+  const asset={"path":"/__entries/tqx-bootstrap-7ea1ce797c52.js","integrity":"fqHOeXxSfRuEySFXd3kPTyLwXJnwkOeFElkmkgWMge0="};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
@@ -262,6 +119,31 @@ else document.addEventListener('DOMContentLoaded',window.__portfolioMountProject
     script.integrity='sha256-'+asset.integrity;
     document.head.append(script);
   }).finally(()=>{clearTimeout(timer);clearTimeout(deadline);guard.abort()});
+})();
+</script><style>html,body{background:#080808;margin:0}</style><body><script>(() => {
+  if (!/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/.test(location.pathname) ||
+      matchMedia('(max-width: 820px) and (pointer: coarse)').matches ||
+      history.length < 2 || !document.referrer) return;
+  const referrer = new URL(document.referrer);
+  if (referrer.origin !== location.origin || !['/', '/index.html'].includes(referrer.pathname)) return;
+  try {
+    if (sessionStorage.getItem('portfolio-project-entry') === null) return;
+  } catch { return; }
+
+  let returning = false;
+  addEventListener('pageshow', () => { returning = false; });
+  addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.altKey || event.shiftKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.origin !== location.origin || link.pathname !== '/' || link.search || link.hash ||
+        link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (returning) return;
+    returning = true;
+    history.back();
+  }, {capture:true});
 })();
 </script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
