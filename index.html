@@ -6,7 +6,8 @@
 <title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><script>
 window.__portfolioReadLivePart = async (path,index,signal,revision,priority='high') => {
   const get = async (url,controller) => {
-    const reply = await fetch(url,{priority,credentials:'omit',signal:controller.signal});
+    const headers = warm && url === direct ? {'X-Portfolio-Warm-Part':'1'} : undefined;
+    const reply = await fetch(url,{headers,priority,credentials:'omit',signal:controller.signal});
     if (!reply.ok) throw new Error('Startup part unavailable');
     return reply.arrayBuffer();
   };
@@ -16,6 +17,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
       host+'/gh/zhangqinkang/zhangqinkang.github.io@'+revision+path) : [];
   const handedOff = navigator.serviceWorker?.controller &&
     path.startsWith('/__entries/live-parts/');
+  const warm = handedOff && priority === 'low';
   const sources = mirrors.length
     ? handedOff ? [direct,mirrors[0],mirrors[1]] :
       [mirrors[0], ...(index % 2 ? [direct,mirrors[1]] : [mirrors[1],direct])]
@@ -26,12 +28,13 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   signal.addEventListener('abort',stop,{once:true});
   const timers = [];
   try {
-    return await Promise.any(sources.map((url,position)=>position===0 ? get(url,controllers[position]) :
+    return await Promise.any(sources.map((url,position)=>position===0 ||
+      (handedOff && !warm && position===1) ? get(url,controllers[position]) :
       new Promise((resolve,reject)=>{
         timers.push(setTimeout(()=>{
           if (signal.aborted) { reject(signal.reason); return; }
           get(url,controllers[position]).then(resolve,reject);
-        },position*(handedOff ? 200 : 320)));
+        },handedOff ? (warm ? 320 : 160) * position : 320 * position));
       })));
   } finally {
     timers.forEach(clearTimeout);
