@@ -123,12 +123,31 @@
     return state.frame?.contentDocument?.documentElement?.dataset.pandaNativeDocument === state.key;
   }
 
+  function motionArtworkReady(view) {
+    const child = view.document.querySelector('iframe')?.contentDocument;
+    if (!child?.body) return false;
+    const top = child.body.getBoundingClientRect().top;
+    const opening = [...child.querySelectorAll('img,video')].filter(media => {
+      const rect = media.getBoundingClientRect();
+      // The preview scrolls by up to one of its own viewport heights.
+      return rect.width > 4 && rect.height > 4 && rect.top - top < view.innerHeight * 2;
+    });
+    for (const video of opening.filter(media => media.tagName === 'VIDEO')) {
+      if (!video.getAttribute('src') && video.dataset.source) {
+        video.preload = 'auto';
+        video.src = video.dataset.source;
+      }
+    }
+    return opening.length > 0 && opening.every(media => media.tagName === 'VIDEO'
+      ? media.readyState >= 2 : media.complete && media.naturalWidth > 0);
+  }
+
   function check(state) {
     const view = state.frame?.contentWindow;
     if (!view || !hasDocument(state)) return;
     const witness = content[state.key];
     if (!witness) {
-      if (view.__portfolioReferenceReady) ready(state);
+      if (view.__portfolioReferenceReady && (state.key !== 'motion' || motionArtworkReady(view))) ready(state);
       return;
     }
     const node = view.document.querySelector(witness);

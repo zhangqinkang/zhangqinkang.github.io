@@ -4,7 +4,7 @@
 
   const original = "/panda-live/portfolio-v3-1b5f5f772b76.html";
   const checksum = "1b5f5f772b76ef6edce8869186656526e0892bf70b098f0f544ef2d29a2937fc";
-  const revision = "0656d911973149da6cc44dc2e451e8dadd54ea0c";
+  const revision = "cba9f48eb2963a9458c374ff29a4d8bf074ad697";
   const mirror = host => 'https://' + host + '.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@' + revision;
   const useMirrors = revision && location.hostname === 'zhangqinkang.github.io';
   const selector = '.panda-v3-showcase iframe:is(.panda-v3-live-frame,[data-full-original-v3])';
