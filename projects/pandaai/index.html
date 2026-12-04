@@ -12,6 +12,30 @@
   const warm = new Map();
   const openingClips = new Map();
   const deviceOf = screen => screen.closest('.panda-mobile-live') ? 'phone' : 'desktop';
+  const corners = {
+    desktop: [[0, .010503], [.948631, 0], [1, .893156], [.03058, 1]],
+    phone: [[.259, .002], [1, .0102], [.813, .999], [.008, .968]],
+  };
+  function fitOriginalScreen(content, device) {
+    const fit = () => {
+      const {offsetWidth: width, offsetHeight: height} = content;
+      if (!width || !height) return;
+      const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = corners[device].map(([x,y]) => [x*width, y*height]);
+      const dx1 = x1-x2, dx2 = x3-x2, dx3 = x0-x1+x2-x3;
+      const dy1 = y1-y2, dy2 = y3-y2, dy3 = y0-y1+y2-y3;
+      const determinant = dx1*dy2-dx2*dy1;
+      const g = determinant ? (dx3*dy2-dx2*dy3)/determinant : 0;
+      const h = determinant ? (dx1*dy3-dx3*dy1)/determinant : 0;
+      content.style.transform = `matrix3d(${[(x1-x0+g*x1)/width, (y1-y0+g*y1)/width, 0, g/width,
+        (x3-x0+h*x3)/height, (y3-y0+h*y3)/height, 0, h/height, 0, 0, 1, 0, x0, y0, 0, 1].join(',')})`;
+    };
+    fit();
+    const resize = new ResizeObserver(() => {
+      if (content.isConnected) fit();
+      else resize.disconnect();
+    });
+    resize.observe(content);
+  }
   window.__portfolioPaintedPandaCover ??= screen => [...screen.querySelectorAll('canvas')].some(canvas =>
     (canvas.dataset.scanDisplayMode === 'worker' || Number(canvas.__pandaRenderedFrames || canvas.dataset.renderedFrames) > 1) &&
     canvas.style.opacity === '1' && Number(getComputedStyle(canvas).opacity) > .96);
@@ -47,6 +71,7 @@
     const previous = openingClips.get(device);
     const opening = screen.closest('[data-project-opening]');
     if (!opening && previous?.isConnected) return;
+    if (opening) fitOriginalScreen(screen.closest('.jack-scene-screen-content'), device);
     const video = previous ?? warm.get(device) ?? makeVideo(device);
     warm.delete(device);
     if (opening) openingClips.set(device, video);
