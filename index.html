@@ -3,7 +3,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><script>
+<title>张勤康 · 作品集</title><script>(() => {
+  // The first release prepares the authored scan on both card surfaces.
+  // Skip the fixed-crop replacement atlas and let each surface keep its fit.
+  window.__portfolioCoverContinuity = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const card = '.jack-showcase-card:has(a[href*="/projects/pandaai"])';
+  const shader = '/panda-original/scanning-hero.js?v=20261018-card-warm';
+
+  // The mobile bundle checks this optional hook before starting the original
+  // renderer. Its later capture installer has used a fixed-size clip.
+  Object.defineProperty(window, '__portfolioMountOriginalCoverFrames', {
+    configurable: true,
+    get: () => undefined,
+    set: () => {},
+  });
+
+  const nearby = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearby.disconnect();
+    const link = document.createElement('link');
+    link.rel = 'modulepreload';
+    link.href = shader;
+    document.head.append(link);
+  }, {rootMargin:'1500px 0px'});
+  const attach = () => {
+    const target = document.querySelector(card);
+    if (!target) return;
+    observer.disconnect();
+    nearby.observe(target);
+  };
+  const observer = new MutationObserver(attach);
+  observer.observe(document, {childList:true,subtree:true});
+  attach();
+})();
+</script><style>html,body{background:#080808;margin:0}</style><script>
 window.__portfolioReadLivePart = async (path,index,signal,revision,priority='high') => {
   const get = async (url,controller) => {
     const headers = warm && url === direct ? {'X-Portfolio-Warm-Part':'1'} : undefined;
