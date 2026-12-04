@@ -214,7 +214,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   const usesParts = asset.parts && typeof DecompressionStream === 'function';
   let whole;
   const network = () => usesParts ? Promise.any([loadParts(), new Promise(resolve=>{
-    whole = setTimeout(resolve,450);
+    whole = setTimeout(resolve,0);
   }).then(()=>load(asset.path))]) : load(asset.path);
   const key = 'portfolio-live-boot:' + location.pathname;
   const preparedBoot = async () => {
@@ -232,7 +232,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let inlineTimer;
   if (typeof DecompressionStream === 'function') {
-    sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 2600); }).then(async () => {
+    sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 0); }).then(async () => {
       const findPayload = () => {
         const candidates = [...document.querySelectorAll('[data-portfolio-inline-boot]')];
         return candidates.find(candidate => candidate.dataset.integrity === asset.integrity) ??
