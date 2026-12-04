@@ -414,6 +414,7 @@ window.__portfolioLiveLlmFonts = Promise.all([["LLM Pixel","400","U+20,U+2E-39,U
     ? picture?.querySelector('source').srcset
     : picture?.querySelector('img').src;
   const arena = {"desktop": {"video": "/__entries/llm-arena-desktop-video-cdfe407cbc89.webm", "opening": "/__entries/llm-arena-desktop-opening-2d9ff6b6bf0f.webp", "full": "/__entries/llm-arena-desktop-full-83eb2e006057.webp"}, "phone": {"video": "/__entries/llm-arena-phone-video-93ae46fcc1aa.webm", "opening": "/__entries/llm-arena-phone-opening-cedf55efcf67.webp", "full": "/__entries/llm-arena-phone-full-d92ccfe428ab.webp"}};
+  if (arena.desktop.inline) window.__portfolioLlmResidentMotion = arena;
   const framed = window.parent !== window && new URLSearchParams(location.search).has('portfolio-llm-frame');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const painted = new WeakSet();
@@ -529,7 +530,7 @@ window.__portfolioLiveLlmFonts = Promise.all([["LLM Pixel","400","U+20,U+2E-39,U
         reveal.alt='';
         reveal.dataset.llmMotionFallback=side;
         reveal.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:2';
-        reveal.src=arena[side].opening;
+        reveal.src=arena[side].inline || arena[side].opening;
         reveal.setAttribute('decoding','async');
         surface.append(reveal);
         const target = reveal;
