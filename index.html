@@ -30,7 +30,9 @@ window.__portfolioCarryFastHome = program => {
   }
   if (!crypto.subtle) {
     const script=document.createElement('script');
-    script.src=asset.path;
+    const recovery = {"/__entries/home-bootstrap-ae14a5f9c091.js":{"path":"/__entries/home-scroll-recovery-8ccc75031cf4.js","integrity":"sha256-jMx1Axz0SDFZst/eNJx77AyG1mQZu1NDAQTWGTqfbLY="},"/__entries/home-mobile-bootstrap-cb85bafe6575.js":{"path":"/__entries/home-scroll-recovery-982fd2ba14bf.js","integrity":"sha256-mC/SuhS/FWTnGqEuT0Vy6Y8kp7ZxJ8gJlmMkk8XsZaE="}}[asset.path];
+    script.src = recovery.path;
+    script.integrity = recovery.integrity;
     document.head.append(script);
     return;
   }
@@ -95,8 +97,9 @@ window.__portfolioCarryFastHome = program => {
   }
   Promise.any(sources).then(apply).catch(()=>{
     const script=document.createElement('script');
-    script.src=asset.path;
-    script.integrity='sha256-'+asset.integrity;
+    const recovery = {"/__entries/home-bootstrap-ae14a5f9c091.js":{"path":"/__entries/home-scroll-recovery-8ccc75031cf4.js","integrity":"sha256-jMx1Axz0SDFZst/eNJx77AyG1mQZu1NDAQTWGTqfbLY="},"/__entries/home-mobile-bootstrap-cb85bafe6575.js":{"path":"/__entries/home-scroll-recovery-982fd2ba14bf.js","integrity":"sha256-mC/SuhS/FWTnGqEuT0Vy6Y8kp7ZxJ8gJlmMkk8XsZaE="}}[asset.path];
+    script.src = recovery.path;
+    script.integrity = recovery.integrity;
     document.head.append(script);
   }).finally(()=>{clearTimeout(inlineTimer);clearTimeout(whole);clearTimeout(timer);clearTimeout(deadline);guard.abort()});
 })();
