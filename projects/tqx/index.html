@@ -174,7 +174,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/tqx-bootstrap-778baa6933ef.js","integrity":"d4uqaTPvhUYJlVS70QNfLZ2fFPt1wza21y8jV6efBxs=","parts":["/__entries/live-parts/tqx-entry-f04a2f8d15b1-0.bin","/__entries/live-parts/tqx-entry-f04a2f8d15b1-1.bin","/__entries/live-parts/tqx-entry-f04a2f8d15b1-2.bin"],"transportRevision":"1ad097f0cf7ebfdd9985a92d0f5fae4fe3bd52da"};
+  const asset={"path":"/__entries/tqx-bootstrap-715d9ac2cc2d.js","integrity":"cV2awswt+6VXwt184lMnTR5YmrmnvUn6Pra5vRgxHGc=","parts":["/__entries/live-parts/tqx-open-entry-9fd1a8cb6c80-0.bin","/__entries/live-parts/tqx-open-entry-9fd1a8cb6c80-1.bin","/__entries/live-parts/tqx-open-entry-9fd1a8cb6c80-2.bin"],"transportRevision":"95fefe1c734a6c377761e9664f5fb729d2b6d32c"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
@@ -231,7 +231,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   };
   const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let inlineTimer;
-  const recoveries = {"d4uqaTPvhUYJlVS70QNfLZ2fFPt1wza21y8jV6efBxs=":"/__entries/tqx-boot-recovery-f04a2f8d15b1.gz"};
+  const recoveries = {"cV2awswt+6VXwt184lMnTR5YmrmnvUn6Pra5vRgxHGc=":"/__entries/tqx-boot-recovery-9fd1a8cb6c80.gz"};
   if (typeof DecompressionStream === 'function' && recoveries[asset.integrity]) {
     sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 420); }).then(async () => {
       guard.signal.throwIfAborted();

@@ -172,7 +172,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/taskboard-bootstrap-9d7a1e571243.js","integrity":"nXoeVxJD78/eKkDUDJdxCY92gooMSVuRdMLw2/VYp+E=","parts":["/__entries/live-parts/taskboard-entry-b04fe14b03ea-0.bin","/__entries/live-parts/taskboard-entry-b04fe14b03ea-1.bin","/__entries/live-parts/taskboard-entry-b04fe14b03ea-2.bin","/__entries/live-parts/taskboard-entry-b04fe14b03ea-3.bin","/__entries/live-parts/taskboard-entry-b04fe14b03ea-4.bin"],"mobileVariant":{"path":"/__entries/taskboard-mobile-bootstrap-930c06ccf644.js","integrity":"kwwGzPZEdJWr8eEsJKROkjE3Z7vVWaXHWjO0E0Soog0=","parts":["/__entries/live-parts/taskboard-mobile-entry-b83050962c73-0.bin","/__entries/live-parts/taskboard-mobile-entry-b83050962c73-1.bin","/__entries/live-parts/taskboard-mobile-entry-b83050962c73-2.bin"],"transportRevision":"a3214a399ab76adf67a73f2beb3628de8ca2336c"},"transportRevision":"a3214a399ab76adf67a73f2beb3628de8ca2336c"};
+  const asset={"path":"/__entries/taskboard-bootstrap-8a605374f363.js","integrity":"imBTdPNjNQzZK8VyaIKxwwi9Jme8/PvOZcVmhtFaHYo=","parts":["/__entries/live-parts/taskboard-open-entry-03c283526aea-0.bin","/__entries/live-parts/taskboard-open-entry-03c283526aea-1.bin","/__entries/live-parts/taskboard-open-entry-03c283526aea-2.bin","/__entries/live-parts/taskboard-open-entry-03c283526aea-3.bin","/__entries/live-parts/taskboard-open-entry-03c283526aea-4.bin"],"transportRevision":"95fefe1c734a6c377761e9664f5fb729d2b6d32c","mobileVariant":{"path":"/__entries/taskboard-mobile-bootstrap-21dadd04f0b0.js","integrity":"IdrdBPCwzg+5iqi0GmqXCQXxdQ22AThgBwiS9j3tzug=","parts":["/__entries/live-parts/taskboard-mobile-open-entry-3b67d6b224f8-0.bin","/__entries/live-parts/taskboard-mobile-open-entry-3b67d6b224f8-1.bin","/__entries/live-parts/taskboard-mobile-open-entry-3b67d6b224f8-2.bin"],"transportRevision":"95fefe1c734a6c377761e9664f5fb729d2b6d32c"}};
   if (/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)) Object.assign(asset, asset.mobileVariant);
 
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
@@ -231,7 +231,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   };
   const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let inlineTimer;
-  const recoveries = {"nXoeVxJD78/eKkDUDJdxCY92gooMSVuRdMLw2/VYp+E=":"/__entries/taskboard-boot-recovery-b04fe14b03ea.gz","kwwGzPZEdJWr8eEsJKROkjE3Z7vVWaXHWjO0E0Soog0=":"/__entries/taskboard-boot-recovery-b83050962c73.gz"};
+  const recoveries = {"imBTdPNjNQzZK8VyaIKxwwi9Jme8/PvOZcVmhtFaHYo=":"/__entries/taskboard-boot-recovery-03c283526aea.gz","IdrdBPCwzg+5iqi0GmqXCQXxdQ22AThgBwiS9j3tzug=":"/__entries/taskboard-mobile-boot-recovery-3b67d6b224f8.gz"};
   if (typeof DecompressionStream === 'function' && recoveries[asset.integrity]) {
     sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 420); }).then(async () => {
       guard.signal.throwIfAborted();
