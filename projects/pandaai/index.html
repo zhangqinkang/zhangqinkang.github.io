@@ -9,7 +9,8 @@
   const selector = '.panda-case-hero-visual .panda-scanning-hero';
   const installed = new WeakSet();
   const decoded = {};
-  let epoch;
+  const epochs = new Map();
+  const view = screen => screen.closest('.panda-case-hero-visual') ? 'project' : 'home';
   const atlases = Object.fromEntries(Object.entries(atlasUrls).map(([device, url]) => {
     const image = new Image();
     image.src = url;
@@ -36,9 +37,10 @@
       }));
       frames.push({...frames[23], offset:1});
       screen.append(layer);
-      epoch ??= performance.now();
+      const scene = view(screen);
+      if (!epochs.has(scene)) epochs.set(scene, performance.now());
       const playback = layer.animate(frames, {duration:10000,iterations:Infinity});
-      playback.currentTime = performance.now() - epoch;
+      playback.currentTime = performance.now() - epochs.get(scene);
       const visibility = new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) playback.play();
         else playback.pause();
@@ -65,8 +67,10 @@
     for (const screen of document.querySelectorAll(selector)) mount(screen);
   }
   window.__portfolioPandaOpeningMotionReady = Promise.all(Object.values(atlases));
-  window.__portfolioGetPandaCoverTime = screen => epoch !== undefined && screen.closest('.panda-case-hero-visual')
-    ? performance.now() - epoch + 600 : null;
+  window.__portfolioGetPandaCoverTime = screen => {
+    const epoch = epochs.get(view(screen));
+    return epoch === undefined ? null : performance.now() - epoch + 600;
+  };
   window.__portfolioPaintedPandaCover = hasPaint;
   window.__portfolioMountPandaOpeningMotion = scan;
   let queued = false;
@@ -343,7 +347,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/pandaai-bootstrap-1116e822714b.js","integrity":"ERboInFLlbpsYjMwsj5EChTiMEleVzw6xGrrQY0LKyQ=","parts":["/__entries/live-parts/pandaai-cover-entry-5cb09abddb5f-0.bin","/__entries/live-parts/pandaai-cover-entry-5cb09abddb5f-1.bin","/__entries/live-parts/pandaai-cover-entry-5cb09abddb5f-2.bin"],"transportRevision":"50530404ebdd2207bde7d7a09c21c5a93181f79b"};
+  const asset={"path":"/__entries/pandaai-bootstrap-1116e822714b.js","integrity":"ERboInFLlbpsYjMwsj5EChTiMEleVzw6xGrrQY0LKyQ=","parts":["/__entries/live-parts/pandaai-cover-entry-5cb09abddb5f-0.bin","/__entries/live-parts/pandaai-cover-entry-5cb09abddb5f-1.bin","/__entries/live-parts/pandaai-cover-entry-5cb09abddb5f-2.bin"],"transportRevision":"8fff85dd639c49d71613fc75f6c552cf57cbaf5d"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
