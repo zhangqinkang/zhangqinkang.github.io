@@ -1,10 +1,10 @@
 (() => {
-  const release = 'panda-canonical-v1';
+  const release = 'panda-canonical-v2';
   const route = /^\/projects\/pandaai(?:\/index\.html)?\/?$/;
   const worker = navigator.serviceWorker;
-  if (!route.test(location.pathname) || window.__portfolioPandaPageRelease || !worker?.controller) return;
+  if (!route.test(location.pathname) || window.__portfolioPandaPageRelease === release || !worker?.controller) return;
   fetch('/__pages_ready',{cache:'no-store'}).then(async response => {
-    if (!route.test(location.pathname) || window.__portfolioPandaPageRelease) return;
+    if (!route.test(location.pathname) || window.__portfolioPandaPageRelease === release) return;
     if (response.headers.get('X-Portfolio-Panda-Shell') !== release) {
       const registration = await worker.getRegistration('/');
       await registration?.update();
