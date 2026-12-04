@@ -1,4 +1,23 @@
 (() => {
+  const release = 'panda-canonical-v1';
+  const route = /^\/projects\/pandaai(?:\/index\.html)?\/?$/;
+  const worker = navigator.serviceWorker;
+  if (!route.test(location.pathname) || window.__portfolioPandaPageRelease || !worker?.controller) return;
+  fetch('/__pages_ready',{cache:'no-store'}).then(async response => {
+    if (!route.test(location.pathname) || window.__portfolioPandaPageRelease) return;
+    if (response.headers.get('X-Portfolio-Panda-Shell') !== release) {
+      const registration = await worker.getRegistration('/');
+      await registration?.update();
+      return;
+    }
+    const key = 'portfolio-recovered-' + release;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key,'1');
+    location.reload();
+  }).catch(() => {});
+})();
+
+(() => {
   if (!/^\/projects\/pandaai\/?$/.test(location.pathname) || window.__portfolioPandaDirectV3) return;
   window.__portfolioPandaDirectV3 = true;
 
