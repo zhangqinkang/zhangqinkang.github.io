@@ -95,11 +95,50 @@
     const animation = screens.get(screen) ?? openingClips.get(deviceOf(screen));
     return animation ? (performance.now() - firstPaint.get(animation)) % 2350 + 567 : clock?.(screen);
   };
+  let handingOff;
+  function handoffWhenReady(outer) {
+    if (handingOff === outer) return;
+    handingOff = outer;
+    const reveal = () => {
+      if (!outer.isConnected) {
+        if (handingOff === outer) handingOff = undefined;
+        return;
+      }
+      const hero = document.querySelector('#root .panda-case-hero');
+      const heading = hero?.querySelector('h1');
+      const titleBox = heading?.getBoundingClientRect();
+      const images = [...hero?.querySelectorAll('.jack-device-scene-bg,.panda-scanning-base') ?? []];
+      const visible = titleBox?.width > 0 && titleBox.height > 0 && Number(getComputedStyle(heading).opacity) > .96;
+      if (!visible || images.length !== 3 || !images.every(image => image.complete && image.naturalWidth)) {
+        requestAnimationFrame(reveal);
+        return;
+      }
+      // A duplicate font registration can report an error even when the
+      // title's original face is loaded. Match the displayed text metrics.
+      const initial = outer.shadowRoot?.querySelector('h1');
+      const measure = element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return range.getBoundingClientRect().width;
+      };
+      if (initial && Math.abs(measure(initial) - measure(heading)) > 2) {
+        requestAnimationFrame(reveal);
+        return;
+      }
+      outer.remove();
+      handingOff = undefined;
+      window.__portfolioMountPandaOpeningMotion(hero);
+    };
+    requestAnimationFrame(reveal);
+  }
   const observer = new MutationObserver(() => {
     if (location.pathname !== '/projects/pandaai/' || !document.body) return;
     window.__portfolioMountPandaOpeningMotion();
-    const handoff = document.querySelector('[data-project-opening-handoff]')?.shadowRoot;
-    if (handoff) window.__portfolioMountPandaOpeningMotion(handoff);
+    const handoff = document.querySelector('[data-project-opening-handoff]');
+    if (handoff?.shadowRoot) {
+      window.__portfolioMountPandaOpeningMotion(handoff.shadowRoot);
+      handoffWhenReady(handoff);
+    }
   });
   observer.observe(document, {childList:true,subtree:true});
 })();
