@@ -13,7 +13,200 @@ window.__portfolioCarryFastHome = program => {
   const finish = /\}\)\((annotated|preparePortfolioEntryMarkup\(html\)|window\.preparePortfolioEntryMarkup\?\.\(html\) \?\? html)\)\);/g;
   return "function capturePortfolioHomeOpening() {\n  window.__portfolioStopEarlyHomeFit?.();\n  const leading = document.querySelector('body > [data-home-early-view]');\n  const style = document.querySelector('style[data-home-critical]');\n  const ribbon = document.querySelector('style[data-home-ribbon-art]');\n  const ribbonCSS = ribbon?.textContent ?? '';\n  const paintedRibbon = ribbon ? '\u003cstyle data-home-ribbon-art>' + ribbonCSS + '\u003c/style>' : '';\n  if (!leading || !style) return paintedRibbon;\n  const resumeAt = Math.round(scrollY);\n  const height = Math.ceil(leading.getBoundingClientRect().height);\n\n  const continuation = [...document.querySelectorAll('style[data-home-continuation-style]')];\n  const css = [style, ...continuation].map(sheet => sheet.textContent).join('\\n').replace(/:root\\b/g, ':host');\n  const font = css.match(/@font-face\\{[^}]+\\}/)?.[0] ?? '';\n  const whenReady = resumeAt => {\n    const overlay = document.getElementById('home-response-handoff');\n    const styles = document.getElementById('home-response-handoff-style');\n    if (!overlay || !styles) return;\n    if (!overlay.shadowRoot) {\n      const template = overlay.querySelector('template[shadowrootmode]');\n      if (template && overlay.attachShadow) overlay.attachShadow({mode:'open'}).append(template.content);\n    }\n    const ribbon = document.querySelector('style[data-home-ribbon-art]');\n    if (ribbon && overlay.shadowRoot) overlay.shadowRoot.append(ribbon.cloneNode(true));\n    let input = false;\n    const listeners = new AbortController();\n    const touched = () => { input = true; };\n    for (const type of ['wheel', 'touchstart', 'touchmove', 'keydown', 'pointerdown']) {\n      window.addEventListener(type, touched, {passive:true, once:true,capture:true,signal:listeners.signal});\n    }\n    const restore = () => {\n      if (!input && resumeAt > 0 && scrollY \u003c resumeAt - 1) scrollTo({top:resumeAt,behavior:'instant'});\n    };\n    restore();\n    let frame;\n    const remove = () => {\n      cancelAnimationFrame(frame);\n      listeners.abort();\n      overlay.remove();\n      styles.remove();\n    };\n    const settle = () => {\n      restore();\n      const heading = document.querySelector('#root #home h1');\n      const computed = heading && getComputedStyle(heading);\n      const visible = heading && heading.getBoundingClientRect().height > 0 &&\n        Number(computed.opacity) > .985 && computed.transform === 'none' &&\n        document.fonts.check(`${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`, heading.textContent);\n      if (visible) {\n        if (!input && resumeAt > 0 && Math.abs(scrollY - resumeAt) > 1) {\n          if (window.__portfolioScrollTo) window.__portfolioScrollTo(resumeAt);\n          else scrollTo({top:resumeAt,behavior:'instant'});\n        }\n        remove();\n      }\n      else frame = requestAnimationFrame(settle);\n    };\n    frame = requestAnimationFrame(settle);\n  };\n  // Keep the authored thumbnails available after the live page takes over.\n  return paintedRibbon + '\u003cstyle id=\"home-response-handoff-style\">' + font +\n    'body:has(>#home-response-handoff){min-height:' + height + 'px}\u003c/style>' +\n    '\u003cdiv id=\"home-response-handoff\" aria-hidden=\"true\" inert ' +\n    'style=\"position:absolute;inset:0 0 auto;z-index:100;pointer-events:none;background:#070707\">' +\n    '\u003ctemplate shadowrootmode=\"open\">\u003cstyle>' + css +\n    '[data-home-early-view]{font-family:Inter,sans-serif;color:#f5f5f5;line-height:1.5}' +\n    '\u003c/style>' + leading.outerHTML + '\u003c/template>\u003c/div>' +\n    '\u003cscript>(' + whenReady.toString() + ')(' + resumeAt + ');\u003c' + '/script>';\n}\n\nfunction carryPortfolioHomeOpening(html, opening) {\n  return opening ? html.replace(/(\u003cbody(?:\\s[^>]*)?>)/i, body => body + opening) : html;\n}\n" + '\n' + revised.replace(finish, (_, value) => '})('+value+'), earlyHome));');
 };
-</script><script data-project-native-entry>window.__portfolioNativeEntryHook="(() => {\n  window.addEventListener('click', event => {\n    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||\n        event.shiftKey || event.altKey || !/^\\/(?:index\\.html)?$/.test(location.pathname)) return;\n    const link = event.target.closest?.('.jack-showcase-card a[href]');\n    if (!link || link.origin !== location.origin || link.hasAttribute('download') ||\n        (link.target && link.target !== '_self')) return;\n    if (!/^\\/projects\\/pandaai\\/?$/.test(link.pathname)) return;\n    try {\n      const top = scrollY;\n      history.replaceState({...history.state, portfolioGitHubCardPosition:top}, '');\n      sessionStorage.setItem('portfolio-project-entry', String(top));\n      sessionStorage.setItem('portfolio-restore-entry', '1');\n    } catch {}\n    link.pathname = '/projects/pandaai/';\n    event.stopImmediatePropagation();\n    if (window.__portfolioPandaNavigationPending) {\n      event.preventDefault();\n      return;\n    }\n    if (!window.__portfolioEnterPreparedPanda) return;\n    event.preventDefault();\n    window.__portfolioPandaNavigationPending = true;\n    addEventListener('pageshow', () => {\n      window.__portfolioPandaNavigationPending = false;\n    }, {once:true});\n    const destination = link.href;\n    window.__portfolioEnterPreparedPanda(destination).catch(() => location.assign(destination));\n  }, {capture:true});\n})();\n";</script><script>
+</script><script data-project-native-entry>window.__portfolioNativeEntryHook="(() => {\n  window.addEventListener('click', event => {\n    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||\n        event.shiftKey || event.altKey || !/^\\/(?:index\\.html)?$/.test(location.pathname)) return;\n    const link = event.target.closest?.('.jack-showcase-card a[href]');\n    if (!link || link.origin !== location.origin || link.hasAttribute('download') ||\n        (link.target && link.target !== '_self')) return;\n    if (!/^\\/projects\\/pandaai\\/?$/.test(link.pathname)) return;\n    try {\n      const top = scrollY;\n      history.replaceState({...history.state, portfolioGitHubCardPosition:top}, '');\n      sessionStorage.setItem('portfolio-project-entry', String(top));\n      sessionStorage.setItem('portfolio-restore-entry', '1');\n    } catch {}\n    link.pathname = '/projects/pandaai/';\n    event.stopImmediatePropagation();\n    if (window.__portfolioPandaNavigationPending) {\n      event.preventDefault();\n      return;\n    }\n    if (!window.__portfolioEnterPreparedPanda) return;\n    event.preventDefault();\n    window.__portfolioPandaNavigationPending = true;\n    addEventListener('pageshow', () => {\n      window.__portfolioPandaNavigationPending = false;\n    }, {once:true});\n    const destination = link.href;\n    window.__portfolioEnterPreparedPanda(destination).catch(() => location.assign(destination));\n  }, {capture:true});\n})();\n";</script><style>html,body{background:#080808;margin:0}</style><script>
+window.__portfolioReadLivePart = async (path,index,signal,revision,priority='high') => {
+  const get = async (url,controller) => {
+    const headers = warm && url === direct ? {'X-Portfolio-Warm-Part':'1'} : undefined;
+    const reply = await fetch(url,{headers,priority,credentials:'omit',signal:controller.signal});
+    if (!reply.ok) throw new Error('Startup part unavailable');
+    return reply.arrayBuffer();
+  };
+  const direct = new URL(path,location.origin).href;
+  const mirrors = revision && location.hostname==='zhangqinkang.github.io' ?
+    ['https://gcore.jsdelivr.net','https://fastly.jsdelivr.net'].map(host=>
+      host+'/gh/zhangqinkang/zhangqinkang.github.io@'+revision+path) : [];
+  const handedOff = navigator.serviceWorker?.controller &&
+    path.startsWith('/__entries/live-parts/');
+  const warm = handedOff && priority === 'low';
+  const sources = mirrors.length
+    ? handedOff ? [direct,mirrors[0],mirrors[1]] :
+      [mirrors[0], ...(index % 2 ? [direct,mirrors[1]] : [mirrors[1],direct])]
+    : [direct];
+  const controllers = sources.map(()=>new AbortController());
+  const stop = () => controllers.forEach(controller=>controller.abort());
+  if (signal.aborted) throw signal.reason;
+  signal.addEventListener('abort',stop,{once:true});
+  const timers = [];
+  try {
+    return await Promise.any(sources.map((url,position)=>position===0 ||
+      (handedOff && !warm && position===1) ? get(url,controllers[position]) :
+      new Promise((resolve,reject)=>{
+        timers.push(setTimeout(()=>{
+          if (signal.aborted) { reject(signal.reason); return; }
+          get(url,controllers[position]).then(resolve,reject);
+        },handedOff ? (warm ? 320 : 160) * position : 320 * position));
+      })));
+  } finally {
+    timers.forEach(clearTimeout);
+    signal.removeEventListener('abort',stop);
+    stop();
+  }
+};
+</script><script>
+(() => {
+  const archives=[{"path":"/__entries/home-desktop-interactive-57d5050a86a2.gz","digest":"57d5050a86a26f849059b1020803c6f970ea5543c18260d51dba33f8da6b5b58","preferred":"/__entries/home-desktop-interactive-57d5050a86a2.gz","reserve":"/__entries/home-desktop-interactive-57d5050a86a2.gz","recovery":true,"artwork":"/__entries/home-scroll-posters.json?v=e0b2355ca874","scrollArtwork":{"path":"/__entries/home-scroll-posters.json?v=e0b2355ca874","digest":"e0b2355ca8743f5bb1bebd2083d29b58e32bc245cb9a70787378060a3ceffc3a","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff/__entries/home-scroll-posters.json","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff/__entries/home-scroll-posters.json"},"fonts":["/original-font-delivery-06c9cb7421c1/c940764593d0fe5d596b.woff2","/original-font-delivery-06c9cb7421c1/6ee678c33f388dd7ba59.woff2"],"transportParts":["/__entries/live-parts/home-desktop-interactive-57d5050a86a2-0.bin","/__entries/live-parts/home-desktop-interactive-57d5050a86a2-1.bin","/__entries/live-parts/home-desktop-interactive-57d5050a86a2-2.bin","/__entries/live-parts/home-desktop-interactive-57d5050a86a2-3.bin","/__entries/live-parts/home-desktop-interactive-57d5050a86a2-4.bin","/__entries/live-parts/home-desktop-interactive-57d5050a86a2-5.bin"],"size":516374,"transportRevision":"19d468eea5b335f5407ded8cc3022de74fce01e1"},{"path":"/__entries/home-mobile-interactive-cf395beabafb.gz","digest":"cf395beabafba14c922d525346f8eea763e78295fae9d72871511b0e5375100c","preferred":"/__entries/home-mobile-interactive-cf395beabafb.gz","reserve":"/__entries/home-mobile-interactive-cf395beabafb.gz","sameOriginHedge":950,"recovery":true,"artwork":"/__entries/home-scroll-posters.json?v=e0b2355ca874","scrollArtwork":{"path":"/__entries/home-scroll-posters.json?v=e0b2355ca874","digest":"e0b2355ca8743f5bb1bebd2083d29b58e32bc245cb9a70787378060a3ceffc3a","preferred":"https://testingcf.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff/__entries/home-scroll-posters.json","reserve":"https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@34cacb8e6dcf75f3b989c68a92c5dabb5e62a4ff/__entries/home-scroll-posters.json","size":339030,"hedgeDelay":850,"sameOriginHedge":1100},"fonts":["/original-font-delivery-06c9cb7421c1/c940764593d0fe5d596b.woff2","/original-font-delivery-06c9cb7421c1/6ee678c33f388dd7ba59.woff2"],"transportParts":["/__entries/live-parts/home-mobile-interactive-cf395beabafb-0.bin","/__entries/live-parts/home-mobile-interactive-cf395beabafb-1.bin","/__entries/live-parts/home-mobile-interactive-cf395beabafb-2.bin","/__entries/live-parts/home-mobile-interactive-cf395beabafb-3.bin","/__entries/live-parts/home-mobile-interactive-cf395beabafb-4.bin","/__entries/live-parts/home-mobile-interactive-cf395beabafb-5.bin","/__entries/live-parts/home-mobile-interactive-cf395beabafb-6.bin"],"size":616664,"transportRevision":"19d468eea5b335f5407ded8cc3022de74fce01e1"}];
+  if(!archives)return;
+  const mobile=/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
+  const archive=archives[mobile&&archives.length===2?1:0];
+  if(archive.scrollArtwork)window.__portfolioEarlyScrollArtwork=archive.scrollArtwork;
+  else if(archive.artwork){
+    const request=fetch(archive.artwork,{priority:'low'});
+    request.catch(()=>{});
+    window.__portfolioEarlyArtwork={url:archive.artwork,request};
+  }
+  if(typeof DecompressionStream!=='function')return;
+  const origins=new Set([archive.preferred,archive.reserve].filter(Boolean).map(url=>new URL(url,location.href).origin));
+  for(const origin of origins){
+    if(origin===location.origin||origin==='https://gcore.jsdelivr.net')continue;
+    const link=document.createElement('link');
+    link.rel='preconnect';
+    link.crossOrigin='anonymous';
+    link.href=origin;
+    document.head.append(link);
+  }
+  for(const url of archive.fonts||[]){
+    const link=document.createElement('link');
+    link.rel='preload';
+    link.as='font';
+    link.type='font/woff2';
+    link.crossOrigin='anonymous';
+    link.fetchPriority='low';
+    link.href=url;
+    document.head.append(link);
+  }
+  try { if(sessionStorage.getItem(archive.path)===archive.digest)return; } catch {}
+  if(archive.pandaFrame)window.__portfolioEarlyPanda=archive;
+  if(archive.motionViewport)window.__portfolioEarlyMotionViewport=archive.motionViewport;
+  if(archive.mobileReference)window.__portfolioEarlyPandaMobileReference=archive.mobileReference;
+  if (archive.transportParts?.length) {
+    try {
+      const prepared = sessionStorage.getItem('portfolio-prepared-project:' + archive.path);
+      const home = archive.path.startsWith('/__entries/home-') &&
+        sessionStorage.getItem('portfolio-home-startup-bytes');
+      if ((prepared || home)?.startsWith(archive.digest + ':')) return;
+    } catch {}
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6800);
+    let hedge;
+    const verify = async bytes => {
+      const checksum = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      const hash = Array.from(checksum, byte => byte.toString(16).padStart(2, '0')).join('');
+      if (hash !== archive.digest) throw new Error('Portfolio startup archive changed');
+      return new Response(bytes);
+    };
+    const segments = Promise.all(archive.transportParts.map((path,index) =>
+      window.__portfolioReadLivePart(path,index,controller.signal,archive.transportRevision)
+    )).then(parts => new Blob(parts).arrayBuffer()).then(verify);
+    const whole = new Promise(resolve => { hedge = setTimeout(resolve, 2300); }).then(async () => {
+      const revision = '35f5921987542246a43a2403194695b625e5d82d';
+      const mirror = 'https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@' + revision + archive.path;
+      const addresses = location.hostname === 'zhangqinkang.github.io' ? [archive.path, mirror] : [archive.path];
+      return Promise.any(addresses.map(async path => {
+        const file = await fetch(path, {signal:controller.signal,credentials:'omit',priority:'high'});
+        if (!file.ok) throw new Error('Portfolio startup archive unavailable');
+        return verify(await file.arrayBuffer());
+      }));
+    });
+    const response = Promise.any([segments, whole]).catch(() => null).finally(() => {
+      clearTimeout(timeout);
+      clearTimeout(hedge);
+      controller.abort();
+    });
+    window.__portfolioLiveArchive = {path:archive.path,response};
+    window.__portfolioEarlyWholeArchive = new Map(
+      [archive.path, archive.preferred].filter(Boolean).map(path => {
+        const url = new URL(path, location.href).href;
+        return [url, {url, deadline:0, controller:new AbortController(),
+          response:response.then(value=>value?.clone())}];
+      })
+    );
+    if (archive.recovery) {
+      let launched = false;
+      const recover = () => {
+        if (launched || window.__portfolioNormalBoot || typeof recoverStalledPortfolioEntry !== 'function') return;
+        launched = true;
+        void recoverStalledPortfolioEntry(archive,response);
+      };
+      window.__portfolioTryEarlyRecovery = window.__portfolioTryHomeRecovery = recover;
+    }
+    return;
+  }
+  const start=url=>{
+    const controller=new AbortController();
+    const deadline=setTimeout(()=>controller.abort(),8000);
+    const response=fetch(url,{
+      priority:'high',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
+    }).then(async result => {
+      if (!result.ok) return result;
+      return new Response(await result.arrayBuffer(), {headers:result.headers});
+    }).catch(()=>null);
+    return {url:new URL(url,location.href).href,response,controller,deadline};
+  };
+  const startArchive=()=>{
+    const entry=start(archive.preferred);
+    window.__portfolioEarlyArchive=entry;
+    return entry.response;
+  };
+  const usesParts=archive.partPrefetch&&(!archive.partsChromiumOnly||/Chrom(?:e|ium)/.test(navigator.userAgent));
+  if(usesParts){
+    window.__portfolioEarlyArchiveParts=new Map(archive.partPrefetch.map(url=>[url,start(url)]));
+  }
+  function startDesktopArchive(){
+    const wholeArchive=new Map();
+  for(const url of [archive.path,archive.preferred]){
+    const key=new URL(url,location.href).href;
+    if(!wholeArchive.has(key))wholeArchive.set(key,start(url));
+  }
+  window.__portfolioEarlyWholeArchive=wholeArchive;
+  return Promise.any([...wholeArchive.values()].map(async entry=>{
+    const result=await entry.response;
+    if(!result?.ok)throw new Error('Startup archive unavailable');
+    return result;
+  })).catch(()=>null);
+  }
+  function startMobileArchive() {
+    if (!usesParts) return startArchive();
+    const streams = [...window.__portfolioEarlyArchiveParts.values()];
+    const controller = new AbortController();
+    const whole = () => start(archive.preferred).response.then(response => {
+      if (!response?.ok) throw new Error('Home startup unavailable');
+      return response;
+    });
+    let timer;
+    const chunks = Promise.all(streams.map(async stream => {
+      const response = await stream.response;
+      if (!response?.ok) throw new Error('Home startup piece unavailable');
+      return response.clone().arrayBuffer();
+    })).then(parts => new Response(new Blob(parts)));
+    const alternate = new Promise(resolve => { timer=setTimeout(resolve,1100); }).then(whole);
+    const response = Promise.any([chunks,alternate]).catch(()=>null).finally(()=>clearTimeout(timer));
+    window.__portfolioEarlyArchive = {
+      url:new URL(archive.preferred,location.href).href,response,controller,deadline:0,
+    };
+    return response;
+  }
+  const response = archive.path.startsWith('/__entries/home-desktop') ? startDesktopArchive() : startMobileArchive();
+  if (archive.recovery) {
+    let launched = false;
+    window.__portfolioTryHomeRecovery = () => {
+      if (launched || window.__portfolioNormalBoot || typeof recoverStalledPortfolioEntry !== 'function') return;
+      launched = true;
+      void recoverStalledPortfolioEntry(archive,response);
+    };
+    setTimeout(window.__portfolioTryHomeRecovery,350);
+  }
+})();
+</script><script>
 (() => {
   const asset={"path":"/__entries/home-bootstrap-ae14a5f9c091.js","integrity":"rhSl+cCRV0PoJKIhzmf4AAerq8TEtLbhqQghQgi8OjE=","parts":["/__entries/live-parts/home-panda-preview-dfdf72979d50-0.bin","/__entries/live-parts/home-panda-preview-dfdf72979d50-1.bin"],"transportRevision":"1153b2665d062a89f57630d270d748daafb012fb","mobileVariant":{"path":"/__entries/home-mobile-bootstrap-cb85bafe6575.js","integrity":"y4W6/mV1yHL7nbxAr/eiG4HdITptMAHQYTZAIQLWSV8=","parts":["/__entries/live-parts/home-mobile-native-entry-d46f6ce400bb-0.bin","/__entries/live-parts/home-mobile-native-entry-d46f6ce400bb-1.bin","/__entries/live-parts/home-mobile-native-entry-d46f6ce400bb-2.bin"],"transportRevision":"ac192a7278f3258ea01299a0edf826ab0e9dc1b3"}};
   if (/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)) Object.assign(asset, asset.mobileVariant);
@@ -78,17 +271,13 @@ window.__portfolioCarryFastHome = program => {
   };
   const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let inlineTimer;
-  if (typeof DecompressionStream === 'function') {
-    sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 2600); }).then(async () => {
-      if (!document.getElementById('portfolio-inline-boot') && document.readyState === 'loading') {
-        await new Promise(resolve => addEventListener('DOMContentLoaded', resolve, {once:true}));
-      }
-      const payload = document.getElementById('portfolio-inline-boot');
-      if (!payload) throw new Error('Inline entry unavailable');
-      const text = payload.textContent;
-      const bytes = Uint8Array.fromBase64?.(text) ?? Uint8Array.from(atob(text), value => value.charCodeAt(0));
-      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-      return applyVerifiedBytes(await new Response(stream).arrayBuffer(), payload.dataset.integrity);
+  const recoveries = {"y4W6/mV1yHL7nbxAr/eiG4HdITptMAHQYTZAIQLWSV8=":"/__entries/home-boot-recovery-d46f6ce400bb.gz"};
+  if (typeof DecompressionStream === 'function' && recoveries[asset.integrity]) {
+    sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 420); }).then(async () => {
+      guard.signal.throwIfAborted();
+      const reply = await fetch(recoveries[asset.integrity], {priority:'high', signal:guard.signal});
+      if (!reply.ok) throw new Error('Entry recovery unavailable');
+      return unpackBoot(await reply.blob());
     }));
   }
   let timer;
