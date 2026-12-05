@@ -65,7 +65,7 @@
   observer.observe(document, {subtree:true, childList:true});
 
   function receive(pack) {
-    return fetch(pack.path, {priority:criticalPack(pack) ? 'high' : 'low'}).then(async response => {
+    return fetch(pack.path, {priority:transferPriority.get(pack)}).then(async response => {
       if (!response.ok || !response.body) return;
       if (pack.eager) startFollowing();
       const input = response.body.getReader();
@@ -109,7 +109,19 @@
     });
   }
   const [opening, continuation, certificates] = packs;
-  const criticalPack = pack => pack === opening || (mobile && pack === continuation);
+  window.__portfolioWarmHomeCertificates = () => {
+    for (const [path] of certificates.images) {
+      if (!path.startsWith('/certificates/') || artwork.get(path).address) continue;
+      const image = new Image();
+      image.fetchPriority = 'high';
+      image.src = path;
+    }
+  };
+  const transferPriority = new Map([
+    [opening, 'high'],
+    [continuation, mobile ? 'high' : 'low'],
+    [certificates, 'auto'],
+  ]);
   let following = false;
   function startFollowing() {
     if (following) return;
@@ -450,6 +462,7 @@ window.__portfolioHomeAppMounted = Promise.all([application, window.__portfolioH
     } else {
       await import(app.url);
     }
+    window.__portfolioWarmHomeCertificates?.();
   } finally {
     temporary.forEach(url => URL.revokeObjectURL(url));
   }
