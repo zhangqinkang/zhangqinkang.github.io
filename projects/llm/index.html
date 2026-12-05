@@ -158,6 +158,7 @@
       if (!hasLogos(canvas)) { render = requestAnimationFrame(show); return; }
       canvas.style.opacity = '1';
       poster.style.opacity = '0';
+      cover.dispatchEvent(new Event('portfolio:city-painted'));
     };
     render = requestAnimationFrame(show);
   }).catch(()=>{});
