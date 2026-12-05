@@ -1,0 +1,126 @@
+(() => {
+  if (!/^\/(?:index\.html)?$/.test(location.pathname) || window.__portfolioHomeDetails) return;
+  window.__portfolioHomeDetails = true;
+  const readers = {"/certificates/adobe-photoshop-certificate.png":"/certificates/adobe-photoshop-certificate-reader.webp","/certificates/photoshop-design-cover.jpg":"/certificates/photoshop-design-cover-reader.webp","/certificates/photoshop-design-details-redacted.jpg":"/certificates/photoshop-design-details-redacted-reader.webp","/certificates/photoshop-design-notes.jpg":"/certificates/photoshop-design-notes-reader.webp","/certificates/photoshop-design-title.jpg":"/certificates/photoshop-design-title-reader.webp","/certificates/ui-design-cover.jpg":"/certificates/ui-design-cover-reader.webp","/certificates/ui-design-details-redacted.jpg":"/certificates/ui-design-details-redacted-reader.webp","/certificates/ui-design-notes.jpg":"/certificates/ui-design-notes-reader.webp","/certificates/ui-design-title.jpg":"/certificates/ui-design-title-reader.webp","/certificates/ux-design-cover.jpg":"/certificates/ux-design-cover-reader.webp","/certificates/ux-design-details-redacted.jpg":"/certificates/ux-design-details-redacted-reader.webp","/certificates/ux-design-notes.jpg":"/certificates/ux-design-notes-reader.webp","/certificates/ux-design-title.jpg":"/certificates/ux-design-title-reader.webp","/certificates/web-design-cover.jpg":"/certificates/web-design-cover-reader.webp","/certificates/web-design-details-redacted.jpg":"/certificates/web-design-details-redacted-reader.webp","/certificates/web-design-notes.jpg":"/certificates/web-design-notes-reader.webp","/certificates/web-design-title.jpg":"/certificates/web-design-title-reader.webp"};
+  const media = window.__portfolioLlmCardMedia;
+  const card = '.jack-showcase-card .llm-showcase-cover';
+  const dialog = '#certificate-dialog-title';
+  const covers = new WeakSet();
+  const style = document.createElement('style');
+  style.textContent = `
+    ${card}[data-llm-composited] > :not(.llm-composited-art) {display:none!important}
+    ${card}[data-llm-composited] > .llm-composited-art {
+      position:absolute;inset:0;display:block;width:100%;height:100%;
+      max-width:none;object-fit:fill;pointer-events:none;
+    }
+    ${card}[data-llm-composited] > video.llm-composited-art {opacity:0}
+    ${card}[data-llm-composited] > video[data-llm-composited-frame] {opacity:1}
+  `;
+  function installStyle() {
+    if (!style.isConnected) document.head?.append(style);
+  }
+
+  function prepareCover(cover) {
+    if (covers.has(cover) || !media) return;
+    covers.add(cover);
+    if (!cover.hasAttribute('data-llm-composited')) {
+      // The native entry without a verified startup archive still has
+      // the separate device markup. Keep it hidden behind the same film.
+      cover.dataset.llmComposited = '';
+      for (const child of cover.querySelectorAll('video')) child.pause();
+      const poster = new Image();
+      poster.className = 'llm-composited-art';
+      poster.alt = '';
+      poster.src = media.poster;
+      cover.append(poster);
+    }
+    const poster = cover.querySelector('img.llm-composited-art');
+    let openingStarted = poster?.complete ? performance.now() : 0;
+    poster?.addEventListener('load',() => { openingStarted = performance.now(); },{once:true});
+    const video = document.createElement('video');
+    video.className = 'llm-composited-art';
+    video.loop = video.muted = video.defaultMuted = video.playsInline = true;
+    video.disablePictureInPicture = true;
+    video.setAttribute('aria-hidden','true');
+    video.preload = 'auto';
+    let active = false;
+    let retried = false;
+    const play = () => {
+      if (active && !document.hidden && cover.isConnected) void video.play().catch(() => {});
+      else video.pause();
+    };
+    const prepare = () => {
+      if (video.hasAttribute('src')) return;
+      video.src = media.video;
+      cover.append(video);
+    };
+    let aligned = false;
+    const show = () => {
+      if (video.readyState < 2 || !video.isConnected || video.seeking) return;
+      const openingTime = Math.min((performance.now() - openingStarted) / 1000,media.opening);
+      if (!aligned && openingStarted && openingTime > video.currentTime + .09 &&
+          video.seekable.length && video.seekable.end(0) >= openingTime) {
+        aligned = true;
+        video.addEventListener('seeked',paint,{once:true});
+        video.currentTime = openingTime;
+        return;
+      }
+      video.dataset.llmCompositedFrame = '';
+    };
+    const paint = () => {
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(show);
+      else show();
+    };
+    video.addEventListener('playing',paint);
+    video.addEventListener('error', () => {
+      delete video.dataset.llmCompositedFrame;
+      if (!retried) {
+        retried = true;
+        video.src = media.video + '?retry=1';
+        play();
+      }
+    });
+    const ahead = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        prepare();
+        ahead.disconnect();
+      }
+    }, {rootMargin:'4300px 0px'});
+    const visible = new IntersectionObserver(([entry]) => {
+      active = entry.isIntersecting;
+      if (active) prepare();
+      play();
+    });
+    ahead.observe(cover);
+    visible.observe(cover);
+    document.addEventListener('visibilitychange',play);
+  }
+
+  function update() {
+    installStyle();
+    for (const cover of document.querySelectorAll(card)) prepareCover(cover);
+    const modal = document.querySelector(dialog)?.closest('[role="dialog"]');
+    if (!modal) return;
+    for (const [index, image] of [...modal.querySelectorAll('figure img')].entries()) {
+      const original = image.getAttribute('src');
+      const reader = readers[original];
+      if (!reader || image.hasAttribute('data-certificate-reader')) continue;
+      image.dataset.certificateReader = '';
+      image.loading = 'eager';
+      image.fetchPriority = index < 2 ? 'high' : 'auto';
+      image.addEventListener('error', () => { if (image.getAttribute('src') === reader) image.src = original; }, {once:true});
+      image.src = reader;
+    }
+  }
+
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      if (/^\/(?:index\.html)?$/.test(location.pathname)) update();
+    });
+  }).observe(document, {subtree:true,childList:true});
+  update();
+})();
