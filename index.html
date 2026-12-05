@@ -101,23 +101,23 @@
         window.__portfolioLoadHomeProjectPreviews?.('pandaai');
       }
       nearby.disconnect();
+      watcher.disconnect();
       return;
     }
   },{rootMargin:'1600px 0px'});
   const sections = new WeakSet();
-  const watcher = new MutationObserver(() => {
-    const section = document.getElementById('experience');
-    if (section && !sections.has(section)) {
-      sections.add(section);
-      nearby.observe(section);
+  function observeWork() {
+    for (const id of ['experience','jack-showcase']) {
+      const section = document.getElementById(id);
+      if (section && !sections.has(section)) {
+        sections.add(section);
+        nearby.observe(section);
+      }
     }
-  });
-  watcher.observe(document,{childList:true,subtree:true});
-  const section = document.getElementById('experience');
-  if (section) {
-    sections.add(section);
-    nearby.observe(section);
   }
+  const watcher = new MutationObserver(observeWork);
+  watcher.observe(document,{childList:true,subtree:true});
+  observeWork();
 
   function remember() {
     const y = scrollY;
@@ -210,7 +210,7 @@
   },{capture:true});
 };
 window.__portfolioBindFastProjectLinks();
-</script><script>window.__portfolioLlmCardMedia={"desktop":{"opening":0.56,"bytes":707236,"video":"/__entries/llm-card-desktop-46c20421cfc2.mp4","poster":"/__entries/llm-card-desktop-f8bc64ebebf2.webp"},"mobile":{"opening":0.583,"bytes":261255,"video":"/__entries/llm-card-mobile-4b048e78485b.mp4","poster":"/__entries/llm-card-mobile-ac2d0fec0a93.webp"}}[/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)?"mobile":"desktop"];
+</script><script>window.__portfolioLoadHomeProjectPreviews ??= name => {if(!name||name==="llm")return;const projects={"pandaai":"/__entries/home-quick-projects-pandaai-0bb6b83984ed.js","other":"/__entries/home-quick-projects-other-6643cdb165ea.js"};window.__portfolioFetchHomeScript(projects[name==="pandaai"?"pandaai":"other"]);};</script><script>window.__portfolioLlmCardMedia={"desktop":{"opening":0.56,"bytes":707236,"video":"/__entries/llm-card-desktop-46c20421cfc2.mp4","poster":"/__entries/llm-card-desktop-f8bc64ebebf2.webp"},"mobile":{"opening":0.583,"bytes":261255,"video":"/__entries/llm-card-mobile-4b048e78485b.mp4","poster":"/__entries/llm-card-mobile-ac2d0fec0a93.webp"}}[/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)?"mobile":"desktop"];
 (() => {
   const media = window.__portfolioLlmCardMedia;
   window.__portfolioPrimeLlmCard = () => {
@@ -2761,4 +2761,4 @@ if (!window.__portfolioHomePandaCard && /^\/(?:index\.html)?$/.test(location.pat
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
 
 <noscript>请启用 JavaScript。<a href="https://e1fc82ea.zhangqinkang.pages.dev/">打开首发作品集</a></noscript>
-<script>window.__portfolioReleaseHomePacket();</script><script>window.__portfolioLoadHomeDetails ??= () => {window.__portfolioFetchHomeScript("/__entries/home-card-and-certificates-1030852dfbe7.js");};window.__portfolioLoadHomeDetails();</script><script>window.__portfolioLoadHomeProjectPreviews ??= name => {if(!name||name==="llm")return;const projects={"pandaai":"/__entries/home-quick-projects-pandaai-0bb6b83984ed.js","other":"/__entries/home-quick-projects-other-6643cdb165ea.js"};window.__portfolioFetchHomeScript(projects[name==="pandaai"?"pandaai":"other"]);};</script></html>
+<script>window.__portfolioReleaseHomePacket();</script><script>window.__portfolioLoadHomeDetails ??= () => {window.__portfolioFetchHomeScript("/__entries/home-card-and-certificates-1030852dfbe7.js");};window.__portfolioLoadHomeDetails();</script></html>
