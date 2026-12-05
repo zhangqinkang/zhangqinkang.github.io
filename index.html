@@ -65,7 +65,7 @@
   observer.observe(document, {subtree:true, childList:true});
 
   function receive(pack) {
-    return fetch(pack.path, {priority:transferPriority.get(pack)}).then(async response => {
+    return fetch(pack.path, {priority:pack.eager ? 'high' : 'auto'}).then(async response => {
       if (!response.ok || !response.body) return;
       if (pack.eager) startFollowing();
       const input = response.body.getReader();
@@ -108,31 +108,16 @@
       disconnectAfterMount();
     });
   }
-  const [opening, continuation, certificates] = packs;
-  window.__portfolioWarmHomeCertificates = () => {
-    for (const [path] of certificates.images) {
-      if (!path.startsWith('/certificates/') || artwork.get(path).address) continue;
-      const image = new Image();
-      image.fetchPriority = 'high';
-      image.src = path;
-    }
-  };
-  const transferPriority = new Map([
-    [opening, 'high'],
-    [continuation, mobile ? 'high' : 'low'],
-    [certificates, 'auto'],
-  ]);
   let following = false;
   function startFollowing() {
     if (following) return;
     following = true;
     clearTimeout(followTimer);
-    if (!mobile) void receive(continuation);
-    void receive(certificates);
+    packs.filter(pack => !pack.eager).forEach(receive);
   }
-  const followTimer = setTimeout(startFollowing, 850);
+  const opening = packs.find(pack => pack.eager);
+  const followTimer = setTimeout(startFollowing, 200);
   void receive(opening);
-  if (mobile) void receive(continuation);
   // The portrait is also safe to decode from its original standalone URL
   // if its stream is still queued.
   setTimeout(() => decodeOriginal(opening.images[0][0]), 800);
@@ -462,7 +447,6 @@ window.__portfolioHomeAppMounted = Promise.all([application, window.__portfolioH
     } else {
       await import(app.url);
     }
-    window.__portfolioWarmHomeCertificates?.();
   } finally {
     temporary.forEach(url => URL.revokeObjectURL(url));
   }
