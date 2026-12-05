@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>张勤康 · 作品集</title><script>if(location.pathname==="/projects/pandaai/index.html")history.replaceState(history.state,"","/projects/pandaai/"+location.search+location.hash);window.__portfolioPandaPageRelease="panda-canonical-v2";navigator.serviceWorker?.addEventListener("message",event=>{if(event.data?.type==="portfolio-panda-page-version")event.ports[0]?.postMessage(window.__portfolioPandaPageRelease);});window.__portfolioPandaV3Packet=new Promise(resolve=>{window.__portfolioReleasePandaV3Packet=resolve;});</script><script data-panda-authored-cycle-runtime>function installPandaAuthoredCycle(sources, root = document) {
+<title>张勤康 · 作品集</title><script>if(location.pathname==="/projects/pandaai/index.html")history.replaceState(history.state,"","/projects/pandaai/"+location.search+location.hash);window.__portfolioPandaPageRelease="panda-canonical-v3";navigator.serviceWorker?.addEventListener("message",event=>{if(event.data?.type==="portfolio-panda-page-version")event.ports[0]?.postMessage(window.__portfolioPandaPageRelease);});window.__portfolioPandaV3Packet=new Promise(resolve=>{window.__portfolioReleasePandaV3Packet=resolve;});</script><script data-panda-authored-cycle-runtime>function installPandaAuthoredCycle(sources, root = document) {
   const isHome = /^\/(?:index\.html)?$/.test(location.pathname);
   if (!isHome && window.__portfolioProjectCoverRuntime?.document === document) {
     window.__portfolioProjectCoverRuntime.scan(root);
@@ -431,7 +431,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
       });
     }
     const script=document.createElement('script');
-    script.text=code;
+    script.text=code.replace(/const portfolioCaseRepairs = \{[^\n]+\};/, setup => setup + "\nconst mobileV3Opening = portfolioCaseRepairs[\"/assets/index-B4cBenVn-pages-panda-mobile.js\"];\nmobileV3Opening[0] = \"/assets/index-B4cBenVn-pages-panda-mobile-case-display-8c2369f44599.js\";\nfor (const patches of [mobileV3Opening[1], ...(mobileV3Opening[2] || [])]) patches.push(...[[\"h=e?844:1080,g=u&&t;\", \"h=e?844:1080,g=(u||Boolean(window.__portfolioPandaDirectV3))&&t;\"], [\"u.scrollHeight-h),f=d\", \"u.scrollHeight-u.clientHeight),f=d\"]]);\n");
     window.__portfolioPandaV3Packet.then(() => document.head.append(script));
   }
   if (!crypto.subtle) {
@@ -625,14 +625,24 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   addEventListener('scroll', scheduleBoundary, {passive:true});
   const style = document.createElement('style');
   style.textContent = `
-    .panda-v3-showcase .panda-live-site-canvas[data-panda-natural-fit] {
+    :root .panda-v3-showcase .panda-live-site-viewport > .panda-live-site-canvas[data-panda-natural-fit] {
       width:var(--panda-fit-width)!important;height:var(--panda-fit-height)!important;
-      zoom:1!important;transform-origin:0 0!important;
-      transform:scale(var(--panda-fit-scale))!important;
-      left:var(--panda-fit-left)!important;top:var(--panda-fit-top)!important;
+      transform-origin:0 0!important;
+      left:0!important;top:0!important;
+    }
+    :root .panda-v3-showcase .panda-live-site-viewport > .panda-live-site-canvas[data-panda-natural-fit="zoom"] {
+      transform:none!important;zoom:var(--panda-fit-scale)!important;
+    }
+    :root .panda-v3-showcase .panda-live-site-viewport > .panda-live-site-canvas[data-panda-natural-fit="transform"] {
+      zoom:1!important;transform:scale(var(--panda-fit-scale))!important;
+    }
+    .panda-v3-showcase:not([data-return-source="pending"]) .panda-live-site-viewport[data-panda-v3-native-opening]>.panda-live-loading-poster {
+      visibility:hidden!important;opacity:0!important;
     }
   `;
   document.head.append(style);
+  const scaleMethod = /AppleWebKit/.test(navigator.userAgent) &&
+    !/Chrome|Chromium|Edg|OPR/.test(navigator.userAgent) ? 'transform' : 'zoom';
 
   const fit = new ResizeObserver(entries => {
     for (const {target} of entries) {
@@ -645,21 +655,30 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   function fitFrame(frame, screen) {
     const board = frame.closest('.panda-live-site-canvas');
     const mobile = screen.classList.contains('is-mobile');
-    const width = mobile ? 390 : 1920, height = mobile ? 844 : 1080;
-    const scale = Math.min(screen.clientWidth / width, screen.clientHeight / height);
-    if (!board || !scale) return;
-    board.dataset.pandaNaturalFit = '';
+    const width = mobile ? 390 : 1920;
+    const {width: screenWidth, height: screenHeight} = screen.getBoundingClientRect();
+    const scale = screenWidth / width;
+    if (!board || !scale || !screenHeight) return;
+    const height = Math.ceil(screenHeight / scale);
+    board.dataset.pandaNaturalFit = scaleMethod;
     board.style.setProperty('--panda-fit-width', width + 'px');
     board.style.setProperty('--panda-fit-height', height + 'px');
     board.style.setProperty('--panda-fit-scale', scale);
-    board.style.setProperty('--panda-fit-left', (screen.clientWidth - width * scale) / 2 + 'px');
-    board.style.setProperty('--panda-fit-top', (screen.clientHeight - height * scale) * (mobile ? 1 : .5) + 'px');
   }
 
   const localDocument = window.__portfolioPandaV3LocalDocument;
   const posters = window.__portfolioPandaV3LocalPosters;
   let preparedDocument;
+  let preparedMarkup;
+  let openingImage;
   let recoveryDocument;
+  if (localDocument && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const scanner = document.createElement('link');
+    scanner.rel = 'modulepreload';
+    scanner.href = '/panda-original/scanning-hero.js?v=11';
+    scanner.fetchPriority = 'low';
+    document.head.append(scanner);
+  }
   function prepareLocalDocument() {
     if (!localDocument || typeof DecompressionStream !== 'function') return null;
     return preparedDocument ??= Promise.resolve().then(() => {
@@ -667,9 +686,19 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
         Uint8Array.from(atob(localDocument), character => character.charCodeAt(0));
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       return new Response(stream).text();
+    }).then(async markup => {
+      const image = markup.match(/src="(data:image\/[^"]+)" alt="PandaAI" class="hero-bg"/);
+      if (image) {
+        openingImage = new Image();
+        openingImage.src = image[1];
+        await openingImage.decode().catch(() => {});
+      }
+      return preparedMarkup = markup;
     });
   }
-  if (localDocument) void prepareLocalDocument()?.catch(() => {});
+  const packet = prepareLocalDocument();
+  if (packet) packet.catch(() => {});
+  Promise.resolve(packet).then(window.__portfolioReleasePandaV3Packet, window.__portfolioReleasePandaV3Packet);
   window.__portfolioPandaMirror = path => useMirrors ? mirror('cdn') + path : null;
   window.__portfolioReadPandaDocument = async (address, expected) => {
     const origin = new URL(address, location.origin);
@@ -757,17 +786,53 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
       });
       frame.src = original + '#' + mode;
     };
-    const document = prepareLocalDocument();
-    if (!document) return startNetwork();
-    document.then(markup => {
+    const mount = markup => {
       if (!frame.isConnected) return;
+      const source = markup.replace('__PORTFOLIO_V3_DEVICE__', mode);
+      const view = frame.contentWindow;
+      const doc = frame.contentDocument;
       localFrames.add(frame);
-      frame.addEventListener('load', () => {
-        frame.contentDocument?.addEventListener('scroll', scheduleBoundary, {capture:true,passive:true});
+      const bind = () => {
+        const live = frame.contentDocument;
+        if (!live?.querySelector('.page-stack .hero')) return;
+        live.addEventListener('scroll', scheduleBoundary, {capture:true,passive:true});
         scheduleBoundary();
+      };
+      try {
+        view.stop();
+        doc.open();
+        doc.write(source);
+        doc.close();
+        bind();
+      } catch {
+        frame.addEventListener('load', bind);
+        frame.srcdoc = source;
+      }
+      const reveal = () => {
+        if (!frame.isConnected) return;
+        const source = frame.contentDocument;
+        const hero = source?.querySelector('.page-stack .hero');
+        const bitmap = hero?.querySelector('.hero-bg');
+        const root = source?.documentElement;
+        if (!bitmap || !root || !frame.contentWindow?.__portfolioPreparedV3Page) return;
+        const decoded = bitmap.complete && bitmap.naturalWidth ||
+          openingImage?.naturalWidth && bitmap.src === openingImage.src;
+        if (decoded &&
+            source.defaultView.getComputedStyle(root).getPropertyValue('--portfolio-v3-styles-ready').trim() === '1') {
+          screen.dataset.pandaV3NativeOpening = '';
+        } else if (!bitmap.complete) {
+          void bitmap.decode().then(reveal, () => {});
+        }
+      };
+      frame.addEventListener('load', () => {
+        delete screen.dataset.pandaV3NativeOpening;
+        reveal();
       });
-      frame.srcdoc = markup.replace('__PORTFOLIO_V3_DEVICE__', mode);
-    }).catch(startNetwork);
+      reveal();
+    };
+    if (preparedMarkup) mount(preparedMarkup);
+    else if (packet) packet.then(mount).catch(startNetwork);
+    else startNetwork();
   }
 
   function scan(node) {
@@ -783,7 +848,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   scan(document.documentElement);
 })();
 
-window.__portfolioReleasePandaV3Packet();</script><script>
+</script><script>
 if (/^\/projects\/pandaai\/?$/.test(location.pathname)) {
   const stage = document.createElement('link');
   stage.rel = 'preload';
