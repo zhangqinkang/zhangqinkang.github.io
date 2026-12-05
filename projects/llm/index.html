@@ -491,28 +491,37 @@ window.__portfolioLiveLlmFonts = Promise.all([["LLM Pixel","400","U+20,U+2E-39,U
     if (mounted.has(surface) || reduced.matches) return;
     mounted.add(surface);
     let visible = false;
-    let source;
     let reveal;
     let video;
+    let overlay;
     function start() {
       if (!surface.isConnected) { view.disconnect();clearInterval(media);return; }
-      const layer = surface.querySelector('.match-frame-layer.is-active,.match-frame-layer.is-entering');
-      if (layer?.dataset.stageId && layer.dataset.stageId !== 'live') {
+      const exhibit = surface.closest('#llm-exhibit');
+      const tabs = [...(exhibit?.querySelectorAll('.match-art-rail nav button') ?? [])];
+      const selected = tabs.findIndex(button => button.getAttribute('aria-current') === 'step');
+      const layer = surface.querySelector('.match-frame-layer.is-entering[data-stage-id],.match-frame-layer.is-active[data-stage-id]');
+      if (selected > 0 || layer?.dataset.stageId && layer.dataset.stageId !== 'live') {
         if (reveal) reveal.style.visibility='hidden';
+        if (overlay) { overlay.hidden = true; overlay.pause(); }
         return;
       }
       if (!visible) return;
+      const framed = surface.querySelector('.match-frame-layer.is-active iframe,.match-frame-layer.is-entering iframe');
       const original = surface.querySelector('video[data-live-arena]:not([data-llm-preview-video])');
-      if (original) {
-        if (video && video!==original) video.remove();
-        video=original;
-      } else if(!video) {
-        video=document.createElement('video');
-        video.dataset.llmPreviewVideo='';
-        video.dataset.liveArena='';
-        video.setAttribute('aria-hidden','true');
-        video.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;z-index:1';
-        surface.append(video);
+      if (original && !framed) {
+        if (overlay) { overlay.hidden = true; overlay.pause(); }
+        video = original;
+      } else {
+        if (!overlay) {
+          overlay=document.createElement('video');
+          overlay.dataset.llmPreviewVideo='';
+          overlay.dataset.liveArena='';
+          overlay.setAttribute('aria-hidden','true');
+          overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;z-index:3';
+          surface.append(overlay);
+        }
+        overlay.hidden = false;
+        video = overlay;
       }
       if (!video.dataset.llmPlaybackOptimized && !(video.currentTime>.05&&video.readyState>=2)) {
         video.dataset.llmPlaybackOptimized='';
