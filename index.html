@@ -3,7 +3,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>张勤康 · 作品集</title><script>window.__portfolioLlmCardMedia={"desktop":{"opening":0.56,"video":"/__entries/llm-card-desktop-46c20421cfc2.mp4","poster":"/__entries/llm-card-desktop-f8bc64ebebf2.webp"},"mobile":{"opening":0.583,"video":"/__entries/llm-card-mobile-4b048e78485b.mp4","poster":"/__entries/llm-card-mobile-ac2d0fec0a93.webp"}}[/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)?"mobile":"desktop"];</script><meta name="portfolio-home-release" content="home-llm-original-composition-v1"><script>(() => {
+<title>张勤康 · 作品集</title><script>window.__portfolioLlmCardMedia={"desktop":{"opening":0.56,"video":"/__entries/llm-card-desktop-46c20421cfc2.mp4","poster":"/__entries/llm-card-desktop-f8bc64ebebf2.webp"},"mobile":{"opening":0.583,"video":"/__entries/llm-card-mobile-4b048e78485b.mp4","poster":"/__entries/llm-card-mobile-ac2d0fec0a93.webp"}}[/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)?"mobile":"desktop"];
+(() => {
+  const media = window.__portfolioLlmCardMedia;
+  window.__portfolioPrimeLlmCard = () => {
+    if (window.__portfolioPreparedLlmCard) return window.__portfolioPreparedLlmCard;
+    const poster = new Image();
+    poster.fetchPriority = 'low';
+    poster.src = media.poster;
+    const video = document.createElement('video');
+    video.muted = video.defaultMuted = video.playsInline = true;
+    video.preload = 'auto';
+    video.src = media.video;
+    window.__portfolioPreparedLlmCard = {poster,video};
+    return window.__portfolioPreparedLlmCard;
+  };
+  addEventListener('load', () => {
+    if (!window.__portfolioLlmCardAttached && !navigator.connection?.saveData &&
+        /^\/(?:index\.html)?$/.test(location.pathname)) {
+      window.__portfolioPrimeLlmCard();
+    }
+  }, {once:true});
+})();
+</script><meta name="portfolio-home-release" content="home-llm-composition-primed-v2"><script>(() => {
   if (window.__portfolioFetchHomeScript) return;
   const loads = new Map();
   function load(address, retry = true) {
@@ -2289,4 +2311,4 @@ if (!window.__portfolioHomePandaCard && /^\/(?:index\.html)?$/.test(location.pat
 <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin>
 
 <noscript>请启用 JavaScript。<a href="https://e1fc82ea.zhangqinkang.pages.dev/">打开首发作品集</a></noscript>
-<script>window.__portfolioReleaseHomePacket();</script><script>window.__portfolioLoadHomeDetails ??= () => {window.__portfolioFetchHomeScript("/__entries/home-card-and-certificates-7e7a004d1b80.js");};window.__portfolioLoadHomeDetails();</script><script>window.__portfolioLoadHomeProjectPreviews ??= () => {window.__portfolioFetchHomeScript("/__entries/home-quick-projects-b9ba0880cc8c.js");window.__portfolioFetchHomeScript("/__entries/llm-home-b933f9dce606.js");};window.__portfolioLoadHomeProjectPreviews();</script></html>
+<script>window.__portfolioReleaseHomePacket();</script><script>window.__portfolioLoadHomeDetails ??= () => {window.__portfolioFetchHomeScript("/__entries/home-card-and-certificates-a969ebf20806.js");};window.__portfolioLoadHomeDetails();</script><script>window.__portfolioLoadHomeProjectPreviews ??= () => {window.__portfolioFetchHomeScript("/__entries/home-quick-projects-b9ba0880cc8c.js");window.__portfolioFetchHomeScript("/__entries/llm-home-b933f9dce606.js");};window.__portfolioLoadHomeProjectPreviews();</script></html>
