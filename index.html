@@ -95,16 +95,37 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-direct-9a4a4dc4d7b6.html",["/__entries/home-visual-recovery-fe8d8079ea5a.json", "/__entries/home-visual-recovery-348a39a1ab8f.json", "/__entries/home-visual-recovery-d603984e8183.json", "/__entries/home-visual-recovery-f43ca2c76be5.json", "/__entries/home-visual-recovery-9454792615d7.json", "/__entries/home-visual-recovery-6163e8db811a.json", "/__entries/home-visual-recovery-6814f52456d7.json", "/__entries/home-visual-recovery-597235b63dc8.json", "/__entries/home-visual-recovery-2735cb199f3c.json", "/__entries/home-visual-recovery-ea05d4dfff0a.json", "/__entries/home-visual-recovery-53f506972b27.json", "/__entries/home-visual-recovery-fa3e2ff5e312.json"]);</script><script>window.__portfolioRestoreHomeWorkPosition = () => {
-  if (!document.referrer.startsWith(location.origin + '/projects/') &&
-      performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
-  try {
-    if (sessionStorage.getItem('portfolio-restore-entry') !== '1') return;
-    const top = Number(sessionStorage.getItem('portfolio-project-entry'));
-    if (!Number.isFinite(top) || top <= 0) return;
-    window.scrollTo({top, behavior:'instant'});
-  } catch {}
-};
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-direct-9a560f4ede7c.html",["/__entries/home-visual-recovery-d197e0918508.json", "/__entries/home-visual-recovery-129d99dd944f.json", "/__entries/home-visual-recovery-9eaa6fbbfdd3.json", "/__entries/home-visual-recovery-cb516756353a.json", "/__entries/home-visual-recovery-fca6eff34979.json", "/__entries/home-visual-recovery-dc0acd9a2a82.json", "/__entries/home-visual-recovery-3b2a27c6cd22.json", "/__entries/home-visual-recovery-997f15e9a0d4.json", "/__entries/home-visual-recovery-de2dba9c6a77.json", "/__entries/home-visual-recovery-fd83cd039807.json", "/__entries/home-visual-recovery-08d39a64971a.json", "/__entries/home-visual-recovery-827e771194ab.json"]);</script><script>(() => {
+  function restore(backForward) {
+    const fromProject = document.referrer.startsWith(location.origin + '/projects/');
+    if (!fromProject && !backForward) return;
+    try {
+      const savedPosition = backForward && history.state?.portfolioGitHubCardPosition;
+      const pendingEntry = sessionStorage.getItem('portfolio-restore-entry') === '1';
+      if (!savedPosition && !pendingEntry) return;
+      const top = Number(savedPosition || sessionStorage.getItem('portfolio-project-entry'));
+      if (!Number.isFinite(top) || top <= 0) return;
+      scrollTo({top, behavior:'instant'});
+      // WebKit can apply its own history position after the authored tree is attached.
+      const input = new AbortController();
+      const cancel = () => input.abort();
+      for (const event of ['wheel','touchmove','keydown']) {
+        addEventListener(event,cancel,{capture:true,passive:true,signal:input.signal});
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!input.signal.aborted && scrollY <= 4) scrollTo({top, behavior:'instant'});
+        cancel();
+      }));
+    } catch {}
+  }
+
+  window.__portfolioRestoreHomeWorkPosition = () => {
+    restore(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
+  };
+  addEventListener('pageshow', event => {
+    if (event.persisted && history.state?.portfolioGitHubCardPosition > 0 && scrollY <= 4) restore(true);
+  });
+})();
 </script><script>function installHomeCertificateDialog(artwork) {
   const names = ['web-design', 'ui-design', 'ux-design', 'photoshop-design'];
   const labels = ['证书封面', '证书首页', '证书个人信息页', '持证者须知'];
