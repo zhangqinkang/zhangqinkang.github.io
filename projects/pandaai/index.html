@@ -100,7 +100,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-original-presentation-6f6cc7ee71e4.html",["/__entries/panda-original-presentation-part-47b646e5f5a3.json","/__entries/panda-original-presentation-part-dd4eeb285e6f.json","/__entries/panda-original-presentation-part-41eec3682044.json","/__entries/panda-original-presentation-part-326a2f1a7c93.json","/__entries/panda-original-presentation-part-e51bf4f276b9.json","/__entries/panda-original-presentation-part-37a59ceed8ac.json","/__entries/panda-original-presentation-part-bc439e604716.json"],{"opening":"body > [data-project-opening], #root #top","ready":"__portfolioDirectPandaReady"});</script><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-original-presentation-fc81ecf40fa5.html",["/__entries/panda-original-presentation-part-47b646e5f5a3.json","/__entries/panda-original-presentation-part-dd4eeb285e6f.json","/__entries/panda-original-presentation-part-41eec3682044.json","/__entries/panda-original-presentation-part-326a2f1a7c93.json","/__entries/panda-original-presentation-part-6dc713bcbdfe.json","/__entries/panda-original-presentation-part-f1ec9127a1de.json","/__entries/panda-original-presentation-part-aed7736a1f68.json"],{"opening":"body > [data-project-opening], #root #top","ready":"__portfolioDirectPandaReady"});</script><script>(() => {
   const css = "@font-face{font-family:\"Panda Poppins\";font-style:normal;font-weight:400;font-display:swap;src:url(\"/fonts/Poppins-Regular.otf\") format(\"opentype\")}";
   function ensure() {
     if (!document.head || document.getElementById('panda-original-type')) return;
@@ -632,7 +632,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/panda-original-presentation-bootstrap-80571e5460bf.js","integrity":"gFceVGC/2I5eAyrgzvxrkBmo1mTQuVtwmAc2qMqSQmg=","parts":["/__entries/panda-original-bootstrap-part-006fe7ef4c36.bin","/__entries/panda-original-bootstrap-part-4adb61a1e567.bin","/__entries/panda-original-bootstrap-part-07bbc1e477af.bin","/__entries/panda-original-bootstrap-part-a5b25f83907a.bin","/__entries/panda-original-bootstrap-part-e3e11288e28d.bin","/__entries/panda-original-bootstrap-part-dab7646b4677.bin","/__entries/panda-original-bootstrap-part-b4d61b78aa3b.bin","/__entries/panda-original-bootstrap-part-ecdc283e67df.bin"],"transportRevision":"original-presentation-80571e5460bf","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main/__entries/panda-original-presentation-bootstrap-80571e5460bf.js"};
+  const asset={"path":"/__entries/panda-original-presentation-bootstrap-b76a5d132f71.js","integrity":"t2pdEy9xE9x1Ekh02hHvFwPjmPSsjKjx9GyB0UKEpA8=","parts":["/__entries/panda-original-bootstrap-part-006fe7ef4c36.bin","/__entries/panda-original-bootstrap-part-4adb61a1e567.bin","/__entries/panda-original-bootstrap-part-07bbc1e477af.bin","/__entries/panda-original-bootstrap-part-a5b25f83907a.bin","/__entries/panda-original-bootstrap-part-e3e11288e28d.bin","/__entries/panda-original-bootstrap-part-47806f97b27f.bin","/__entries/panda-original-bootstrap-part-bf4d39c1472f.bin","/__entries/panda-original-bootstrap-part-a7b99121a1c1.bin"],"transportRevision":"original-presentation-b76a5d132f71","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main/__entries/panda-original-presentation-bootstrap-b76a5d132f71.js"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
@@ -712,7 +712,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   };
   const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let inlineTimer;
-  const recoveries = {"gFceVGC/2I5eAyrgzvxrkBmo1mTQuVtwmAc2qMqSQmg=":"/__entries/panda-original-bootstrap-36e9fd31b2c8.gz"};
+  const recoveries = {"t2pdEy9xE9x1Ekh02hHvFwPjmPSsjKjx9GyB0UKEpA8=":"/__entries/panda-original-bootstrap-4e60bf354175.gz"};
   if (typeof DecompressionStream === 'function' && recoveries[asset.integrity]) {
     sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 420); }).then(async () => {
       guard.signal.throwIfAborted();
@@ -941,7 +941,8 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   window.__portfolioPandaMirror = path => useMirrors ? mirror('cdn') + path : null;
   window.__portfolioReadPandaDocument = async (address, expected) => {
     const origin = new URL(address, location.origin);
-    origin.searchParams.set('delivery', 'sample');
+    const reference = origin.pathname.includes('/portfolio-original-');
+    if (!reference) origin.searchParams.set('delivery', 'sample');
     async function verified(bytes) {
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       const found = Array.from(digest,byte => byte.toString(16).padStart(2,'0')).join('');
@@ -960,7 +961,10 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
     }
     const sources = [origin.href];
     if (useMirrors) {
-      for (const host of ['cdn','gcore']) sources.push(mirror(host) + origin.pathname);
+      for (const host of ['cdn','gcore']) {
+        const delivery = reference ? mirror(host).replace('@' + revision, '@021167bd1683a722598eda235871cf89b4a05b43') : mirror(host);
+        sources.push(delivery + origin.pathname);
+      }
     }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
