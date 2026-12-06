@@ -58,6 +58,7 @@
   }
 
   const delay = setTimeout(async () => {
+    if (document.querySelector(opening)) return;
     deadline = setTimeout(stop, 7000);
     try {
       const whole = read(mirror + path).then(bytes => checked(bytes, path));
@@ -75,8 +76,9 @@
           document.body.prepend(carriedFluid.canvas);
           carriedFluid.canvas.style.removeProperty('visibility');
           const follow = () => {
-            const fresh = document.querySelector('canvas[data-home-fluid-painted]:not([data-home-fluid-carried]), #root canvas[data-graphics-backend]');
-            if (fresh && fresh.width > 300) carriedFluid.release();
+            const openingFluid = document.querySelector('canvas[data-home-fluid-painted]:not([data-home-fluid-carried])');
+            const liveFluid = document.querySelector('#root .portfolio-fluid-canvas[data-graphics-backend]');
+            if (openingFluid || window.__portfolioHomeFluidHasPaint?.(liveFluid)) carriedFluid.release();
             else if (carriedFluid.canvas.isConnected) requestAnimationFrame(follow);
           };
           follow();
@@ -100,7 +102,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-project-sharp-return-7efcd288a41a.html",["/__entries/panda-project-sharp-return-part-2a0c63d2b61e.json","/__entries/panda-project-sharp-return-part-14f34b09a34a.json","/__entries/panda-project-sharp-return-part-fdf3bedbe707.json","/__entries/panda-project-sharp-return-part-abb737b14016.json","/__entries/panda-project-sharp-return-part-89319326d0ce.json","/__entries/panda-project-sharp-return-part-bbea324e17be.json","/__entries/panda-project-sharp-return-part-d8b90366d469.json"],{"opening":"body > [data-project-opening], #root #top","ready":"__portfolioDirectPandaReady"});</script><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-project-live-reading-0bbd5397e7fd.html",["/__entries/panda-project-live-reading-part-c8f239fae772.json", "/__entries/panda-project-live-reading-part-e134947de2ca.json", "/__entries/panda-project-live-reading-part-a2eee03b0bdf.json", "/__entries/panda-project-live-reading-part-08082b9cb56d.json", "/__entries/panda-project-live-reading-part-8ff00db1793e.json", "/__entries/panda-project-live-reading-part-de6939b114a1.json", "/__entries/panda-project-live-reading-part-2f3beea3bf59.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>(() => {
   if (!/^\/projects\/(pandaai|tqx|llm|taskboard)(?:\/index\.html|\/)?$/.test(location.pathname)) return;
 
   const nav = '.panda-case-back,.llm-project-back,.taskboard-project-back,.panda-case-nav,.taskboard-project-nav,.llm-project-nav';
@@ -327,20 +329,49 @@ window.__portfolioPandaV3LocalURL={"url": "/__entries/panda-v3-portable-document
   discover();
 };
 window.__portfolioInstallFourthPhone();
-</script><script>window.__portfolioRestorePandaReading = () => {window.__portfolioInstallFourthPhone?.();
-  const position = window.__portfolioLastPandaReading;
-  if (!(position > 1)) return;
-  const until = performance.now() + 5000;
-  const attempt = () => {
-    if (document.querySelector('#root #research') && document.scrollingElement.scrollHeight - innerHeight >= position) {
-      if (window.__portfolioScrollTo) window.__portfolioScrollTo(position);
-      scrollTo({top:position, behavior:'instant'});
-      delete window.__portfolioLastPandaReading;
-      return;
-    }
-    if (performance.now() < until) requestAnimationFrame(attempt);
-  };
-  requestAnimationFrame(attempt);
+</script><script>window.__portfolioBeginPandaReadingHandoff = () => ({
+  top: scrollY,
+  height: document.scrollingElement.scrollHeight,
+});
+
+window.__portfolioRestorePandaReading = () => {
+  window.__portfolioInstallFourthPhone?.();
+  const reading = window.__portfolioPandaReadingHandoff;
+  if (!reading) return;
+  delete window.__portfolioPandaReadingHandoff;
+  const handoff = document.querySelector('[data-project-opening-handoff]');
+  if (!handoff) return;
+
+  // Keep the starting document's scroll range until React has laid out the case.
+  // The retained document is in page coordinates so a wheel can still move it.
+  const root = document.documentElement;
+  const nativeScrollTo = window.scrollTo;
+  root.style.setProperty('min-height', reading.height + 'px');
+  handoff.style.height = reading.height + 'px';
+  scrollTo({top:reading.top, behavior:'instant'});
+  if (reading.top > 1) {
+    // Both the entry module and the case's layout effect initialize at top.
+    // Ignore initialization resets while the user is already in the case.
+    window.scrollTo = function (x, y) {
+      if ((typeof x === 'object' ? x?.top : y) === 0 && scrollY > 1) return;
+      return nativeScrollTo.apply(window, arguments);
+    };
+  }
+  function release() {
+    window.scrollTo = nativeScrollTo;
+    ready.disconnect();
+    root.style.removeProperty('min-height');
+  }
+  const ready = new MutationObserver(() => {
+    if (!document.querySelector('#root #research')) return;
+    const top = scrollY || reading.top;
+    clearTimeout(timeout);
+    release();
+    window.__portfolioScrollTo?.(top);
+    scrollTo({top, behavior:'instant'});
+  });
+  ready.observe(document.body,{subtree:true,childList:true});
+  const timeout = setTimeout(release, 5000);
 };
 </script><script>if(location.pathname==="/projects/pandaai/index.html")history.replaceState(history.state,"","/projects/pandaai/"+location.search+location.hash);window.__portfolioPandaPageRelease="panda-canonical-v3";navigator.serviceWorker?.addEventListener("message",event=>{if(event.data?.type==="portfolio-panda-page-version")event.ports[0]?.postMessage(window.__portfolioPandaPageRelease);});window.__portfolioPandaV3Packet=new Promise(resolve=>{window.__portfolioReleasePandaV3Packet=resolve;});</script><link rel="preload" href="/__entries/panda-project-desktop-sharp-motion-e7cc0232c860.webp" as="image" fetchpriority="low"><link rel="preload" href="/__entries/panda-project-phone-sharp-motion-bdb9686ee055.webp" as="image" fetchpriority="low"><script data-panda-authored-cycle-runtime>function installPandaAuthoredCycle(sources, root = document) {
   const isHome = /^\/(?:index\.html)?$/.test(location.pathname);
@@ -761,7 +792,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/panda-original-presentation-bootstrap-d06003610506.js","integrity":"0GADYQUGMPZGAGvECZb4kmteR6ia24r7+TD4D+Al4ig=","parts":["/__entries/panda-original-bootstrap-part-006fe7ef4c36.bin","/__entries/panda-original-bootstrap-part-4adb61a1e567.bin","/__entries/panda-original-bootstrap-part-07bbc1e477af.bin","/__entries/panda-original-bootstrap-part-a5b25f83907a.bin","/__entries/panda-original-bootstrap-part-e3e11288e28d.bin","/__entries/panda-original-bootstrap-part-c78959283f57.bin","/__entries/panda-original-bootstrap-part-647040771d78.bin","/__entries/panda-original-bootstrap-part-27b505132ab8.bin","/__entries/panda-original-bootstrap-part-e69152177574.bin","/__entries/panda-original-bootstrap-part-3fabe516a868.bin","/__entries/panda-original-bootstrap-part-92bde64bca62.bin","/__entries/panda-original-bootstrap-part-64ea1ca7b720.bin","/__entries/panda-original-bootstrap-part-96de6befce78.bin","/__entries/panda-original-bootstrap-part-3c95d054dea2.bin","/__entries/panda-original-bootstrap-part-3e057c74c782.bin","/__entries/panda-original-bootstrap-part-f0455d693978.bin","/__entries/panda-original-bootstrap-part-0e70cc1d7dbe.bin","/__entries/panda-original-bootstrap-part-59ad0f0135e8.bin","/__entries/panda-original-bootstrap-part-263dda1f76bb.bin","/__entries/panda-original-bootstrap-part-78872c1bbceb.bin","/__entries/panda-original-bootstrap-part-9b6d78825fc1.bin","/__entries/panda-original-bootstrap-part-24ff41261813.bin","/__entries/panda-original-bootstrap-part-bf9c4b9d8c47.bin","/__entries/panda-original-bootstrap-part-55cd0cd29abb.bin","/__entries/panda-original-bootstrap-part-2170a895b7cd.bin","/__entries/panda-original-bootstrap-part-b52b01d6592f.bin","/__entries/panda-original-bootstrap-part-5108d34bd525.bin","/__entries/panda-original-bootstrap-part-dcc6391b197c.bin","/__entries/panda-original-bootstrap-part-363adae05701.bin","/__entries/panda-original-bootstrap-part-a896110beb59.bin","/__entries/panda-original-bootstrap-part-535360af704b.bin","/__entries/panda-original-bootstrap-part-4f01c2d4f021.bin","/__entries/panda-original-bootstrap-part-f2d015ddece8.bin","/__entries/panda-original-bootstrap-part-5812bf65a929.bin","/__entries/panda-original-bootstrap-part-dfd62ef17216.bin","/__entries/panda-original-bootstrap-part-5133e9124a02.bin","/__entries/panda-original-bootstrap-part-a1910db1e8c4.bin","/__entries/panda-original-bootstrap-part-ca9ea0683a9e.bin","/__entries/panda-original-bootstrap-part-3f3924a6df81.bin","/__entries/panda-original-bootstrap-part-5453d5531c73.bin","/__entries/panda-original-bootstrap-part-1a3c60ffe213.bin"],"transportRevision":"original-presentation-d06003610506","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main/__entries/panda-original-presentation-bootstrap-d06003610506.js"};
+  const asset={"path":"/__entries/panda-startup-2a73d9cb142f.js","integrity":"KnPZyxQvu92kTGfG6uB5gOmr6Xq328K16B1PCiaO4Og="};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
@@ -785,11 +816,10 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
       .replaceAll('rect.width > 4 && rect.height > 4 && rect.top - top < view.innerHeight * 2',
         'rect.width > 4 && rect.height > 4 && rect.bottom > 0 && rect.top < child.defaultView.innerHeight && rect.right > 0 && rect.left < child.defaultView.innerWidth')
       .replaceAll('const opening = retainPortfolioProjectOpening();',
-        'window.__portfolioLastPandaReading=scrollY;const opening = retainPortfolioProjectOpening();')
-      .replaceAll("copy.style.cssText='position:absolute;inset:0;background:#080808';",
-        "copy.style.cssText='position:absolute;inset:0 0 auto;background:#080808';copy.style.top=-scrollY+'px';")
+        'if(window.__portfolioPandaDocumentMounted)return true;window.__portfolioPandaDocumentMounted=true;window.__portfolioPandaReadingHandoff=window.__portfolioBeginPandaReadingHandoff();const opening = retainPortfolioProjectOpening();')
+      .replaceAll('stable>=2||scrollY>24||', "stable>=2||(scrollY>24&&!!page?.querySelector('#research'))||")
       .replaceAll('outer.shadowRoot.replaceChildren(live);',
-        "live.style.cssText='position:absolute;inset:0 0 auto;background:#080808';live.style.top=-(window.__portfolioLastPandaReading||0)+'px';outer.shadowRoot.replaceChildren(live);")
+        "live.style.cssText='position:absolute;inset:0 0 auto;background:#080808';outer.shadowRoot.replaceChildren(live);")
       .replaceAll('document.close();','document.close();window.__portfolioRestorePandaReading?.();');
     window.__portfolioPandaV3Packet.then(() => document.head.append(script));
   }
@@ -841,9 +871,9 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   };
   const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let inlineTimer;
-  const recoveries = {"0GADYQUGMPZGAGvECZb4kmteR6ia24r7+TD4D+Al4ig=":"/__entries/panda-original-bootstrap-f7ce97560b16.gz"};
+  const recoveries = {"KnPZyxQvu92kTGfG6uB5gOmr6Xq328K16B1PCiaO4Og=":"/__entries/panda-startup-fe0e26921492.gz"};
   if (typeof DecompressionStream === 'function' && recoveries[asset.integrity]) {
-    sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 420); }).then(async () => {
+    sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 0); }).then(async () => {
       guard.signal.throwIfAborted();
       const reply = await fetch(recoveries[asset.integrity], {priority:'high', signal:guard.signal});
       if (!reply.ok) throw new Error('Project entry recovery unavailable');
@@ -960,7 +990,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   const selector = '.panda-v3-showcase iframe:is(.panda-v3-live-frame,[data-full-original-v3])';
   const observed = new WeakSet();
   const localFrames = new Set();
-  const readyFrames = new WeakSet();
+  const readyFrames = new WeakMap();
   let boundaryFrame = 0;
   function scheduleBoundary() {
     if (boundaryFrame) return;
@@ -1054,12 +1084,12 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
         Uint8Array.from(atob(localDocument), character => character.charCodeAt(0)));
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       return new Response(stream).text();
-    }).then(async markup => {
+    }).then(markup => {
       const image = markup.match(/src="(data:image\/[^"]+)" alt="PandaAI" class="hero-bg"/);
       if (image) {
         openingImage = new Image();
         openingImage.src = image[1];
-        await openingImage.decode().catch(() => {});
+        void openingImage.decode().catch(() => {});
       }
       return preparedMarkup = markup;
     });
@@ -1070,11 +1100,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   window.__portfolioPandaMirror = path => useMirrors ? mirror('cdn') + path : null;
   window.__portfolioReadPandaDocument = async (address, expected) => {
     const origin = new URL(address, location.origin);
-    const reference = origin.pathname.includes('/portfolio-original-');
-    if (!reference) origin.searchParams.set('delivery', 'sample');
-    if(reference && window.__portfolioOriginalReferencePrefetch?.url===origin.pathname) {
-      try { return await verified(await Promise.race([window.__portfolioOriginalReferencePrefetch.bytes, new Promise((_,reject)=>setTimeout(reject,450))])) } catch {}
-    }
+    origin.searchParams.set('delivery', 'sample');
     async function verified(bytes) {
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
       const found = Array.from(digest,byte => byte.toString(16).padStart(2,'0')).join('');
@@ -1093,10 +1119,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
     }
     const sources = [origin.href];
     if (useMirrors) {
-      for (const host of ['cdn','gcore']) {
-        const delivery = reference ? mirror(host).replace('@' + revision, /portfolio-original-(motion|electric|result-hero)-/.test(origin.pathname) ? '@main' : '@021167bd1683a722598eda235871cf89b4a05b43') : mirror(host);
-        sources.push(delivery + origin.pathname);
-      }
+      for (const host of ['cdn','gcore']) sources.push(mirror(host) + origin.pathname);
     }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
@@ -1142,13 +1165,15 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   function exposePair(frame, screen) {
     const showcase = screen.closest('.panda-v3-showcase');
     if (!showcase) return;
-    readyFrames.add(frame);
+    readyFrames.set(frame, frame.contentDocument);
     const devices = [...showcase.querySelectorAll(selector)].filter(item =>
       item.closest('.panda-live-site-viewport')?.getBoundingClientRect().width > 0);
-    if (!devices.length || !devices.every(item => readyFrames.has(item))) return;
+    if (!devices.length || !devices.every(item => readyFrames.get(item) === item.contentDocument)) return;
     for (const device of devices) {
       const viewport = device.closest('.panda-live-site-viewport');
-      if (showcase.dataset.scrollPhase === 'idle' || showcase.dataset.scrollPhase === 'centering') {
+      const stickyTop = parseFloat(getComputedStyle(showcase).getPropertyValue('--panda-v3-sticky-top'));
+      if (showcase.dataset.scrollPhase === 'idle' || showcase.dataset.scrollPhase === 'centering' ||
+          showcase.getBoundingClientRect().top > (Number.isFinite(stickyTop) ? stickyTop : 0) + 12) {
         const scroller = device.contentDocument?.scrollingElement;
         if (scroller) scroller.scrollTop = 0;
       }
@@ -1170,11 +1195,14 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
       const expectedWidth = screen.classList.contains('is-mobile') ? 390 : 1920;
       const fitted = target.width > 20 && Math.abs(rect.width - target.width) <= 2 &&
         Math.abs(rect.height - target.height) <= 2 && view?.innerWidth === expectedWidth;
-      const assets = bitmap && (bitmap.naturalWidth || openingImage?.naturalWidth && bitmap.src === openingImage.src);
+      const assets = bitmap?.complete && bitmap.naturalWidth;
       const styled = view?.__portfolioPreparedV3Page &&
         view.getComputedStyle(doc.documentElement).getPropertyValue('--portfolio-v3-styles-ready').trim() === '1';
-      const copy = hero?.querySelector('h1')?.getBoundingClientRect();
-      stable = fitted && assets && styled && copy?.height > 12 ? stable + 1 : 0;
+      const title = hero?.querySelector('h1');
+      const copy = title?.getBoundingClientRect();
+      const initial = screen.closest('.panda-v3-showcase')?.getBoundingClientRect().top > 12;
+      const aligned = !initial || Math.abs((hero?.getBoundingClientRect().width ?? 0) - expectedWidth) <= 1;
+      stable = fitted && assets && styled && aligned && copy?.height > 12 ? stable + 1 : 0;
       if (stable > 1) { exposePair(frame, screen); return; }
       if (performance.now() - start < 3200) requestAnimationFrame(inspect);
     }
@@ -1251,50 +1279,61 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>function warmPandaReferenceOpenings(asset, proofAsset, posters) {
   const postersByKind = matchMedia('(max-width: 820px)').matches ? posters.phone : posters.desktop;
-  function prepare(entry){
-    return readPortablePandaV3(entry).then(bytes => {
-    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).json();
-  }).then(clips => {
-    const prepared=window.__portfolioForewordOpening ??= {};
-    for(const [key, encoded] of Object.entries(clips)){
-      const bytes=Uint8Array.fromBase64?.(encoded)??Uint8Array.from(atob(encoded),character=>character.charCodeAt(0));
-      prepared[key]=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+  const openingClips = window.__portfolioForewordOpening ??= {};
+  let started = false;
+
+  async function prepare(entry) {
+    const packed = await readPortablePandaV3(entry);
+    const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const clips = await new Response(stream).json();
+    for (const [key, encoded] of Object.entries(clips)) {
+      const bytes = Uint8Array.fromBase64?.(encoded) ??
+        Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+      openingClips[key] = URL.createObjectURL(new Blob([bytes], {type: 'video/mp4'}));
     }
     setup();
-  });
   }
-  prepare(asset).catch(()=>{});
-  prepare(proofAsset).catch(()=>{});
+
   function setup() {
-    for(const window of document.querySelectorAll('.panda-reference-preface .panda-reference-live-window, .panda-proof-live-preview[data-panda-native-exhibit]')){
-      const poster=window.querySelector('.panda-reference-poster,.panda-live-single-poster');
-      const name=window.dataset.pandaNativeExhibit??(/MotionSites/i.test(poster?.alt)?'motion':'electric');
-      if(!poster||!postersByKind[name])continue;
-      if(!poster.hasAttribute('data-original-foreword-open')){
-        poster.loading='eager';
+    const selectors = '.panda-reference-preface .panda-reference-live-window, ' +
+      '.panda-proof-live-preview[data-panda-native-exhibit]';
+    const surfaces = document.querySelectorAll(selectors);
+    if (surfaces.length && !started) {
+      started = true;
+      prepare(asset).catch(() => {});
+      prepare(proofAsset).catch(() => {});
+    }
+    for (const surface of surfaces) {
+      const poster = surface.querySelector('.panda-reference-poster,.panda-live-single-poster');
+      if (!poster) continue;
+      const name = surface.dataset.pandaNativeExhibit ?? (/MotionSites/i.test(poster.alt) ? 'motion' : 'electric');
+      if (!postersByKind[name]) continue;
+      if (!poster.hasAttribute('data-original-foreword-open')) {
+        poster.loading = 'eager';
         poster.removeAttribute('srcset');
-        poster.src=postersByKind[name];
-        poster.dataset.originalForewordOpen='';
+        poster.src = postersByKind[name];
+        poster.dataset.originalForewordOpen = '';
       }
-      const movie=window.querySelector('.panda-native-opening');
-      const url=globalThis.__portfolioForewordOpening?.[name];
-      if(!movie||!url||movie.hasAttribute('data-original-foreword-open')||movie.readyState>=2)continue;
-      movie.dataset.originalForewordOpen='';
-      movie.preload='auto';
-      movie.src=url;
-      const bounds=window.getBoundingClientRect();
-      if(bounds.bottom>0&&bounds.top<innerHeight)movie.play().catch(()=>{});
+      const movie = surface.querySelector('.panda-native-opening');
+      const url = openingClips[name];
+      if (!movie || !url || movie.hasAttribute('data-original-foreword-open') || movie.readyState >= 2) continue;
+      movie.dataset.originalForewordOpen = '';
+      movie.preload = 'auto';
+      movie.src = url;
+      const bounds = surface.getBoundingClientRect();
+      if (bounds.bottom > 0 && bounds.top < innerHeight) movie.play().catch(() => {});
     }
   }
-  let frame=0;
-  new MutationObserver(()=>{
-    if(frame)return;
-    frame=requestAnimationFrame(()=>{
-      frame=0;
+
+  let frame = 0;
+  new MutationObserver(() => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
       setup();
     });
-  }).observe(document,{childList:true,subtree:true});
+  }).observe(document, {childList: true, subtree: true});
+
   setup();
 }
 warmPandaReferenceOpenings({"url": "/__entries/panda-foreword-recordings-04ecad3e761c.gz", "parts": ["/__entries/panda-foreword-recording-part-4dac5edb661d.json", "/__entries/panda-foreword-recording-part-c5909c8c6f7a.json", "/__entries/panda-foreword-recording-part-2d9ac16c33a3.json", "/__entries/panda-foreword-recording-part-45938248fb26.json", "/__entries/panda-foreword-recording-part-ce234e631b9b.json", "/__entries/panda-foreword-recording-part-b9067bd6259b.json", "/__entries/panda-foreword-recording-part-cd4f7d69d626.json", "/__entries/panda-foreword-recording-part-b0e560b76d54.json"]},{"url": "/__entries/panda-foreword-recordings-4938a619ac0a.gz", "parts": ["/__entries/panda-foreword-recording-part-0dea527a25d2.json", "/__entries/panda-foreword-recording-part-979e0d2379a9.json", "/__entries/panda-foreword-recording-part-31ae6a33760e.json", "/__entries/panda-foreword-recording-part-e070bc6fcda4.json", "/__entries/panda-foreword-recording-part-f32e3faa114f.json", "/__entries/panda-foreword-recording-part-b3cbe6d529a2.json", "/__entries/panda-foreword-recording-part-f079715c9e78.json", "/__entries/panda-foreword-recording-part-a039ccede112.json", "/__entries/panda-foreword-recording-part-1ef8b324c0fa.json", "/__entries/panda-foreword-recording-part-f2efc48166e8.json", "/__entries/panda-foreword-recording-part-52bdd2f5339b.json", "/__entries/panda-foreword-recording-part-785e4d853eae.json", "/__entries/panda-foreword-recording-part-3633727259ad.json", "/__entries/panda-foreword-recording-part-3d88d338e0fe.json", "/__entries/panda-foreword-recording-part-e0848e281e60.json", "/__entries/panda-foreword-recording-part-e9b31a85a1be.json", "/__entries/panda-foreword-recording-part-aa75def42db0.json"]},{"desktop": {"source-hero": "/projects/pandaai/proof-clips/source-hero.jpg", "result-loop": "/projects/pandaai/proof-clips/result-loop.jpg", "motion": "/reference-sites/foreword-frames/original-desktop-motion-f0b91889b74a.webp", "electric": "/reference-sites/foreword-frames/original-desktop-electric-cdc48797dfbc.webp"}, "phone": {"source-hero": "/projects/pandaai/proof-clips/source-hero.jpg", "result-loop": "/projects/pandaai/proof-clips/result-loop.jpg", "motion": "/reference-sites/foreword-frames/original-phone-motion-fbc489415d13.webp", "electric": "/reference-sites/foreword-frames/original-phone-electric-26abba1eeae4.webp"}});</script><script>
