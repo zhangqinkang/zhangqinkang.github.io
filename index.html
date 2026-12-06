@@ -22,8 +22,12 @@
     const cancel = () => attempts.abort();
     controller.signal.addEventListener('abort', cancel, {once:true});
     const alternate = mirror.replace('https://cdn.jsdelivr.net', 'https://gcore.jsdelivr.net');
-    const mirrors = index % 2 ? [mirror, alternate] : [alternate, mirror];
-    const addresses = [...mirrors.map(base => base + part), part];
+    const edge = mirror.replace('https://cdn.jsdelivr.net', 'https://fastly.jsdelivr.net');
+    const raw = mirror.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/(.+)@([^/]+)$/,
+      'https://raw.githubusercontent.com/$1/$2');
+    const hosts = [alternate, edge, mirror, raw];
+    const addresses = [hosts[index % hosts.length] + part, part,
+      hosts[(index + 1) % hosts.length] + part];
     const timers = [];
     try {
       const result = await Promise.any(addresses.map(async (address, order) => {
