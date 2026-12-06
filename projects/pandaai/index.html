@@ -100,7 +100,67 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@db7bf9c8a08334821e3c52e3235010b865b43c5d","/__entries/panda-project-reference-opening-3045c6a2c2c9.html",["/__entries/panda-project-reference-opening-part-e0b8e0bb2888.json", "/__entries/panda-project-reference-opening-part-72498f03c388.json", "/__entries/panda-project-reference-opening-part-8745bf8fabfa.json", "/__entries/panda-project-reference-opening-part-da064775f0f5.json", "/__entries/panda-project-reference-opening-part-1ce6ba136edc.json", "/__entries/panda-project-reference-opening-part-c73a69d20cf3.json", "/__entries/panda-project-reference-opening-part-55f28a90a879.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>window.__portfolioRestorePandaReading = () => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@dca7da81bd019044af5e085bb3eca92761cff99a","/__entries/panda-project-reference-opening-f034c1509bc1.html",["/__entries/panda-project-reference-opening-part-6155170476ca.json", "/__entries/panda-project-reference-opening-part-da51ff5ca985.json", "/__entries/panda-project-reference-opening-part-fbca8e6a0e9c.json", "/__entries/panda-project-reference-opening-part-11fd602e7b61.json", "/__entries/panda-project-reference-opening-part-3fb2a3f6c33e.json", "/__entries/panda-project-reference-opening-part-192c62d0f76c.json", "/__entries/panda-project-reference-opening-part-e8ca8ed4de4a.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>window.__portfolioInstallFourthPhone = () => {
+  if (window.__portfolioFourthPhoneRoot === document.documentElement) return;
+  window.__portfolioFourthPhoneRoot = document.documentElement;
+  const clips = new WeakMap();
+  const selector = 'video[src*="/motion/fourth-original-phone-"]';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function play(video) {
+    if (!reduced) video.play().catch(() => {});
+  }
+
+  const playback = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      const clip = clips.get(target);
+      clip.visible = isIntersecting;
+      if (!isIntersecting) { target.pause(); continue; }
+      play(target);
+    }
+  });
+  const warm = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting || reduced) continue;
+      warm.unobserve(target);
+      const clip = clips.get(target);
+      target.preload = 'auto';
+      fetch(clip.address, {priority:'low'}).then(response => {
+        if (!response.ok) throw new Error('Original phone recording unavailable');
+        return response.blob();
+      }).then(blob => {
+        if (!target.isConnected || target.readyState >= 2) return;
+        const address = URL.createObjectURL(blob);
+        target.src = address;
+        target.addEventListener('loadeddata', () => URL.revokeObjectURL(address), {once:true});
+        if (clip.visible) play(target);
+      }).catch(() => {});
+    }
+  }, {rootMargin:'1200px 0px'});
+
+  function discover() {
+    for (const video of document.querySelectorAll(selector)) {
+      if (clips.has(video)) continue;
+      clips.set(video, {address:video.src,visible:false});
+      video.parentElement.style.background = 'url(' + JSON.stringify(video.poster) + ') center top / contain no-repeat';
+      video.style.opacity = '0';
+      video.muted = true;
+      video.playsInline = true;
+      const firstFrame = () => {
+        if (!video.videoWidth || video.currentTime <= 0) return;
+        video.style.removeProperty('opacity');
+        video.removeEventListener('timeupdate', firstFrame);
+      };
+      video.addEventListener('timeupdate', firstFrame);
+      warm.observe(video);
+      playback.observe(video);
+    }
+  }
+  new MutationObserver(discover).observe(document,{childList:true,subtree:true});
+  discover();
+};
+window.__portfolioInstallFourthPhone();
+</script><script>window.__portfolioRestorePandaReading = () => {window.__portfolioInstallFourthPhone?.();
   const position = window.__portfolioLastPandaReading;
   if (!(position > 1)) return;
   const until = performance.now() + 5000;
