@@ -100,7 +100,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@db7bf9c8a08334821e3c52e3235010b865b43c5d","/__entries/llm-project-first-opening-cb709ca2239f.html",["/__entries/llm-project-first-opening-part-e5cefaf5c717.json", "/__entries/llm-project-first-opening-part-81507c5a05c0.json", "/__entries/llm-project-first-opening-part-c575b3f31200.json", "/__entries/llm-project-first-opening-part-35e14d69aa8b.json"],{"opening": ".city-cover h1", "ready": "__portfolioDirectLlmReady"});</script><script>function loadLlmContinuation(mirror, packets) {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e263041f95c3a5aee7f552c0e954ceeadcc9416d","/__entries/llm-project-first-opening-e5b5605e1218.html",["/__entries/llm-project-first-opening-part-2d35a3f4de1d.json", "/__entries/llm-project-first-opening-part-a07e92939c27.json", "/__entries/llm-project-first-opening-part-84616f8dcff4.json", "/__entries/llm-project-first-opening-part-8c09bac001e1.json"],{"opening": ".city-cover h1", "ready": "__portfolioDirectLlmReady"});</script><script>function loadLlmContinuation(mirror, packets) {
   const alternate = mirror.replace('https://cdn.jsdelivr.net','https://gcore.jsdelivr.net');
   const edge = mirror.replace('https://cdn.jsdelivr.net','https://fastly.jsdelivr.net');
   const raw = mirror.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/(.+)@([^/]+)$/,
@@ -155,7 +155,7 @@ async function appendLlmContinuation(stages) {
   }
 }
 
-const llmContinuation = loadLlmContinuation("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e880a09075ebc3b43b23453006da0e7fbbd78660",[{"url": "/__entries/llm-project-arena-1ee274e74b92.gz", "parts": ["/__entries/llm-project-opening-packet-5c24ad56f72b.json", "/__entries/llm-project-opening-packet-1543dade0607.json", "/__entries/llm-project-opening-packet-7ffa90589166.json", "/__entries/llm-project-opening-packet-ca7224eef45b.json", "/__entries/llm-project-opening-packet-c02297ce0818.json", "/__entries/llm-project-opening-packet-83c2bb46d835.json", "/__entries/llm-project-opening-packet-f6c70fd4dae2.json", "/__entries/llm-project-opening-packet-c3e31878453e.json", "/__entries/llm-project-opening-packet-d4a72f25c2ce.json", "/__entries/llm-project-opening-packet-8dd18a511c53.json", "/__entries/llm-project-opening-packet-c563608a5e2a.json", "/__entries/llm-project-opening-packet-ccc2b419f442.json", "/__entries/llm-project-opening-packet-198b36296ebc.json"]}, {"url": "/__entries/llm-project-document-30d36a1d6f59.gz", "parts": ["/__entries/llm-project-opening-packet-39427df17c69.json", "/__entries/llm-project-opening-packet-039419474e08.json", "/__entries/llm-project-opening-packet-4cd544729523.json", "/__entries/llm-project-opening-packet-91d3ec8e6cd8.json", "/__entries/llm-project-opening-packet-88748dbde5d0.json"]}]);</script><script>(() => {
+window.__portfolioLlmContinuation ??= loadLlmContinuation("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@e880a09075ebc3b43b23453006da0e7fbbd78660",[{"url": "/__entries/llm-project-arena-1ee274e74b92.gz", "parts": ["/__entries/llm-project-opening-packet-5c24ad56f72b.json", "/__entries/llm-project-opening-packet-1543dade0607.json", "/__entries/llm-project-opening-packet-7ffa90589166.json", "/__entries/llm-project-opening-packet-ca7224eef45b.json", "/__entries/llm-project-opening-packet-c02297ce0818.json", "/__entries/llm-project-opening-packet-83c2bb46d835.json", "/__entries/llm-project-opening-packet-f6c70fd4dae2.json", "/__entries/llm-project-opening-packet-c3e31878453e.json", "/__entries/llm-project-opening-packet-d4a72f25c2ce.json", "/__entries/llm-project-opening-packet-8dd18a511c53.json", "/__entries/llm-project-opening-packet-c563608a5e2a.json", "/__entries/llm-project-opening-packet-ccc2b419f442.json", "/__entries/llm-project-opening-packet-198b36296ebc.json"]}, {"url": "/__entries/llm-project-document-30d36a1d6f59.gz", "parts": ["/__entries/llm-project-opening-packet-39427df17c69.json", "/__entries/llm-project-opening-packet-039419474e08.json", "/__entries/llm-project-opening-packet-4cd544729523.json", "/__entries/llm-project-opening-packet-91d3ec8e6cd8.json", "/__entries/llm-project-opening-packet-88748dbde5d0.json"]}]);</script><script>(() => {
   const modulePath = "/__entries/llm-standalone-e3797d61ec71.js";
   const transfer = new AbortController();
   const remote = fetch(modulePath,{signal:transfer.signal,priority:'high'}).then(response => {
@@ -192,7 +192,7 @@ const llmContinuation = loadLlmContinuation("https://cdn.jsdelivr.net/gh/zhangqi
     try {
       const fallback = new Promise((_, reject) => {
         const begin = () => {
-          Promise.allSettled(llmContinuation).then(() => {
+          Promise.allSettled(window.__portfolioLlmContinuation ?? []).then(() => {
           if (!parsed.signal.aborted) deadline = setTimeout(() => reject(new Error('LLM component unavailable')), 2800);
         });
         };
@@ -398,4 +398,4 @@ window.__portfolioAnimateOpeningCity(document.querySelector('[data-llm-first-fra
   .match-directory small { font-size: 8px; }
   .match-case .llm-theater { animation: auto; }
 }
-.match-case .match-story { min-height: 100lvh; margin-top: 0px; }</style><script>window.__portfolioDirectLlmReady?.();</script><script>window.__portfolioMountStandaloneLlm();</script><script>appendLlmContinuation(llmContinuation).catch(()=>{});</script></body></html>
+.match-case .match-story { min-height: 100lvh; margin-top: 0px; }</style><script>window.__portfolioDirectLlmReady?.();</script><script>window.__portfolioMountStandaloneLlm();</script><script>appendLlmContinuation(window.__portfolioLlmContinuation).catch(()=>{});</script></body></html>
