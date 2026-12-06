@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="google" content="notranslate"><meta name="description" content="张勤康个人作品集网站。"><meta name="portfolio-home-release" content="original-home-direct"><title>张勤康 | 个人作品集</title><script>function recoverSlowHomeDocument(mirror, path, parts = []) {
+<!doctype html><html lang="zh-CN" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="google" content="notranslate"><meta name="description" content="张勤康个人作品集网站。"><meta name="portfolio-home-release" content="original-home-direct"><title>张勤康 | 个人作品集</title><script>function recoverSlowHomeDocument(mirror, path, parts = [], options = {}) {
+  const opening = options.opening || '#root #home';
   if (!window.crypto?.subtle) return;
   const controller = new AbortController();
   let deadline;
@@ -58,13 +59,13 @@
       const bytes = parts.length && typeof DecompressionStream === 'function'
         ? await Promise.any([whole, readParts()])
         : await whole;
-      if (controller.signal.aborted || document.querySelector('#root #home')) return;
+      if (controller.signal.aborted || document.querySelector(opening)) return;
       const carriedFluid = window.__portfolioTakeEarlyHomeFluid?.();
       if (!carriedFluid) window.__portfolioDisposeEarlyHomeFluid?.();
       document.open();
       if (carriedFluid) {
         const reveal = new MutationObserver(() => {
-          if (!document.querySelector('#root #home')) return;
+          if (!document.querySelector(opening)) return;
           reveal.disconnect();
           document.body.prepend(carriedFluid.canvas);
           carriedFluid.canvas.style.removeProperty('visibility');
@@ -91,10 +92,116 @@
     clearTimeout(deadline);
     controller.abort();
   }
-  window.__portfolioDirectHomeReady = stop;
+  window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@bb4c911d6609559d2ee0741e65db9f72b9d422d4","/__entries/home-native-direct-7bea425a730d.html",["/__entries/home-visual-recovery-4b8b6a9ae8ff.json", "/__entries/home-visual-recovery-a7e9eb09d7bd.json", "/__entries/home-visual-recovery-58b60f05b72f.json", "/__entries/home-visual-recovery-2dc3c14dc5e9.json", "/__entries/home-visual-recovery-ae88b5776150.json", "/__entries/home-visual-recovery-0839aa66e638.json", "/__entries/home-visual-recovery-86d984d43d49.json", "/__entries/home-visual-recovery-b4883ddf372a.json", "/__entries/home-visual-recovery-d7d3c0db0384.json", "/__entries/home-visual-recovery-47a3bb2061ec.json", "/__entries/home-visual-recovery-3d746565ef16.json", "/__entries/home-visual-recovery-61853995c892.json"]);</script><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>html,body{background:#0a0a0a;color:#fff;margin:0}</style><style id="home-opening-style">html.lenis, html.lenis body { height: auto; }
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@915afeadcf661a61144ac11243aad01ca6963e0e","/__entries/home-native-direct-fc4bdb1d0fb9.html",["/__entries/home-visual-recovery-a7a58d2c8bd2.json", "/__entries/home-visual-recovery-91c4412d7069.json", "/__entries/home-visual-recovery-7fe681e62666.json", "/__entries/home-visual-recovery-c598f9864d53.json", "/__entries/home-visual-recovery-24ffc975767d.json", "/__entries/home-visual-recovery-4c709426a283.json", "/__entries/home-visual-recovery-471ecac26da1.json", "/__entries/home-visual-recovery-c988782259a4.json", "/__entries/home-visual-recovery-598f44e55abe.json", "/__entries/home-visual-recovery-5bc7c305e2fc.json", "/__entries/home-visual-recovery-9aee4c27caa7.json", "/__entries/home-visual-recovery-aaf7ee9ff682.json"]);</script><script>function installHomeCertificateDialog(artwork) {
+  const names = ['web-design', 'ui-design', 'ux-design', 'photoshop-design'];
+  const labels = ['证书封面', '证书首页', '证书个人信息页', '持证者须知'];
+  const photoNames = ['cover', 'title', 'details-redacted', 'notes'];
+  const selector = '#qualifications button';
+  let closeDialog;
+
+  function certificateName(button) {
+    if (!button) return;
+    const index = [...document.querySelectorAll(selector)].indexOf(button);
+    if (index < 0) return;
+    return {index, standard: names[index], button};
+  }
+
+  function photos(standard) {
+    return standard
+      ? photoNames.map(name => artwork[standard + '-' + name])
+      : [artwork['adobe-photoshop-certificate']];
+  }
+
+  function open({index, standard, button}) {
+    const panel = document.createElement('div');
+    panel.className = 'fixed inset-0 z-[2000] overflow-y-auto overscroll-contain bg-black';
+    panel.style.cssText = 'position:fixed;inset:0;z-index:2000;overflow:auto;overscroll-behavior:contain;background:#000';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'certificate-dialog-title');
+    panel.setAttribute('data-lenis-prevent', '');
+    panel.innerHTML = `
+      <div class="mx-auto max-w-[1040px] px-5 pb-16 sm:px-10 sm:pb-24">
+        <div class="sticky top-0 z-10 -mx-5 flex items-center justify-between gap-5 border-b border-white/15 bg-black px-5 py-5 sm:-mx-10 sm:px-10 sm:py-7">
+          <div class="min-w-0">
+            <p class="mb-2 text-[10px] uppercase tracking-[.28em] text-white/40">CERTIFICATE / ${String(index + 1).padStart(2, '0')}—05</p>
+            <h2 id="certificate-dialog-title" class="text-lg leading-tight text-white sm:text-2xl"></h2>
+          </div>
+          <button type="button" aria-label="关闭证书弹窗" class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/25 text-white transition hover:border-white hover:bg-white hover:text-black">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 gap-y-14 pt-8 sm:gap-y-20 sm:pt-12 lg:grid-cols-[9fr_16fr] lg:gap-x-8" data-certificate-pages></div>
+      </div>`;
+    panel.querySelector('h2').textContent = button.querySelector('h3').textContent;
+    const grid = panel.querySelector('[data-certificate-pages]');
+    const pages = photos(standard);
+    for (const [pageIndex, source] of pages.entries()) {
+      const single = pages.length === 1;
+      const figure = document.createElement('figure');
+      const width = single ? 'max-w-[800px] lg:col-span-2'
+        : pageIndex === 0 ? 'max-w-[400px]' : 'max-w-[960px]';
+      figure.className = 'mx-auto w-full ' + width + (pageIndex > 1 ? ' lg:col-span-2' : '');
+      const proportion = single ? 'aspect-[728/516]' : pageIndex === 0 ? 'aspect-[3/4]' : 'aspect-[4/3]';
+      const label = single ? 'Adobe 国际认证证书' : labels[pageIndex];
+      figure.innerHTML = `<figcaption class="mb-4 flex items-center justify-between gap-4 text-[11px] tracking-[.18em] text-white/45"><span>${String(pageIndex + 1).padStart(2, '0')} / ${String(pages.length).padStart(2, '0')}</span><span>${label}</span></figcaption>
+        <div class="overflow-hidden rounded-lg border border-white/10 shadow-[0_24px_80px_rgba(0,0,0,.55)] ${proportion}"><img class="block h-full w-full object-contain" alt="${label}"></div>`;
+      const image = figure.querySelector('img');
+      image.src = source;
+      image.fetchPriority = pageIndex < 2 ? 'high' : 'auto';
+      grid.append(figure);
+    }
+    const overflow = document.body.style.overflow;
+    const events = new AbortController();
+    closeDialog = () => {
+      events.abort();
+      panel.remove();
+      document.body.style.overflow = overflow;
+      closeDialog = undefined;
+      if (button.isConnected) button.focus({preventScroll: true});
+    };
+    const close = panel.querySelector('button');
+    document.body.style.overflow = 'hidden';
+    document.body.append(panel);
+    close.addEventListener('click', closeDialog, {signal: events.signal});
+    panel.addEventListener('click', event => {
+      if (event.target === panel) closeDialog();
+    }, {signal: events.signal});
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeDialog();
+    }, {signal: events.signal});
+    window.addEventListener('pagehide', closeDialog, {once: true, signal: events.signal});
+    close.focus({preventScroll: true});
+  }
+
+  const warm = new Set();
+  for (const eventName of ['pointerover', 'pointerdown', 'focusin']) {
+    window.addEventListener(eventName, event => {
+      const card = certificateName(event.target instanceof Element && event.target.closest(selector));
+      if (!card || warm.has(card.index)) return;
+      warm.add(card.index);
+      for (const source of photos(card.standard).slice(0, 2)) {
+        const image = new Image();
+        image.fetchPriority = 'low';
+        image.src = source;
+      }
+    }, {capture: true, passive: true});
+  }
+
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+    const card = certificateName(event.target.closest(selector));
+    if (!card) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!closeDialog) open(card);
+  }, {capture: true});
+}
+installHomeCertificateDialog({"adobe-photoshop-certificate":"/certificates/adobe-photoshop-certificate-display-84fc4635c7dd.avif","photoshop-design-cover":"/certificates/photoshop-design-cover-display-044632846400.avif","photoshop-design-details-redacted":"/certificates/photoshop-design-details-redacted-display-2a2e161a68cc.avif","photoshop-design-notes":"/certificates/photoshop-design-notes-display-ceba5ef6ee1c.avif","photoshop-design-title":"/certificates/photoshop-design-title-display-6b8beefaa924.avif","ui-design-cover":"/certificates/ui-design-cover-display-05ecab7574e8.avif","ui-design-details-redacted":"/certificates/ui-design-details-redacted-display-a440355c65dd.avif","ui-design-notes":"/certificates/ui-design-notes-display-9ec33eebc19f.avif","ui-design-title":"/certificates/ui-design-title-display-9058483952d8.avif","ux-design-cover":"/certificates/ux-design-cover-display-44e4bb436149.avif","ux-design-details-redacted":"/certificates/ux-design-details-redacted-display-939dc974fc91.avif","ux-design-notes":"/certificates/ux-design-notes-display-55e062f99d96.avif","ux-design-title":"/certificates/ux-design-title-display-cf6ee79e4d62.avif","web-design-cover":"/certificates/web-design-cover-display-8e8badae32be.avif","web-design-details-redacted":"/certificates/web-design-details-redacted-display-54abcb408795.avif","web-design-notes":"/certificates/web-design-notes-display-e3880e36d77f.avif","web-design-title":"/certificates/web-design-title-display-40e75ea5ba3c.avif"});</script><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>html,body{background:#0a0a0a;color:#fff;margin:0}</style><style id="home-opening-style">html.lenis, html.lenis body { height: auto; }
 :root { --panda-bg: #050505; --panda-surface: #0d0e10; --panda-surface-2: #141518; --panda-text: #f4f4f0; --panda-muted: #8b8e94; --panda-dim: #5f6268; --panda-line: #ffffff1f; --panda-line-soft: #fff1; --panda-accent: #a3a3a0; --panda-accent-rgb: 163, 163, 160; --panda-cn-readable-min: .75rem; }
 html, :host { tab-size: 4; font-feature-settings: normal; font-variation-settings: normal; -webkit-tap-highlight-color: transparent; font-family: ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji; line-height: 1.5; }
 body { line-height: inherit; margin: 0px; }
