@@ -303,37 +303,7 @@ installTqxLinkedSources({
   },
   "mirror": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main"
 }
-);</script><script>(() => {
-  if (!/^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/.test(location.pathname) ||
-      matchMedia('(max-width: 820px) and (pointer: coarse)').matches ||
-      history.length < 2 || !document.referrer) return;
-  const referrer = new URL(document.referrer);
-  if (referrer.origin !== location.origin || !['/', '/index.html'].includes(referrer.pathname)) return;
-  try {
-    if (sessionStorage.getItem('portfolio-project-entry') === null) return;
-  } catch { return; }
-
-  let returning = false;
-  addEventListener('pageshow', () => { returning = false; });
-  addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-        event.altKey || event.shiftKey) return;
-    const link = event.target.closest?.('a[href]');
-    if (!link || link.origin !== location.origin || link.pathname !== '/' || link.search || link.hash ||
-        link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (returning) return;
-    returning = true;
-    const from = location.href;
-    const retry = setTimeout(() => {
-      if (returning && location.href === from) location.assign(link.href);
-    }, 650);
-    addEventListener('pagehide', () => clearTimeout(retry), {once:true});
-    history.back();
-  }, {capture:true});
-})();
-</script>
+);</script>
     <script type="module" crossorigin src="/assets/index-B4cBenVn-pages-live.js?v=pages-native-4"></script>
     <link rel="modulepreload" crossorigin href="/assets/pixel-city-renderer-CcLwTB12.js">
     <link rel="modulepreload" crossorigin href="/assets/src-4DghefQ5.js">
