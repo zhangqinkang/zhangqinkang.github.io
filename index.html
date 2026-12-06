@@ -1,16 +1,59 @@
-<!doctype html><html lang="zh-CN" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="google" content="notranslate"><meta name="description" content="张勤康个人作品集网站。"><meta name="portfolio-home-release" content="original-home-direct"><title>张勤康 | 个人作品集</title><script>function recoverSlowHomeDocument(mirror, path) {
+<!doctype html><html lang="zh-CN" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="google" content="notranslate"><meta name="description" content="张勤康个人作品集网站。"><meta name="portfolio-home-release" content="original-home-direct"><title>张勤康 | 个人作品集</title><script>function recoverSlowHomeDocument(mirror, path, parts = []) {
   if (!window.crypto?.subtle) return;
   const controller = new AbortController();
   let deadline;
+  async function read(address, signal = controller.signal) {
+    const response = await fetch(address, {signal, priority:'high'});
+    if (!response.ok) throw new Error('Homepage recovery request failed');
+    return response.arrayBuffer();
+  }
+
+  async function checked(bytes, address) {
+    const expected = address.match(/-([a-f0-9]{12})\.[a-z]+$/)?.[1];
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const prefix = Array.from(hash.slice(0, 6), byte => byte.toString(16).padStart(2,'0')).join('');
+    if (prefix !== expected) throw new Error('Homepage recovery checksum mismatch');
+    return bytes;
+  }
+
+  async function readPart(part, index) {
+    const attempts = new AbortController();
+    if (controller.signal.aborted) attempts.abort();
+    const cancel = () => attempts.abort();
+    controller.signal.addEventListener('abort', cancel, {once:true});
+    const alternate = mirror.replace('https://cdn.jsdelivr.net', 'https://gcore.jsdelivr.net');
+    const mirrors = index % 2 ? [mirror, alternate] : [alternate, mirror];
+    const addresses = [...mirrors.map(base => base + part), part];
+    const timers = [];
+    try {
+      const result = await Promise.any(addresses.map(async (address, order) => {
+        if (order) await new Promise(resolve => timers.push(setTimeout(resolve, 350 * order)));
+        const bytes = await checked(await read(address, attempts.signal), part);
+        const encoded = JSON.parse(new TextDecoder().decode(bytes));
+        return Uint8Array.fromBase64?.(encoded) ??
+          Uint8Array.from(atob(encoded), letter => letter.charCodeAt(0));
+      }));
+      return result;
+    } finally {
+      timers.forEach(clearTimeout);
+      cancel();
+      controller.signal.removeEventListener('abort', cancel);
+    }
+  }
+
+  async function readParts() {
+    const blocks = await Promise.all(parts.map(readPart));
+    const stream = new Blob(blocks).stream().pipeThrough(new DecompressionStream('gzip'));
+    return checked(await new Response(stream).arrayBuffer(), path);
+  }
+
   const delay = setTimeout(async () => {
     deadline = setTimeout(stop, 7000);
     try {
-      const response = await fetch(mirror + path, {signal:controller.signal, priority:'high'});
-      if (!response.ok) return;
-      const bytes = await response.arrayBuffer();
-      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-      const prefix = Array.from(hash.slice(0, 6), byte => byte.toString(16).padStart(2,'0')).join('');
-      if (prefix !== path.match(/-([a-f0-9]{12})\.html$/)?.[1]) return;
+      const whole = read(mirror + path).then(bytes => checked(bytes, path));
+      const bytes = parts.length && typeof DecompressionStream === 'function'
+        ? await Promise.any([whole, readParts()])
+        : await whole;
       if (controller.signal.aborted || document.querySelector('#root #home')) return;
       const carriedFluid = window.__portfolioTakeEarlyHomeFluid?.();
       if (!carriedFluid) window.__portfolioDisposeEarlyHomeFluid?.();
@@ -47,7 +90,7 @@
   window.__portfolioDirectHomeReady = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@1c4d471873aeb5d5a219b7ffa4f50d4b42c9f750","/__entries/home-native-direct-721cb9721e4b.html");</script><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>html,body{background:#0a0a0a;color:#fff;margin:0}</style><style id="home-opening-style">html.lenis, html.lenis body { height: auto; }
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@96aa759ad269a6e10baebde1d513acb258734b9a","/__entries/home-native-direct-721cb9721e4b.html",["/__entries/home-direct-recovery-35067616d839.json", "/__entries/home-direct-recovery-60b9ca18bedd.json", "/__entries/home-direct-recovery-2126d040d471.json", "/__entries/home-direct-recovery-a65a9e932ab2.json", "/__entries/home-direct-recovery-d4617d40835f.json", "/__entries/home-direct-recovery-b8b74e2ed4bf.json", "/__entries/home-direct-recovery-ce3d03b7dd24.json"]);</script><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>html,body{background:#0a0a0a;color:#fff;margin:0}</style><style id="home-opening-style">html.lenis, html.lenis body { height: auto; }
 :root { --panda-bg: #050505; --panda-surface: #0d0e10; --panda-surface-2: #141518; --panda-text: #f4f4f0; --panda-muted: #8b8e94; --panda-dim: #5f6268; --panda-line: #ffffff1f; --panda-line-soft: #fff1; --panda-accent: #a3a3a0; --panda-accent-rgb: 163, 163, 160; --panda-cn-readable-min: .75rem; }
 html, :host { tab-size: 4; font-feature-settings: normal; font-variation-settings: normal; -webkit-tap-highlight-color: transparent; font-family: ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji; line-height: 1.5; }
 body { line-height: inherit; margin: 0px; }
