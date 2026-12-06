@@ -95,7 +95,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-streamed-b80e98f70b40.html",["/__entries/home-native-streamed-part-1ffaef1b5d89.json", "/__entries/home-native-streamed-part-e0c6aaa903e3.json", "/__entries/home-native-streamed-part-c7a7765e01c3.json", "/__entries/home-native-streamed-part-f78fda2ecf29.json", "/__entries/home-native-streamed-part-101fb8c4e8be.json", "/__entries/home-native-streamed-part-495d8d63680f.json", "/__entries/home-native-streamed-part-1ace08231be1.json", "/__entries/home-native-streamed-part-d01eda3aa20d.json", "/__entries/home-native-streamed-part-d41f322fe267.json", "/__entries/home-native-streamed-part-9065273f669a.json", "/__entries/home-native-streamed-part-5b7623bdab2b.json", "/__entries/home-native-streamed-part-798f0732da02.json"],{"opening": "#root[data-home-complete]", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" as="image" fetchpriority="low" href="/__entries/home-panda-phone-original-screen-35e3cb915030.webp"><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-work-scroll-b9196034e962.html",["/__entries/home-native-work-scroll-part-fe89b16679a3.json", "/__entries/home-native-work-scroll-part-edb8c970e52c.json", "/__entries/home-native-work-scroll-part-4404791b2dff.json", "/__entries/home-native-work-scroll-part-45588ebcbf66.json", "/__entries/home-native-work-scroll-part-a1e2f2ea5dd4.json", "/__entries/home-native-work-scroll-part-597099c93d9a.json", "/__entries/home-native-work-scroll-part-6331d8579e9c.json", "/__entries/home-native-work-scroll-part-78860fea2cc4.json", "/__entries/home-native-work-scroll-part-4ce2ffab58b8.json", "/__entries/home-native-work-scroll-part-19dc1422dc25.json", "/__entries/home-native-work-scroll-part-e3f1c736d8b6.json", "/__entries/home-native-work-scroll-part-392906a8e2b6.json"],{"opening": "#root[data-home-complete]", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" as="image" fetchpriority="low" href="/__entries/home-panda-phone-original-screen-35e3cb915030.webp"><script>(() => {
   function restore(backForward) {
     const fromProject = document.referrer.startsWith(location.origin + '/projects/');
     if (!fromProject && !backForward) return;
@@ -532,17 +532,42 @@ html { scroll-behavior: auto; }
     return /^\/projects\/(pandaai|tqx|llm|taskboard)\/?$/.exec(link.pathname)?.[1];
   }
 
+  const worker = navigator.serviceWorker;
+  const initialWarm = () => {
+    if (!worker?.controller || navigator.connection?.saveData) return;
+    prefetched.clear();
+    warmRoute('pandaai');
+    warmRoute('llm');
+  };
+  if (worker) {
+    worker.addEventListener('controllerchange', initialWarm, {once:true});
+    const register = () => {
+      worker.register('/_pages-worker.js',{scope:'/',updateViaCache:'none'})
+        .then(initialWarm).catch(() => {});
+    };
+    requestAnimationFrame(() => setTimeout(register, 160));
+  }
+
   function warmRoute(target) {
     if (!target || prefetched.has(target) || navigator.connection?.saveData) return;
     prefetched.add(target);
-    fetch('/projects/' + target + '/', {priority:'low'}).then(response => {
-      if (!response.ok) throw new Error('Project prefetch failed');
-      return response.arrayBuffer();
-    }).catch(() => prefetched.delete(target));
+    const path = '/projects/' + target + '/';
+    if (worker?.controller) {
+      worker.controller.postMessage({type:'warm-project-navigation',path});
+      return;
+    }
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = path;
+    document.head.append(link);
   }
 
   function prepareTarget(event) {
-    warmRoute(route(cardLink(event)));
+    const name = route(cardLink(event));
+    warmRoute(name);
+    if (name === 'tqx' && worker?.controller && !navigator.connection?.saveData) {
+      worker.controller.postMessage({type:'warm-project-entry',entry:'tqx'});
+    }
   }
 
   const nearby = new IntersectionObserver(entries => {
@@ -619,6 +644,12 @@ window.__portfolioBindFastProjectLinks();
   const sheet = document.createElement('style');
   document.head.append(sheet);
   let frame = 0;
+  let positionFrame = 0;
+  let rail;
+  let travel = 0;
+  let origin = 0;
+  let offset = NaN;
+  let lastRailMovement = -Infinity;
   let observer;
   let listening = false;
 
@@ -653,20 +684,52 @@ window.__portfolioBindFastProjectLinks();
     }
 
     if (shell && stage && track && innerWidth >= 768) {
-      const travel = Math.max(0, track.scrollWidth - innerWidth);
+      rail = track;
+      travel = Math.max(0, track.scrollWidth - innerWidth);
+      origin = scrollY + shell.getBoundingClientRect().top;
       const trackTop = parseFloat(getComputedStyle(track).top) || 0;
       const cards = track.querySelectorAll('.jack-showcase-card');
       const stageHeight = trackTop + (cards[cards.length - 1]?.offsetHeight || 0);
       const nextMargin = shell.nextElementSibling ? parseFloat(getComputedStyle(shell.nextElementSibling).marginTop) || 0 : 0;
       const room = Math.max(0, innerHeight - stageHeight - nextMargin);
-      const offset = Math.max(0, Math.min(travel, -shell.getBoundingClientRect().top));
       css += `.jack-showcase-shell{height:${Math.ceil(stageHeight + travel + room)}px}
-        #jack-showcase{height:${Math.ceil(stageHeight)}px}
-        #jack-showcase .jack-showcase-track{transform:translate3d(${-offset}px,0,0)}`;
+        #jack-showcase{height:${Math.ceil(stageHeight)}px}`;
+    } else {
+      if (rail) rail.style.removeProperty('transform');
+      rail = undefined;
+      offset = NaN;
     }
 
-    if (sheet.textContent !== css) sheet.textContent = css;
+    if (sheet.textContent !== css) {
+      sheet.textContent = css;
+      if (rail) origin = scrollY + shell.getBoundingClientRect().top;
+    }
+    updatePosition();
   }
+
+  function updatePosition() {
+    positionFrame = 0;
+    if (!rail) return;
+    const next = Math.max(0, Math.min(travel, scrollY - origin));
+    if (next === offset) return;
+    offset = next;
+    rail.style.transform = `translate3d(${-next}px,0,0)`;
+  }
+
+  function move() {
+    if (!rail) return;
+    if (scrollY >= origin && scrollY <= origin + travel) lastRailMovement = performance.now();
+    if (!positionFrame) positionFrame = requestAnimationFrame(updatePosition);
+  }
+
+  window.__portfolioShowcaseMoving = time => time - lastRailMovement < 140;
+  window.__portfolioWhenShowcaseSettles = async () => {
+    if (performance.now() - lastRailMovement >= 140) return;
+    const deadline = performance.now() + 1200;
+    do {
+      await new Promise(resolve => setTimeout(resolve, 70));
+    } while (performance.now() - lastRailMovement < 140 && performance.now() < deadline);
+  };
 
   function schedule() {
     if (listening && !frame) frame = requestAnimationFrame(measure);
@@ -681,12 +744,14 @@ window.__portfolioBindFastProjectLinks();
       observer = new ResizeObserver(schedule);
       observer.observe(hero);
       addEventListener('resize', schedule);
-      addEventListener('scroll', schedule, {passive:true});
+      addEventListener('scroll', move, {passive:true});
       measure();
     }
     if (work) {
       parsed.disconnect();
       observer.observe(work);
+      observer.observe(work.closest('.jack-showcase-shell'));
+      if (document.body) observer.observe(document.body);
       schedule();
     }
   }
@@ -698,8 +763,9 @@ window.__portfolioBindFastProjectLinks();
     parsed.disconnect();
     observer?.disconnect();
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(positionFrame);
     removeEventListener('resize', schedule);
-    removeEventListener('scroll', schedule);
+    removeEventListener('scroll', move);
     sheet.remove();
   };
 })();
@@ -1084,6 +1150,10 @@ function mountFluid(canvas                   ) {
   const markNativeScroll = () => { lastNativeScroll = performance.now() }
   const update = (now        ) => {
     if (!initialized) { raf = requestAnimationFrame(update); return }
+    if (window.__portfolioShowcaseMoving?.(now) && now - lastTime < 54) {
+      raf = requestAnimationFrame(update)
+      return
+    }
     // The fixed fluid simulation is the most expensive renderer on the page.
     // Keep it animated at half rate while browser scrolling needs the GPU.
     if (now - lastNativeScroll < 110 || document.documentElement.classList.contains('lenis-scrolling')) {
@@ -1692,9 +1762,13 @@ const revealAuthorStyles = () => {
   document.getElementById('home-opening-style')?.remove();
   document.getElementById('home-initial-content-style')?.remove();
 };
-const authorStyles = Promise.all(sheets.map(link => load(link).then(() => {
+const authorStyles = Promise.all(sheets.map(link => load(link))).then(async () => {
+  await window.__portfolioWhenShowcaseSettles?.();
+  for (const link of sheets) {
   link.rel = 'stylesheet';
-}))).then(revealAuthorStyles);
+  }
+  revealAuthorStyles();
+});
 void authorStyles.catch(() => {});
 window.__portfolioHomeHydrated = false;
 window.__portfolioHomeAppMounted = new Promise(resolve => {
@@ -1783,6 +1857,7 @@ function beginHomeHydration() {
 }
 const markupReady = document.readyState !== 'loading' ? Promise.resolve() : new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, {once:true}));
 Promise.all([application, markupReady]).then(async ([app]) => {
+  await window.__portfolioWhenShowcaseSettles?.();
   const temporary = [];
   try {
     if (app.startup) {

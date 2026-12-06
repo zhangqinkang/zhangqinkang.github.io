@@ -105,6 +105,23 @@
     if (!pending) pending = requestAnimationFrame(paint);
   }
 
+  let linkedPagesWarm = false;
+  function warmLinkedPages() {
+    if (linkedPagesWarm || !document.querySelector('#root h1, #root .panda-case-hero')) return;
+    linkedPagesWarm = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      for (const name of ['overview', 'rulebook']) {
+        source(name).catch(() => {});
+        const group = pages[name];
+        for (const url of [group.desktop, group.phone, ...(group.essential || [])]) {
+          const image = new Image();
+          image.fetchPriority = 'low';
+          image.src = url;
+        }
+      }
+    }));
+  }
+
   const near = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
@@ -120,6 +137,7 @@
   }, {rootMargin: '6500px 0px'});
 
   function inspect() {
+    warmLinkedPages();
     if (scrollDocument !== document.documentElement) {
       scrollDocument = document.documentElement;
       removeEventListener('scroll', schedule);
@@ -163,15 +181,6 @@
   }
 
   new MutationObserver(inspect).observe(document, {childList:true, subtree:true});
-  for (const name of ['overview', 'rulebook']) {
-    source(name).catch(() => {});
-    const group = pages[name];
-    for (const url of [group.desktop, group.phone, ...(group.essential || [])]) {
-      const image = new Image();
-      image.fetchPriority = 'low';
-      image.src = url;
-    }
-  }
   const refresh = setInterval(schedule, 250);
   addEventListener('pagehide', () => clearInterval(refresh), {once:true});
   inspect();
