@@ -3,7 +3,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>张勤康 · 作品集</title><script>window.__portfolioRestorePandaReading = () => {
+<title>张勤康 · 作品集</title><script>function recoverSlowHomeDocument(mirror, path, parts = [], options = {}) {
+  const opening = options.opening || '#root #home';
+  if (!window.crypto?.subtle) return;
+  const controller = new AbortController();
+  let deadline;
+  async function read(address, signal = controller.signal) {
+    const response = await fetch(address, {signal, priority:'high'});
+    if (!response.ok) throw new Error('Homepage recovery request failed');
+    return response.arrayBuffer();
+  }
+
+  async function checked(bytes, address) {
+    const expected = address.match(/-([a-f0-9]{12})\.[a-z]+$/)?.[1];
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const prefix = Array.from(hash.slice(0, 6), byte => byte.toString(16).padStart(2,'0')).join('');
+    if (prefix !== expected) throw new Error('Homepage recovery checksum mismatch');
+    return bytes;
+  }
+
+  async function readPart(part, index) {
+    const attempts = new AbortController();
+    if (controller.signal.aborted) attempts.abort();
+    const cancel = () => attempts.abort();
+    controller.signal.addEventListener('abort', cancel, {once:true});
+    const alternate = mirror.replace('https://cdn.jsdelivr.net', 'https://gcore.jsdelivr.net');
+    const edge = mirror.replace('https://cdn.jsdelivr.net', 'https://fastly.jsdelivr.net');
+    const raw = mirror.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/(.+)@([^/]+)$/,
+      'https://raw.githubusercontent.com/$1/$2');
+    const hosts = [alternate, edge, mirror, raw];
+    const addresses = [hosts[index % hosts.length] + part, part,
+      hosts[(index + 1) % hosts.length] + part];
+    const timers = [];
+    try {
+      const result = await Promise.any(addresses.map(async (address, order) => {
+        if (order) await new Promise(resolve => timers.push(setTimeout(resolve, 350 * order)));
+        const bytes = await checked(await read(address, attempts.signal), part);
+        const encoded = JSON.parse(new TextDecoder().decode(bytes));
+        return Uint8Array.fromBase64?.(encoded) ??
+          Uint8Array.from(atob(encoded), letter => letter.charCodeAt(0));
+      }));
+      return result;
+    } finally {
+      timers.forEach(clearTimeout);
+      cancel();
+      controller.signal.removeEventListener('abort', cancel);
+    }
+  }
+
+  async function readParts() {
+    const blocks = await Promise.all(parts.map(readPart));
+    const stream = new Blob(blocks).stream().pipeThrough(new DecompressionStream('gzip'));
+    return checked(await new Response(stream).arrayBuffer(), path);
+  }
+
+  const delay = setTimeout(async () => {
+    deadline = setTimeout(stop, 7000);
+    try {
+      const whole = read(mirror + path).then(bytes => checked(bytes, path));
+      const bytes = parts.length && typeof DecompressionStream === 'function'
+        ? await Promise.any([whole, readParts()])
+        : await whole;
+      if (controller.signal.aborted || document.querySelector(opening)) return;
+      const carriedFluid = window.__portfolioTakeEarlyHomeFluid?.();
+      if (!carriedFluid) window.__portfolioDisposeEarlyHomeFluid?.();
+      document.open();
+      if (carriedFluid) {
+        const reveal = new MutationObserver(() => {
+          if (!document.querySelector(opening)) return;
+          reveal.disconnect();
+          document.body.prepend(carriedFluid.canvas);
+          carriedFluid.canvas.style.removeProperty('visibility');
+          const follow = () => {
+            const fresh = document.querySelector('canvas[data-home-fluid-painted]:not([data-home-fluid-carried]), #root canvas[data-graphics-backend]');
+            if (fresh && fresh.width > 300) carriedFluid.release();
+            else if (carriedFluid.canvas.isConnected) requestAnimationFrame(follow);
+          };
+          follow();
+        });
+        reveal.observe(document, {childList:true,subtree:true});
+        addEventListener('pagehide',carriedFluid.release,{once:true});
+      }
+      document.write(new TextDecoder().decode(bytes));
+      document.close();
+    } catch {
+      // The browser keeps parsing its original navigation response.
+    } finally {
+      stop();
+    }
+  }, 450);
+  function stop() {
+    clearTimeout(delay);
+    clearTimeout(deadline);
+    controller.abort();
+  }
+  window[options.ready || '__portfolioDirectHomeReady'] = stop;
+}
+
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@c9ec8e7e4b50848d6ce9e2c6305f44f58dd2acda","/__entries/panda-project-opening-df6575f6c46a.html",["/__entries/panda-project-opening-packet-e0b8e0bb2888.json", "/__entries/panda-project-opening-packet-72498f03c388.json", "/__entries/panda-project-opening-packet-8745bf8fabfa.json", "/__entries/panda-project-opening-packet-da064775f0f5.json", "/__entries/panda-project-opening-packet-50e89acbe63c.json", "/__entries/panda-project-opening-packet-e58aa34880cb.json", "/__entries/panda-project-opening-packet-b97f6adb6779.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>window.__portfolioRestorePandaReading = () => {
   const position = window.__portfolioLastPandaReading;
   if (!(position > 1)) return;
   const until = performance.now() + 5000;
@@ -210,6 +307,7 @@ installPandaAuthoredCycle(window.__portfolioQuickPandaMotion ?? {"desktop": "/__
   if (document.querySelector('#root .panda-case-hero,body > [data-project-opening]')) return;
   view.style.cssText = 'position:relative;min-height:100vh;overflow:visible;background:#080808';
   document.body.prepend(template.content);
+  window.__portfolioDirectPandaReady?.();
   window.__portfolioMountPandaOpeningMotion?.();
 })();
 </script><script>
