@@ -100,60 +100,55 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@dca7da81bd019044af5e085bb3eca92761cff99a","/__entries/panda-project-reference-opening-f034c1509bc1.html",["/__entries/panda-project-reference-opening-part-6155170476ca.json", "/__entries/panda-project-reference-opening-part-da51ff5ca985.json", "/__entries/panda-project-reference-opening-part-fbca8e6a0e9c.json", "/__entries/panda-project-reference-opening-part-11fd602e7b61.json", "/__entries/panda-project-reference-opening-part-3fb2a3f6c33e.json", "/__entries/panda-project-reference-opening-part-192c62d0f76c.json", "/__entries/panda-project-reference-opening-part-e8ca8ed4de4a.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>window.__portfolioInstallFourthPhone = () => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-project-reference-opening-7c8a2dda58f2.html",["/__entries/panda-project-reference-opening-part-7710f03dc027.json", "/__entries/panda-project-reference-opening-part-d689dac74eb8.json", "/__entries/panda-project-reference-opening-part-454e82e2294c.json", "/__entries/panda-project-reference-opening-part-72a6ea296f3e.json", "/__entries/panda-project-reference-opening-part-386e16a704f9.json", "/__entries/panda-project-reference-opening-part-966a48c26df8.json", "/__entries/panda-project-reference-opening-part-924c84e79ce2.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>window.__portfolioInstallFourthPhone = () => {
   if (window.__portfolioFourthPhoneRoot === document.documentElement) return;
   window.__portfolioFourthPhoneRoot = document.documentElement;
-  const clips = new WeakMap();
-  const selector = 'video[src*="/motion/fourth-original-phone-"]';
+  const cycle = '/__entries/panda-fourth-phone-cycle-571ed40020fe.webp';
+  const selector = '.panda-fourth-preview.is-mobile video';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let frame;
 
-  function play(video) {
-    if (!reduced) video.play().catch(() => {});
+  function prewarm() {
+    if (frame || reduced) return;
+    frame = new Image();
+    frame.fetchPriority = 'low';
+    frame.src = cycle;
   }
 
-  const playback = new IntersectionObserver(entries => {
+  function keepOriginalFrame(video) {
+    const screen = video.parentElement;
+    screen.style.background = 'url(' + JSON.stringify(video.poster) + ') center top / contain no-repeat';
+    video.style.opacity = '0';
+  }
+
+  const visible = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
-      const clip = clips.get(target);
-      clip.visible = isIntersecting;
-      if (!isIntersecting) { target.pause(); continue; }
-      play(target);
+      if (!isIntersecting) continue;
+      visible.unobserve(target);
+      prewarm();
+      const art = new Image();
+      art.src = cycle;
+      art.alt = '';
+      art.dataset.pandaFourthCycle = '';
+      art.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top;pointer-events:none';
+      art.decode().then(() => {
+        if (!target.isConnected) return;
+        target.pause();
+        target.parentElement.append(art);
+      }).catch(() => {
+        target.play().then(() => target.style.removeProperty('opacity')).catch(() => {});
+      });
     }
-  });
-  const warm = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (!isIntersecting || reduced) continue;
-      warm.unobserve(target);
-      const clip = clips.get(target);
-      target.preload = 'auto';
-      fetch(clip.address, {priority:'low'}).then(response => {
-        if (!response.ok) throw new Error('Original phone recording unavailable');
-        return response.blob();
-      }).then(blob => {
-        if (!target.isConnected || target.readyState >= 2) return;
-        const address = URL.createObjectURL(blob);
-        target.src = address;
-        target.addEventListener('loadeddata', () => URL.revokeObjectURL(address), {once:true});
-        if (clip.visible) play(target);
-      }).catch(() => {});
-    }
-  }, {rootMargin:'1200px 0px'});
+  }, {rootMargin:'350px 0px'});
 
   function discover() {
     for (const video of document.querySelectorAll(selector)) {
-      if (clips.has(video)) continue;
-      clips.set(video, {address:video.src,visible:false});
-      video.parentElement.style.background = 'url(' + JSON.stringify(video.poster) + ') center top / contain no-repeat';
-      video.style.opacity = '0';
-      video.muted = true;
-      video.playsInline = true;
-      const firstFrame = () => {
-        if (!video.videoWidth || video.currentTime <= 0) return;
-        video.style.removeProperty('opacity');
-        video.removeEventListener('timeupdate', firstFrame);
-      };
-      video.addEventListener('timeupdate', firstFrame);
-      warm.observe(video);
-      playback.observe(video);
+      if (video.hasAttribute('data-panda-fourth-prepared')) continue;
+      video.setAttribute('data-panda-fourth-prepared', '');
+      keepOriginalFrame(video);
+      if (reduced) continue;
+      prewarm();
+      visible.observe(video);
     }
   }
   new MutationObserver(discover).observe(document,{childList:true,subtree:true});

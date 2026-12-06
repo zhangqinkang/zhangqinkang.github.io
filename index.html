@@ -95,7 +95,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@dca7da81bd019044af5e085bb3eca92761cff99a","/__entries/home-native-direct-17b643b216ff.html",["/__entries/home-visual-recovery-19c7209f50b3.json", "/__entries/home-visual-recovery-cb0b08d36dc1.json", "/__entries/home-visual-recovery-00ea112c509e.json", "/__entries/home-visual-recovery-fa5aa74a0e87.json", "/__entries/home-visual-recovery-80d8fd641b38.json", "/__entries/home-visual-recovery-71d52ab69589.json", "/__entries/home-visual-recovery-2dc67d6d5742.json", "/__entries/home-visual-recovery-838430083fee.json", "/__entries/home-visual-recovery-b2670c5d7f79.json", "/__entries/home-visual-recovery-b57e237aa464.json", "/__entries/home-visual-recovery-86f9b5c54b7b.json", "/__entries/home-visual-recovery-cd7bcaddc18b.json"]);</script><script>window.__portfolioRestoreHomeWorkPosition = () => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-direct-9a4a4dc4d7b6.html",["/__entries/home-visual-recovery-fe8d8079ea5a.json", "/__entries/home-visual-recovery-348a39a1ab8f.json", "/__entries/home-visual-recovery-d603984e8183.json", "/__entries/home-visual-recovery-f43ca2c76be5.json", "/__entries/home-visual-recovery-9454792615d7.json", "/__entries/home-visual-recovery-6163e8db811a.json", "/__entries/home-visual-recovery-6814f52456d7.json", "/__entries/home-visual-recovery-597235b63dc8.json", "/__entries/home-visual-recovery-2735cb199f3c.json", "/__entries/home-visual-recovery-ea05d4dfff0a.json", "/__entries/home-visual-recovery-53f506972b27.json", "/__entries/home-visual-recovery-fa3e2ff5e312.json"]);</script><script>window.__portfolioRestoreHomeWorkPosition = () => {
   if (!document.referrer.startsWith(location.origin + '/projects/') &&
       performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
   try {
@@ -562,15 +562,17 @@ html { scroll-behavior: auto; }
     if (event.defaultPrevented || !simple(event) || !home.test(location.pathname)) return;
     const name = route(link);
     if (!name || !document.body || link.hasAttribute('download') || link.target && link.target !== '_self') return;
-    event.preventDefault();
     event.stopImmediatePropagation();
-    if (entering) return;
+    if (entering) { event.preventDefault(); return; }
     entering = true;
     remember();
     const destination = new URL(link.href);
     destination.pathname = '/projects/' + name + '/';
-    window.__portfolioStopHomeScriptTransfers?.();
-    location.assign(destination.href);
+    link.href = destination.href;
+    if (event.type === 'pointerup') {
+      event.preventDefault();
+      location.assign(destination.href);
+    }
   }
 
   addEventListener('pointerdown', event => {
