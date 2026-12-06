@@ -438,7 +438,6 @@ async function openNavigation(path, request) {
   const found = await readNavigation(path).catch(() => null);
   if (found) return found;
   const direct = fetch(request);
-  if (path === '/') return direct;
   let delay;
   try {
     return await Promise.any([
