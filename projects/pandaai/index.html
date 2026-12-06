@@ -102,7 +102,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-project-live-reading-0bbd5397e7fd.html",["/__entries/panda-project-live-reading-part-c8f239fae772.json", "/__entries/panda-project-live-reading-part-e134947de2ca.json", "/__entries/panda-project-live-reading-part-a2eee03b0bdf.json", "/__entries/panda-project-live-reading-part-08082b9cb56d.json", "/__entries/panda-project-live-reading-part-8ff00db1793e.json", "/__entries/panda-project-live-reading-part-de6939b114a1.json", "/__entries/panda-project-live-reading-part-2f3beea3bf59.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-project-live-reading-e6a5fe9e055f.html",["/__entries/panda-project-live-reading-part-c8f239fae772.json", "/__entries/panda-project-live-reading-part-e134947de2ca.json", "/__entries/panda-project-live-reading-part-a2eee03b0bdf.json", "/__entries/panda-project-live-reading-part-08082b9cb56d.json", "/__entries/panda-project-live-reading-part-6c74cd366dd0.json", "/__entries/panda-project-live-reading-part-6a3b65dde3e7.json", "/__entries/panda-project-live-reading-part-fcabfa04ee69.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>(() => {
   if (!/^\/projects\/(pandaai|tqx|llm|taskboard)(?:\/index\.html|\/)?$/.test(location.pathname)) return;
 
   const nav = '.panda-case-back,.llm-project-back,.taskboard-project-back,.panda-case-nav,.taskboard-project-nav,.llm-project-nav';
@@ -792,7 +792,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/panda-startup-2a73d9cb142f.js","integrity":"KnPZyxQvu92kTGfG6uB5gOmr6Xq328K16B1PCiaO4Og="};
+  const asset={"path":"/__entries/panda-startup-c5f485e2ae1d.js","integrity":"xfSF4q4d7bsv8Qza5HTJYsxIOiUg/u+zGCEBP5tKWwI="};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
@@ -871,7 +871,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   };
   const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let inlineTimer;
-  const recoveries = {"KnPZyxQvu92kTGfG6uB5gOmr6Xq328K16B1PCiaO4Og=":"/__entries/panda-startup-fe0e26921492.gz"};
+  const recoveries = {"xfSF4q4d7bsv8Qza5HTJYsxIOiUg/u+zGCEBP5tKWwI=":"/__entries/panda-startup-906e97582082.gz"};
   if (typeof DecompressionStream === 'function' && recoveries[asset.integrity]) {
     sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 0); }).then(async () => {
       guard.signal.throwIfAborted();
@@ -1165,10 +1165,10 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   function exposePair(frame, screen) {
     const showcase = screen.closest('.panda-v3-showcase');
     if (!showcase) return;
-    readyFrames.set(frame, frame.contentDocument);
+    readyFrames.set(frame, frame.contentDocument.documentElement);
     const devices = [...showcase.querySelectorAll(selector)].filter(item =>
       item.closest('.panda-live-site-viewport')?.getBoundingClientRect().width > 0);
-    if (!devices.length || !devices.every(item => readyFrames.get(item) === item.contentDocument)) return;
+    if (!devices.length || !devices.every(item => readyFrames.get(item) === item.contentDocument?.documentElement)) return;
     for (const device of devices) {
       const viewport = device.closest('.panda-live-site-viewport');
       const stickyTop = parseFloat(getComputedStyle(showcase).getPropertyValue('--panda-v3-sticky-top'));
@@ -1256,9 +1256,8 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
         frame.addEventListener('load', bind);
         frame.srcdoc = source;
       }
-      const started = () => awaitFittedFrame(frame, screen);
-      frame.addEventListener('load', started);
-      started();
+      frame.addEventListener('load', () => awaitFittedFrame(frame, screen));
+      awaitFittedFrame(frame, screen);
     };
     if (preparedMarkup) mount(preparedMarkup);
     else if (packet) packet.then(mount).catch(startNetwork);
