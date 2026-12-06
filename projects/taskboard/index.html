@@ -6,6 +6,7 @@
   let pressed;
   let returning = false;
   let prefetched = false;
+  let registrationStarted = false;
 
   function linkIn(event) {
     const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);
@@ -25,7 +26,8 @@
 
   function warmHome() {
     if (navigator.connection?.saveData) return;
-    const worker = navigator.serviceWorker?.controller;
+    const service = navigator.serviceWorker;
+    const worker = service?.controller;
     if (worker) {
       worker.postMessage({type:'warm-portfolio-return'});
     } else if (!prefetched && document.head) {
@@ -34,6 +36,14 @@
       hint.rel = 'prefetch';
       hint.href = '/';
       document.head.append(hint);
+    }
+    if (!worker && service && !registrationStarted) {
+      registrationStarted = true;
+      const register = () => {
+        if (!returning) service.register('/_pages-worker.js',{scope:'/',updateViaCache:'none'}).catch(() => {});
+      };
+      if (document.readyState === 'loading') addEventListener('DOMContentLoaded',register,{once:true});
+      else register();
     }
   }
 

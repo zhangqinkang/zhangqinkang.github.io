@@ -100,7 +100,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-project-sharp-return-20315caca392.html",["/__entries/panda-project-sharp-return-part-6f691ee63c9a.json","/__entries/panda-project-sharp-return-part-2bcf2a533868.json","/__entries/panda-project-sharp-return-part-84c2c4a56f8e.json","/__entries/panda-project-sharp-return-part-2e4459452bca.json","/__entries/panda-project-sharp-return-part-e51c6e3077c1.json","/__entries/panda-project-sharp-return-part-4e80e8ed7aff.json","/__entries/panda-project-sharp-return-part-d1e4f3f37c5e.json"],{"opening":"body > [data-project-opening], #root #top","ready":"__portfolioDirectPandaReady"});</script><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-project-sharp-return-7efcd288a41a.html",["/__entries/panda-project-sharp-return-part-2a0c63d2b61e.json","/__entries/panda-project-sharp-return-part-14f34b09a34a.json","/__entries/panda-project-sharp-return-part-fdf3bedbe707.json","/__entries/panda-project-sharp-return-part-abb737b14016.json","/__entries/panda-project-sharp-return-part-89319326d0ce.json","/__entries/panda-project-sharp-return-part-bbea324e17be.json","/__entries/panda-project-sharp-return-part-d8b90366d469.json"],{"opening":"body > [data-project-opening], #root #top","ready":"__portfolioDirectPandaReady"});</script><script>(() => {
   if (!/^\/projects\/(pandaai|tqx|llm|taskboard)(?:\/index\.html|\/)?$/.test(location.pathname)) return;
 
   const nav = '.panda-case-back,.llm-project-back,.taskboard-project-back,.panda-case-nav,.taskboard-project-nav,.llm-project-nav';
@@ -108,6 +108,7 @@ recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.g
   let pressed;
   let returning = false;
   let prefetched = false;
+  let registrationStarted = false;
 
   function linkIn(event) {
     const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);
@@ -127,7 +128,8 @@ recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.g
 
   function warmHome() {
     if (navigator.connection?.saveData) return;
-    const worker = navigator.serviceWorker?.controller;
+    const service = navigator.serviceWorker;
+    const worker = service?.controller;
     if (worker) {
       worker.postMessage({type:'warm-portfolio-return'});
     } else if (!prefetched && document.head) {
@@ -136,6 +138,14 @@ recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.g
       hint.rel = 'prefetch';
       hint.href = '/';
       document.head.append(hint);
+    }
+    if (!worker && service && !registrationStarted) {
+      registrationStarted = true;
+      const register = () => {
+        if (!returning) service.register('/_pages-worker.js',{scope:'/',updateViaCache:'none'}).catch(() => {});
+      };
+      if (document.readyState === 'loading') addEventListener('DOMContentLoaded',register,{once:true});
+      else register();
     }
   }
 
