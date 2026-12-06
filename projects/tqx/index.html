@@ -3,7 +3,172 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>张勤康 · 作品集</title><style>html,body{background:#080808;margin:0}</style><script>
+<title>张勤康 · 作品集</title><script>function installTqxLinkedSources(pages) {
+  const sources = new Map();
+  const previews = new Map();
+  let pending = 0;
+  let scrollDocument;
+
+  function source(name) {
+    if (!sources.has(name)) {
+      const url = pages[name].document;
+      sources.set(name, Promise.any([
+        fetch(url).then(result => {
+          if (!result.ok) throw new Error('TQX source unavailable');
+          return result.text();
+        }),
+        fetch(pages.mirror + url).then(result => {
+          if (!result.ok) throw new Error('TQX source mirror unavailable');
+          return result.text();
+        })
+      ]).catch(error => {
+        sources.delete(name);
+        throw error;
+      }));
+    }
+    return sources.get(name);
+  }
+
+  function frameArtworkReady(frame) {
+    const page = frame.contentDocument;
+    if (!page?.body || !page.querySelector('main,.overview-page,.rulebook-page')) return false;
+    const view = frame.contentWindow;
+    const viewportImages = [...page.images].filter(image => {
+      const rect = image.getBoundingClientRect();
+      const style = view.getComputedStyle(image);
+      return (image.hasAttribute('src') || image.hasAttribute('srcset')) &&
+        style.visibility !== 'hidden' && style.display !== 'none' &&
+        rect.width > 4 && rect.height > 4 && rect.bottom > 0 &&
+        rect.top < view.innerHeight && rect.right > 0 && rect.left < view.innerWidth;
+    });
+    for (const image of viewportImages) image.loading = 'eager';
+    return viewportImages.every(image => image.complete && image.naturalWidth);
+  }
+
+  function progress(group) {
+    const slider = group.querySelector('[role="slider"][aria-valuenow]');
+    if (slider) {
+      const value = Number(slider.getAttribute('aria-valuenow'));
+      const scale = Number(slider.getAttribute('aria-valuemax')) || 100;
+      return Math.max(0, Math.min(1, value / scale));
+    }
+    const runway = group.querySelector('.tqx-native-runway') || group;
+    const stage = group.querySelector('.tqx-native-stage,.panda-v3-stage');
+    const travel = runway.offsetHeight - (stage?.offsetHeight || innerHeight);
+    return Math.max(0, Math.min(1, (58 - runway.getBoundingClientRect().top) / Math.max(travel, 1)));
+  }
+
+  function paint() {
+    pending = 0;
+    for (const [screen, state] of previews) {
+      if (!screen.isConnected) {
+        previews.delete(screen);
+        continue;
+      }
+      const active = screen.classList.contains('is-source-ready') && !screen.classList.contains('is-source-cover-loading');
+      const deviceSource = screen.querySelector('.tqx-source-canvas>div')?.shadowRoot;
+      if (active && deviceSource?.querySelector('.tqx-source-scroll')) {
+        state.frame.style.visibility = 'hidden';
+        if (state.visible) {
+          state.visible = false;
+          state.frame.contentWindow.postMessage({type:'tqx-source-visibility',visible:false},location.origin);
+        }
+        continue;
+      }
+      if (!state.painted && frameArtworkReady(state.frame)) state.painted = true;
+      if (!state.painted) continue;
+      const width = screen.clientWidth;
+      const height = screen.clientHeight;
+      const scale = Math.min(width / state.width, height / state.height);
+      if (!scale) continue;
+      if (state.scale !== scale) {
+        state.frame.style.transform = 'scale(' + scale + ')';
+        state.frame.style.left = (width - state.width * scale) / 2 + 'px';
+        state.frame.style.top = (height - state.height * scale) / 2 + 'px';
+        state.scale = scale;
+      }
+      const doc = state.frame.contentDocument;
+      const scroller = doc.scrollingElement;
+      const top = Math.round(progress(state.group) * Math.max(0, scroller.scrollHeight - scroller.clientHeight));
+      if (scroller.scrollTop !== top) scroller.scrollTop = top;
+      state.frame.style.visibility = 'visible';
+      const bounds = screen.getBoundingClientRect();
+      const visible = bounds.bottom > 0 && bounds.top < innerHeight;
+      if (state.visible !== visible) {
+        state.visible = visible;
+        state.frame.contentWindow.postMessage({type:'tqx-source-visibility',visible},location.origin);
+      }
+    }
+  }
+
+  function schedule() {
+    if (!pending) pending = requestAnimationFrame(paint);
+  }
+
+  const near = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      near.unobserve(target);
+      const state = previews.get(target);
+      if (!state) continue;
+      source(state.name).then(markup => {
+        if (target.isConnected) state.frame.srcdoc = markup;
+      }).catch(() => {
+        if (target.isConnected) state.frame.src = pages[state.name].document;
+      });
+    }
+  }, {rootMargin: '6500px 0px'});
+
+  function inspect() {
+    if (scrollDocument !== document.documentElement) {
+      scrollDocument = document.documentElement;
+      removeEventListener('scroll', schedule);
+      removeEventListener('resize', schedule);
+      addEventListener('scroll', schedule, {passive:true});
+      addEventListener('resize', schedule, {passive:true});
+    }
+    for (const name of ['overview', 'rulebook']) {
+      const group = document.querySelector('.tqx-linked-page-showcase.is-' + name);
+      if (!group) continue;
+      for (const [index, screen] of [...group.querySelectorAll('.tqx-mobile-source')].entries()) {
+        if (previews.has(screen)) continue;
+        const phone = index === 1;
+        const image = screen.querySelector('img.tqx-source-poster');
+        if (image) {
+          const replacement = pages[name][phone ? 'phone' : 'desktop'];
+          image.removeAttribute('srcset');
+          image.src = replacement;
+          image.loading = 'eager';
+          new MutationObserver(() => {
+            if (image.getAttribute('src') !== replacement) image.src = replacement;
+          }).observe(image, {attributes:true, attributeFilter:['src']});
+        }
+        const width = phone ? 390 : 1440;
+        const height = phone ? 844 : 810;
+        const frame = document.createElement('iframe');
+        frame.title = screen.getAttribute('aria-label') || 'TQX';
+        frame.tabIndex = -1;
+        frame.setAttribute('aria-hidden', 'true');
+        frame.dataset.tqxLinkedSource = name;
+        frame.style.cssText = 'position:absolute;inset:0 auto auto 0;z-index:2;border:0;pointer-events:none;' +
+          'visibility:hidden;transform-origin:top left;width:' + width + 'px;height:' + height + 'px';
+        const state = {name, group, frame, width, height};
+        previews.set(screen, state);
+        frame.addEventListener('load', schedule);
+        screen.append(frame);
+        near.observe(screen);
+      }
+    }
+    schedule();
+  }
+
+  new MutationObserver(inspect).observe(document, {childList:true, subtree:true});
+  const refresh = setInterval(schedule, 250);
+  addEventListener('pagehide', () => clearInterval(refresh), {once:true});
+  inspect();
+}
+
+installTqxLinkedSources({"overview": {"desktop": "/__entries/tqx-original-overview-desktop-5e9a8e08cff4.avif", "phone": "/__entries/tqx-original-overview-mobile-2f276e3984b6.avif", "document": "/__entries/tqx-original-overview-page-2449e7a1dd3e.html"}, "rulebook": {"desktop": "/__entries/tqx-original-rulebook-desktop-51986d275a85.avif", "phone": "/__entries/tqx-original-rulebook-mobile-d5f357d03b8f.avif", "document": "/__entries/tqx-original-rulebook-page-3372808e04c2.html"}, "mirror": "https://gcore.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@9389e6d4002617a50102a8df9f735c1ad2fc6fbd"});</script><style>html,body{background:#080808;margin:0}</style><script>
 window.__portfolioReadLivePart = async (path,index,signal,revision,priority='high') => {
   const get = async (url,controller) => {
     const headers = warm && url === direct ? {'X-Portfolio-Warm-Part':'1'} : undefined;
