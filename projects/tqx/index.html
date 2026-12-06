@@ -46,7 +46,68 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="google" content="notranslate" />
     <meta name="description" content="张勤康个人作品集网站。" />
-    <title>张勤康-个人作品集网站</title><script>function installTqxLinkedSources(pages) {
+    <title>张勤康-个人作品集网站</title><script>(() => {
+  if (!/^\/projects\/(pandaai|tqx|llm|taskboard)(?:\/index\.html|\/)?$/.test(location.pathname)) return;
+
+  const nav = '.panda-case-back,.llm-project-back,.taskboard-project-back,.panda-case-nav,.taskboard-project-nav,.llm-project-nav';
+  const primary = event => event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+  let pressed;
+  let returning = false;
+  let prefetched = false;
+
+  function linkIn(event) {
+    const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);
+    if (link?.matches(nav + ', a[href="/"]') && link.origin === location.origin &&
+        link.pathname === '/' && !link.search && !link.hash &&
+        !link.hasAttribute('download') && (!link.target || link.target === '_self')) return link;
+  }
+
+  function returnHome(event, link) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (returning) return;
+    returning = true;
+    try { sessionStorage.setItem('portfolio-restore-entry', '1'); } catch {}
+    location.assign(link.href);
+  }
+
+  function warmHome() {
+    if (navigator.connection?.saveData) return;
+    const worker = navigator.serviceWorker?.controller;
+    if (worker) {
+      worker.postMessage({type:'warm-portfolio-return'});
+    } else if (!prefetched && document.head) {
+      prefetched = true;
+      const hint = document.createElement('link');
+      hint.rel = 'prefetch';
+      hint.href = '/';
+      document.head.append(hint);
+    }
+  }
+
+  if (window.requestIdleCallback) requestIdleCallback(warmHome, {timeout:1100});
+  else setTimeout(warmHome, 750);
+  navigator.serviceWorker?.addEventListener('controllerchange', warmHome);
+  addEventListener('pointerover', event => { if (linkIn(event)) warmHome(); }, {capture:true,passive:true});
+
+  addEventListener('pageshow', () => { returning = false; pressed = undefined; });
+  addEventListener('pointerdown', event => {
+    const link = event.isPrimary && primary(event) && linkIn(event);
+    pressed = link ? {link, id:event.pointerId, x:event.clientX, y:event.clientY} : undefined;
+  }, true);
+  addEventListener('pointercancel', () => { pressed = undefined; }, true);
+  addEventListener('pointerup', event => {
+    const action = pressed;
+    pressed = undefined;
+    if (action && action.id === event.pointerId && !action.link.isConnected &&
+        Math.hypot(event.clientX - action.x, event.clientY - action.y) <= 10) returnHome(event, action.link);
+  }, true);
+  addEventListener('click', event => {
+    const link = primary(event) && linkIn(event);
+    if (link) returnHome(event, link);
+  }, true);
+})();
+</script><script>function installTqxLinkedSources(pages) {
   const sources = new Map();
   const previews = new Map();
   let pending = 0;
