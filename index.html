@@ -95,7 +95,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-work-scroll-b9196034e962.html",["/__entries/home-native-work-scroll-part-fe89b16679a3.json", "/__entries/home-native-work-scroll-part-edb8c970e52c.json", "/__entries/home-native-work-scroll-part-4404791b2dff.json", "/__entries/home-native-work-scroll-part-45588ebcbf66.json", "/__entries/home-native-work-scroll-part-a1e2f2ea5dd4.json", "/__entries/home-native-work-scroll-part-597099c93d9a.json", "/__entries/home-native-work-scroll-part-6331d8579e9c.json", "/__entries/home-native-work-scroll-part-78860fea2cc4.json", "/__entries/home-native-work-scroll-part-4ce2ffab58b8.json", "/__entries/home-native-work-scroll-part-19dc1422dc25.json", "/__entries/home-native-work-scroll-part-e3f1c736d8b6.json", "/__entries/home-native-work-scroll-part-392906a8e2b6.json"],{"opening": "#root[data-home-complete]", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" as="image" fetchpriority="low" href="/__entries/home-panda-phone-original-screen-35e3cb915030.webp"><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-work-scroll-a7cb06381d77.html",["/__entries/home-native-work-scroll-part-0930aa0b0264.json", "/__entries/home-native-work-scroll-part-2f4964e3ecf8.json", "/__entries/home-native-work-scroll-part-aa4ac26a1125.json", "/__entries/home-native-work-scroll-part-e1ab9196a2bc.json", "/__entries/home-native-work-scroll-part-555f6bef2f19.json", "/__entries/home-native-work-scroll-part-f02d189a9c34.json", "/__entries/home-native-work-scroll-part-8e2698e24216.json", "/__entries/home-native-work-scroll-part-7e6bd2da4c20.json", "/__entries/home-native-work-scroll-part-22322cd12ef5.json", "/__entries/home-native-work-scroll-part-3218ca049327.json", "/__entries/home-native-work-scroll-part-251d304498e8.json", "/__entries/home-native-work-scroll-part-d527e403a0d4.json"],{"opening": "#root[data-home-complete]", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" as="image" fetchpriority="low" href="/__entries/home-panda-phone-original-screen-35e3cb915030.webp"><script>(() => {
   function restore(backForward) {
     const fromProject = document.referrer.startsWith(location.origin + '/projects/');
     if (!fromProject && !backForward) return;
@@ -614,11 +614,8 @@ html { scroll-behavior: auto; }
     remember();
     const destination = new URL(link.href);
     destination.pathname = '/projects/' + name + '/';
-    link.href = destination.href;
-    if (event.type === 'pointerup') {
-      event.preventDefault();
-      location.assign(destination.href);
-    }
+    event.preventDefault();
+    location.assign(destination.href);
   }
 
   addEventListener('pointerdown', event => {
@@ -1471,7 +1468,8 @@ function playPandaDepthScan(screen, depth, mobile) {
   function paint(now) {
     if (!canvas.isConnected || gl.isContextLost()) return;
     frame = requestAnimationFrame(paint);
-    if (now - last < 30) return;
+    const interval = window.__portfolioShowcaseMoving?.(now) ? 66 : 30;
+    if (now - last < interval) return;
     const progress = Math.min((now - started) % 3600 / 3200,1);
     const eased = progress < .5 ? 2*progress*progress : 1-(2-2*progress)**2/2;
     gl.uniform1f(phase,-.05 + 1.1*eased);
@@ -1828,9 +1826,12 @@ function hedge(primary, alternative) {
 let application;
 if (canHedge) {
   const controller = new AbortController();
-  const primary = unpack(entry.startup, controller.signal).then(async stream =>
-    ({recovered:true,startup:await new Response(stream).json()}));
-  const individual = () => {
+  const primary = unpack(entry.startup, controller.signal).then(async stream => {
+    await window.__portfolioWhenShowcaseSettles?.();
+    return {recovered:true,startup:await new Response(stream).json()};
+  });
+  const individual = async () => {
+    await window.__portfolioWhenShowcaseSettles?.();
     const normal = startDirect();
     return Promise.all([normal.styles,...normal.programs]).then(() => direct);
   };
