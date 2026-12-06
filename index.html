@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-stable-first-paint-5374229086b1.html",["/__entries/home-stable-first-paint-part-496a853cadc3.json","/__entries/home-stable-first-paint-part-fabb57afd407.json","/__entries/home-stable-first-paint-part-dc16b3fff1ff.json","/__entries/home-stable-first-paint-part-e20fdde7d84c.json","/__entries/home-stable-first-paint-part-7b27283fc655.json","/__entries/home-stable-first-paint-part-95b9e32a59fd.json","/__entries/home-stable-first-paint-part-059ea0a005dc.json","/__entries/home-stable-first-paint-part-b240697ee6f9.json","/__entries/home-stable-first-paint-part-c07d7c607aba.json","/__entries/home-stable-first-paint-part-7e9f4a810d23.json","/__entries/home-stable-first-paint-part-a7bd89f8479f.json","/__entries/home-stable-first-paint-part-887faf953ba8.json","/__entries/home-stable-first-paint-part-18207ea3d8bb.json"],{"opening":"#root #home h1","ready":"__portfolioDirectHomeReady"});</script><style id="home-first-paint-font">@font-face {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-stable-first-paint-c2ba10fdd183.html",["/__entries/home-stable-first-paint-part-496a853cadc3.json","/__entries/home-stable-first-paint-part-7ec46d639f7b.json","/__entries/home-stable-first-paint-part-0dad6e0ad448.json","/__entries/home-stable-first-paint-part-c8a40975298c.json","/__entries/home-stable-first-paint-part-5697879d5934.json","/__entries/home-stable-first-paint-part-e44566ad2590.json","/__entries/home-stable-first-paint-part-9a0907aff774.json","/__entries/home-stable-first-paint-part-91cc040855d8.json","/__entries/home-stable-first-paint-part-06ca9a02ed7f.json","/__entries/home-stable-first-paint-part-6e24c9a93c82.json","/__entries/home-stable-first-paint-part-96087b875bfc.json","/__entries/home-stable-first-paint-part-0e209a0c3c80.json","/__entries/home-stable-first-paint-part-825c434ebde4.json"],{"opening":"#root #home h1","ready":"__portfolioDirectHomeReady"});</script><style id="home-first-paint-font">@font-face {
   font-family: "Portfolio Inter";
   font-style: normal;
   font-weight: 100 900;
@@ -866,6 +866,13 @@ window.__portfolioBindFastProjectLinks();
     if (listening && !frame) frame = requestAnimationFrame(measure);
   }
 
+  function measureOpening() {
+    measure();
+    // On phones the first pass establishes the absolute fit box. Read that
+    // box immediately so its correction cannot move already painted copy.
+    if (innerWidth <= 820) measure();
+  }
+
   function start() {
     const hero = document.querySelector('#home .hero-fit-content');
     const work = document.querySelector('#jack-showcase .jack-showcase-track');
@@ -876,7 +883,7 @@ window.__portfolioBindFastProjectLinks();
       observer.observe(hero);
       addEventListener('resize', schedule);
       addEventListener('scroll', move, {passive:true});
-      measure();
+      measureOpening();
     }
     if (work) {
       parsed.disconnect();
@@ -889,7 +896,7 @@ window.__portfolioBindFastProjectLinks();
 
   const parsed = new MutationObserver(start);
   parsed.observe(document, {childList:true, subtree:true});
-  window.__portfolioMeasureHomeOpening = () => { if (listening && !hydrated) measure(); };
+  window.__portfolioMeasureHomeOpening = () => { if (listening && !hydrated) measureOpening(); };
   window.__portfolioStopPreHydrationLayout = () => {
     sheet.remove();
     if (nativeTimeline && rail) {
@@ -1926,8 +1933,13 @@ const revealAuthorStyles = () => {
 };
 const authorStyles = Promise.all(sheets.map(link => load(link))).then(async () => {
   await window.__portfolioWhenShowcaseSettles?.();
-  for (const link of sheets) {
-  link.rel = 'stylesheet';
+  for (const link of sheets) link.rel = 'stylesheet';
+  // WebKit can paint between changing rel and attaching the CSS. Retain the
+  // initial rules until the replacement sheets have entered the cascade.
+  const deadline = performance.now() + 1600;
+  while (!sheets.every(link => link.sheet?.cssRules.length)) {
+    if (performance.now() >= deadline) throw new Error('Homepage styles did not attach');
+    await new Promise(requestAnimationFrame);
   }
   revealAuthorStyles();
 });
@@ -2032,12 +2044,12 @@ Promise.all([application, markupReady]).then(async ([app]) => {
         urls.set(original,asset);
       }
       for (const element of [...sheets, ...(standard?.elements ?? [])]) element.remove();
-      revealAuthorStyles();
       for (const css of app.startup.styles) {
         const style = document.createElement('style');
         style.textContent = css;
         document.head.append(style);
       }
+      revealAuthorStyles();
       if (app.startup.support) {
         const script = document.createElement('script');
         script.textContent = app.startup.support;
