@@ -12,8 +12,25 @@
       const prefix = Array.from(hash.slice(0, 6), byte => byte.toString(16).padStart(2,'0')).join('');
       if (prefix !== path.match(/-([a-f0-9]{12})\.html$/)?.[1]) return;
       if (controller.signal.aborted || document.querySelector('#root #home')) return;
-      window.__portfolioDisposeEarlyHomeFluid?.();
+      const carriedFluid = window.__portfolioTakeEarlyHomeFluid?.();
+      if (!carriedFluid) window.__portfolioDisposeEarlyHomeFluid?.();
       document.open();
+      if (carriedFluid) {
+        const reveal = new MutationObserver(() => {
+          if (!document.querySelector('#root #home')) return;
+          reveal.disconnect();
+          document.body.prepend(carriedFluid.canvas);
+          carriedFluid.canvas.style.removeProperty('visibility');
+          const follow = () => {
+            const fresh = document.querySelector('canvas[data-home-fluid-painted]:not([data-home-fluid-carried]), #root canvas[data-graphics-backend]');
+            if (fresh && fresh.width > 300) carriedFluid.release();
+            else if (carriedFluid.canvas.isConnected) requestAnimationFrame(follow);
+          };
+          follow();
+        });
+        reveal.observe(document, {childList:true,subtree:true});
+        addEventListener('pagehide',carriedFluid.release,{once:true});
+      }
       document.write(new TextDecoder().decode(bytes));
       document.close();
     } catch {
@@ -1101,8 +1118,16 @@ function mountFluid(canvas                   ) {
     dispose?.();
     early?.remove();
     if (window.__portfolioDisposeEarlyHomeFluid === finish) delete window.__portfolioDisposeEarlyHomeFluid;
+    if (window.__portfolioTakeEarlyHomeFluid === take) delete window.__portfolioTakeEarlyHomeFluid;
   }
   function onScroll() { if (!nativeHome && scrollY >= innerHeight) finish(); }
+  function take() {
+    if (!early?.hasAttribute('data-home-fluid-painted')) return null;
+    observer?.disconnect();
+    cancelAnimationFrame(monitor);
+    early.dataset.homeFluidCarried = '';
+    return {canvas:early, release:finish};
+  }
   function handoff() {
     const live = document.querySelector('#root .portfolio-fluid-canvas[data-graphics-backend]');
     if (!early?.isConnected && document.body && scrollY < innerHeight) document.body.prepend(early);
@@ -1131,6 +1156,7 @@ function mountFluid(canvas                   ) {
     try { dispose=mountFluid(early); } catch { finish(); return; }
     if (!dispose) { finish(); return; }
     window.__portfolioDisposeEarlyHomeFluid = finish;
+    window.__portfolioTakeEarlyHomeFluid = take;
     window.addEventListener('scroll',onScroll,{passive:true});
     window.addEventListener('pagehide',finish,{once:true});
     monitor=requestAnimationFrame(handoff);
