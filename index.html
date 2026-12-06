@@ -95,7 +95,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-work-scroll-a7cb06381d77.html",["/__entries/home-native-work-scroll-part-0930aa0b0264.json", "/__entries/home-native-work-scroll-part-2f4964e3ecf8.json", "/__entries/home-native-work-scroll-part-aa4ac26a1125.json", "/__entries/home-native-work-scroll-part-e1ab9196a2bc.json", "/__entries/home-native-work-scroll-part-555f6bef2f19.json", "/__entries/home-native-work-scroll-part-f02d189a9c34.json", "/__entries/home-native-work-scroll-part-8e2698e24216.json", "/__entries/home-native-work-scroll-part-7e6bd2da4c20.json", "/__entries/home-native-work-scroll-part-22322cd12ef5.json", "/__entries/home-native-work-scroll-part-3218ca049327.json", "/__entries/home-native-work-scroll-part-251d304498e8.json", "/__entries/home-native-work-scroll-part-d527e403a0d4.json"],{"opening": "#root[data-home-complete]", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" as="image" fetchpriority="low" href="/__entries/home-panda-phone-original-screen-35e3cb915030.webp"><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-work-scroll-511586036ab8.html",["/__entries/home-native-work-scroll-part-c696277b34f9.json", "/__entries/home-native-work-scroll-part-93f3635e57b4.json", "/__entries/home-native-work-scroll-part-a181e30db138.json", "/__entries/home-native-work-scroll-part-0e167d791d30.json", "/__entries/home-native-work-scroll-part-bce4beff7c57.json", "/__entries/home-native-work-scroll-part-e5bfe5db5b87.json", "/__entries/home-native-work-scroll-part-121a36a3afa5.json", "/__entries/home-native-work-scroll-part-2ce2752c8d7c.json", "/__entries/home-native-work-scroll-part-fd36888d8f66.json", "/__entries/home-native-work-scroll-part-f014c0c1a16a.json", "/__entries/home-native-work-scroll-part-af29aacc21c8.json", "/__entries/home-native-work-scroll-part-dc5a37159c62.json"],{"opening": "#root[data-home-complete]", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" as="image" fetchpriority="low" href="/__entries/home-panda-phone-original-screen-35e3cb915030.webp"><script>(() => {
   function restore(backForward) {
     const fromProject = document.referrer.startsWith(location.origin + '/projects/');
     if (!fromProject && !backForward) return;
@@ -536,8 +536,10 @@ html { scroll-behavior: auto; }
   const initialWarm = () => {
     if (!worker?.controller || navigator.connection?.saveData) return;
     prefetched.clear();
+    warmRoute('tqx');
     warmRoute('pandaai');
     warmRoute('llm');
+    warmRoute('taskboard');
   };
   if (worker) {
     worker.addEventListener('controllerchange', initialWarm, {once:true});
@@ -1147,7 +1149,8 @@ function mountFluid(canvas                   ) {
   const markNativeScroll = () => { lastNativeScroll = performance.now() }
   const update = (now        ) => {
     if (!initialized) { raf = requestAnimationFrame(update); return }
-    if (window.__portfolioShowcaseMoving?.(now) && now - lastTime < 54) {
+    const movingThroughWork = window.__portfolioShowcaseMoving?.(now);
+    if (movingThroughWork && now - lastTime < 72) {
       raf = requestAnimationFrame(update)
       return
     }
@@ -1170,7 +1173,7 @@ function mountFluid(canvas                   ) {
     use(vorticityProgram); gl.uniform2f(vorticityProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY); gl.uniform1i(vorticityProgram.uniforms.uVelocity, velocity.read.attach(0)); gl.uniform1i(vorticityProgram.uniforms.uCurl, curl.attach(1)); gl.uniform1f(vorticityProgram.uniforms.curl, 30); gl.uniform1f(vorticityProgram.uniforms.dt, dt); blit(velocity.write); velocity.swap()
     use(divergenceProgram); gl.uniform2f(divergenceProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY); gl.uniform1i(divergenceProgram.uniforms.uVelocity, velocity.read.attach(0)); blit(divergence)
     use(clearProgram); gl.uniform1i(clearProgram.uniforms.uTexture, pressure.read.attach(0)); gl.uniform1f(clearProgram.uniforms.value, .8); blit(pressure.write); pressure.swap()
-    use(pressureProgram); gl.uniform2f(pressureProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY); gl.uniform1i(pressureProgram.uniforms.uDivergence, divergence.attach(0)); for (let i = 0; i < 20; i++) { gl.uniform1i(pressureProgram.uniforms.uPressure, pressure.read.attach(1)); blit(pressure.write); pressure.swap() }
+    use(pressureProgram); gl.uniform2f(pressureProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY); gl.uniform1i(pressureProgram.uniforms.uDivergence, divergence.attach(0)); for (let i = 0; i < (movingThroughWork ? 10 : 20); i++) { gl.uniform1i(pressureProgram.uniforms.uPressure, pressure.read.attach(1)); blit(pressure.write); pressure.swap() }
     use(gradientProgram); gl.uniform2f(gradientProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY); gl.uniform1i(gradientProgram.uniforms.uPressure, pressure.read.attach(0)); gl.uniform1i(gradientProgram.uniforms.uVelocity, velocity.read.attach(1)); blit(velocity.write); velocity.swap()
     use(advectionProgram); gl.uniform2f(advectionProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY); gl.uniform2f(advectionProgram.uniforms.dyeTexelSize, velocity.texelSizeX, velocity.texelSizeY); const velocityId = velocity.read.attach(0); gl.uniform1i(advectionProgram.uniforms.uVelocity, velocityId); gl.uniform1i(advectionProgram.uniforms.uSource, velocityId); gl.uniform1f(advectionProgram.uniforms.dt, dt); gl.uniform1f(advectionProgram.uniforms.dissipation, .2); blit(velocity.write); velocity.swap()
     gl.uniform2f(advectionProgram.uniforms.dyeTexelSize, dye.texelSizeX, dye.texelSizeY); gl.uniform1i(advectionProgram.uniforms.uVelocity, velocity.read.attach(0)); gl.uniform1i(advectionProgram.uniforms.uSource, dye.read.attach(1)); gl.uniform1f(advectionProgram.uniforms.dissipation, 1); blit(dye.write); dye.swap()
@@ -1823,25 +1826,20 @@ function hedge(primary, alternative) {
   });
 }
 
+const normal = startDirect();
 let application;
 if (canHedge) {
-  const controller = new AbortController();
-  const primary = unpack(entry.startup, controller.signal).then(async stream => {
+  const modules = Promise.all([normal.styles,...normal.programs]).then(() => direct);
+  application = hedge(modules, async signal => {
+    await window.__portfolioWhenShowcaseSettles?.();
+    const stream = await unpack(entry.startup,signal);
     await window.__portfolioWhenShowcaseSettles?.();
     return {recovered:true,startup:await new Response(stream).json()};
-  });
-  const individual = async () => {
-    await window.__portfolioWhenShowcaseSettles?.();
-    const normal = startDirect();
-    return Promise.all([normal.styles,...normal.programs]).then(() => direct);
-  };
-  application = hedge(primary, individual).then(result => {
-    if (!result.recovered) controller.abort();
-    return result;
-  }).catch(() => startDirect().styles.then(() => direct));
+  }).catch(() => normal.styles.then(() => direct));
 } else {
-  application = startDirect().styles.then(() => direct);
+  application = normal.styles.then(() => direct);
 }
+
 
 window.__portfolioStartHomeArtwork();
 for (const href of entry.fonts) {
