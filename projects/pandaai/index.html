@@ -100,7 +100,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-original-presentation-fc81ecf40fa5.html",["/__entries/panda-original-presentation-part-47b646e5f5a3.json","/__entries/panda-original-presentation-part-dd4eeb285e6f.json","/__entries/panda-original-presentation-part-41eec3682044.json","/__entries/panda-original-presentation-part-326a2f1a7c93.json","/__entries/panda-original-presentation-part-6dc713bcbdfe.json","/__entries/panda-original-presentation-part-f1ec9127a1de.json","/__entries/panda-original-presentation-part-aed7736a1f68.json"],{"opening":"body > [data-project-opening], #root #top","ready":"__portfolioDirectPandaReady"});</script><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-original-presentation-e65ea9fef9c2.html",["/__entries/panda-original-presentation-part-47b646e5f5a3.json","/__entries/panda-original-presentation-part-dd4eeb285e6f.json","/__entries/panda-original-presentation-part-41eec3682044.json","/__entries/panda-original-presentation-part-326a2f1a7c93.json","/__entries/panda-original-presentation-part-82751c84fb0a.json","/__entries/panda-original-presentation-part-e6267a00df0a.json","/__entries/panda-original-presentation-part-c526bea1e326.json"],{"opening":"body > [data-project-opening], #root #top","ready":"__portfolioDirectPandaReady"});</script><script>(() => {
   const css = "@font-face{font-family:\"Panda Poppins\";font-style:normal;font-weight:400;font-display:swap;src:url(\"/fonts/Poppins-Regular.otf\") format(\"opentype\")}";
   function ensure() {
     if (!document.head || document.getElementById('panda-original-type')) return;
@@ -632,7 +632,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/panda-original-presentation-bootstrap-b76a5d132f71.js","integrity":"t2pdEy9xE9x1Ekh02hHvFwPjmPSsjKjx9GyB0UKEpA8=","parts":["/__entries/panda-original-bootstrap-part-006fe7ef4c36.bin","/__entries/panda-original-bootstrap-part-4adb61a1e567.bin","/__entries/panda-original-bootstrap-part-07bbc1e477af.bin","/__entries/panda-original-bootstrap-part-a5b25f83907a.bin","/__entries/panda-original-bootstrap-part-e3e11288e28d.bin","/__entries/panda-original-bootstrap-part-47806f97b27f.bin","/__entries/panda-original-bootstrap-part-bf4d39c1472f.bin","/__entries/panda-original-bootstrap-part-a7b99121a1c1.bin"],"transportRevision":"original-presentation-b76a5d132f71","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main/__entries/panda-original-presentation-bootstrap-b76a5d132f71.js"};
+  const asset={"path":"/__entries/panda-original-presentation-bootstrap-31b302fdc6d0.js","integrity":"MbMC/cbQPylvbxsxK1ZSFM5Mw5lqScjYBneXma3Mv9E=","parts":["/__entries/panda-original-bootstrap-part-006fe7ef4c36.bin","/__entries/panda-original-bootstrap-part-4adb61a1e567.bin","/__entries/panda-original-bootstrap-part-07bbc1e477af.bin","/__entries/panda-original-bootstrap-part-a5b25f83907a.bin","/__entries/panda-original-bootstrap-part-e3e11288e28d.bin","/__entries/panda-original-bootstrap-part-350067294605.bin","/__entries/panda-original-bootstrap-part-347b5c46dc5b.bin","/__entries/panda-original-bootstrap-part-8054416533c2.bin"],"transportRevision":"original-presentation-31b302fdc6d0","mirror":"https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main/__entries/panda-original-presentation-bootstrap-31b302fdc6d0.js"};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
@@ -712,7 +712,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
   };
   const sources = [usesParts ? preparedBoot().catch(network) : network()];
   let inlineTimer;
-  const recoveries = {"t2pdEy9xE9x1Ekh02hHvFwPjmPSsjKjx9GyB0UKEpA8=":"/__entries/panda-original-bootstrap-4e60bf354175.gz"};
+  const recoveries = {"MbMC/cbQPylvbxsxK1ZSFM5Mw5lqScjYBneXma3Mv9E=":"/__entries/panda-original-bootstrap-a90dc6684121.gz"};
   if (typeof DecompressionStream === 'function' && recoveries[asset.integrity]) {
     sources.push(new Promise(resolve => { inlineTimer = setTimeout(resolve, 420); }).then(async () => {
       guard.signal.throwIfAborted();
@@ -962,7 +962,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
     const sources = [origin.href];
     if (useMirrors) {
       for (const host of ['cdn','gcore']) {
-        const delivery = reference ? mirror(host).replace('@' + revision, '@021167bd1683a722598eda235871cf89b4a05b43') : mirror(host);
+        const delivery = reference ? mirror(host).replace('@' + revision, /portfolio-original-(motion|electric)-/.test(origin.pathname) ? '@main' : '@021167bd1683a722598eda235871cf89b4a05b43') : mirror(host);
         sources.push(delivery + origin.pathname);
       }
     }
