@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-authored-wheel-575415305422.html",["/__entries/home-authored-wheel-part-f1efaf725d38.json", "/__entries/home-authored-wheel-part-590c87b6a19b.json", "/__entries/home-authored-wheel-part-fe7949add63d.json", "/__entries/home-authored-wheel-part-703e7577a683.json", "/__entries/home-authored-wheel-part-5a26411c7fc2.json", "/__entries/home-authored-wheel-part-e7159fcd06b2.json", "/__entries/home-authored-wheel-part-f76c1a75b94b.json", "/__entries/home-authored-wheel-part-58d66ca48ea3.json", "/__entries/home-authored-wheel-part-1a7f68b34de9.json", "/__entries/home-authored-wheel-part-c3cdb7f3fa54.json", "/__entries/home-authored-wheel-part-ab4ae04b1ef9.json", "/__entries/home-authored-wheel-part-f5c8b8948282.json", "/__entries/home-authored-wheel-part-94a9e4f1ed8d.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><script>function installEarlyHomeWheel(Lenis) {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-entry-fonts-4567d165c152.html",["/__entries/home-entry-fonts-part-55e256ce11d4.json", "/__entries/home-entry-fonts-part-109dac2a0b1c.json", "/__entries/home-entry-fonts-part-6e125d904242.json", "/__entries/home-entry-fonts-part-7ded10cc1e95.json", "/__entries/home-entry-fonts-part-ea4f731b841f.json", "/__entries/home-entry-fonts-part-6b66cf9b8252.json", "/__entries/home-entry-fonts-part-dce543353b08.json", "/__entries/home-entry-fonts-part-a86f212f8d95.json", "/__entries/home-entry-fonts-part-483ad60ef26c.json", "/__entries/home-entry-fonts-part-ca3e84750230.json", "/__entries/home-entry-fonts-part-e2394a93d06f.json", "/__entries/home-entry-fonts-part-ab39510d39d3.json", "/__entries/home-entry-fonts-part-7eacd3b8e6ed.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/original-font-delivery-06c9cb7421c1/6ee678c33f388dd7ba59.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/original-font-delivery-06c9cb7421c1/60c06664b5a95c7de6cc.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
   const desktop = matchMedia('(min-width: 821px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   let early;
   window.__portfolioStartEarlyHomeScroll = () => {
@@ -714,6 +714,7 @@ html { scroll-behavior: auto; }
   const links = '.jack-showcase-card a[href]';
   const home = /^\/(?:index\.html)?$/;
   const prefetched = new Set();
+  const startupRequested = new Set();
   let entering = false;
 
   const cardLink = event => event.composedPath().find(node => node.matches?.(links));
@@ -728,8 +729,10 @@ html { scroll-behavior: auto; }
   const initialWarm = () => {
     if (!worker?.controller || navigator.connection?.saveData) return;
     const requested = [...prefetched];
+    const startups = new Set(startupRequested);
     prefetched.clear();
-    for (const target of requested) warmRoute(target);
+    startupRequested.clear();
+    for (const target of requested) warmRoute(target, startups.has(target));
   };
   if (worker) {
     worker.addEventListener('controllerchange', initialWarm, {once:true});
@@ -740,14 +743,18 @@ html { scroll-behavior: auto; }
     requestAnimationFrame(() => setTimeout(register, 160));
   }
 
-  function warmRoute(target) {
-    if (!target || prefetched.has(target) || navigator.connection?.saveData) return;
+  function warmRoute(target, startup = false) {
+    if (!target || navigator.connection?.saveData ||
+        (prefetched.has(target) && (!startup || startupRequested.has(target)))) return;
+    const hadDocument = prefetched.has(target);
     prefetched.add(target);
+    if (startup) startupRequested.add(target);
     const path = '/projects/' + target + '/';
     if (worker?.controller) {
-      worker.controller.postMessage({type:'warm-project-navigation',path});
+      worker.controller.postMessage({type:'warm-project-navigation',path,startup});
       return;
     }
+    if (hadDocument) return;
     const link = document.createElement('link');
     link.rel = 'prefetch';
     link.href = path;
@@ -755,7 +762,7 @@ html { scroll-behavior: auto; }
   }
 
   function prepareTarget(event) {
-    warmRoute(route(cardLink(event)));
+    warmRoute(route(cardLink(event)),true);
   }
 
   const nearby = new IntersectionObserver(entries => {
@@ -764,13 +771,21 @@ html { scroll-behavior: auto; }
       nearby.unobserve(target);
       warmRoute(route(target));
     }
-  }, {rootMargin:'600px 500px'});
+  }, {rootMargin:'1100px 500px'});
+  const arriving = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      arriving.unobserve(target);
+      warmRoute(route(target),true);
+    }
+  }, {rootMargin:'140px 180px'});
   const known = new WeakSet();
   function watchLinks() {
     for (const link of document.querySelectorAll(links)) {
       if (known.has(link) || !route(link)) continue;
       known.add(link);
       nearby.observe(link);
+      arriving.observe(link);
     }
   }
   new MutationObserver(watchLinks).observe(document,{childList:true,subtree:true});
@@ -796,7 +811,6 @@ html { scroll-behavior: auto; }
 
   addEventListener('pageshow', () => {
     entering = false;
-    prefetched.clear();
   });
   addEventListener('popstate', () => { if (home.test(location.pathname)) entering = false; });
   addEventListener('pointerover', prepareTarget,{capture:true,passive:true});
@@ -817,6 +831,7 @@ html { scroll-behavior: auto; }
 
   addEventListener('pointerdown', event => {
     const link = cardLink(event);
+    if (event.isPrimary && simple(event)) warmRoute(route(link),true);
     window.__portfolioPressedProjectCard = event.isPrimary && simple(event) && route(link)
       ? {link, id:event.pointerId, x:event.clientX, y:event.clientY, time:performance.now()} : undefined;
   },{capture:true});
