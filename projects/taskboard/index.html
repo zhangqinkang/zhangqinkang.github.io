@@ -97,7 +97,7 @@ addEventListener('scroll',readingProgress,{passive:true});
 addEventListener('resize',readingProgress);
 requestAnimationFrame(readingProgress);
 </script><script>(() => {
-      if(matchMedia('(max-width:720px)').matches) return;
+      if(matchMedia('(max-width:820px)').matches) return;
       for(const panel of document.querySelectorAll('[data-taskboard-desktop]')){
         const full=new Image();
         full.src=panel.dataset.taskboardDesktop;
