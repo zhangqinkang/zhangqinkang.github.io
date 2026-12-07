@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-entry-paint-order-e8ac66b7a107.html",["/__entries/home-entry-paint-order-part-a7ba1bc50608.json", "/__entries/home-entry-paint-order-part-7fedbffe168d.json", "/__entries/home-entry-paint-order-part-5c50e7b029fd.json", "/__entries/home-entry-paint-order-part-978170fd6b0e.json", "/__entries/home-entry-paint-order-part-df83e70281c3.json", "/__entries/home-entry-paint-order-part-aabc46cee27f.json", "/__entries/home-entry-paint-order-part-c1bde2b7e49e.json", "/__entries/home-entry-paint-order-part-678eba8d1004.json", "/__entries/home-entry-paint-order-part-1eb88a9b93cd.json", "/__entries/home-entry-paint-order-part-6a953045cc01.json", "/__entries/home-entry-paint-order-part-ae9ca4687a93.json", "/__entries/home-entry-paint-order-part-ab967de1eabc.json", "/__entries/home-entry-paint-order-part-a6e4b3769bdc.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-entry-resident-art-2bb751ba0160.html",["/__entries/home-entry-resident-art-part-a7ba1bc50608.json", "/__entries/home-entry-resident-art-part-7fedbffe168d.json", "/__entries/home-entry-resident-art-part-8bede6da2955.json", "/__entries/home-entry-resident-art-part-028d8ef2fdbf.json", "/__entries/home-entry-resident-art-part-16fc2719c3e7.json", "/__entries/home-entry-resident-art-part-8c12084be29e.json", "/__entries/home-entry-resident-art-part-42e07259d0ce.json", "/__entries/home-entry-resident-art-part-1dc097384b13.json", "/__entries/home-entry-resident-art-part-2b757181145c.json", "/__entries/home-entry-resident-art-part-6ff5afe02e2b.json", "/__entries/home-entry-resident-art-part-a1b929ae64fc.json", "/__entries/home-entry-resident-art-part-9dac572d7f31.json", "/__entries/home-entry-resident-art-part-694368d870c9.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
   const desktop = matchMedia('(min-width: 821px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   let early;
   window.__portfolioStartEarlyHomeScroll = () => {
@@ -1597,17 +1597,42 @@ function mountFluid(canvas                   ) {
     '$& data-home-first-visible');
 }
 
+const homeFirstArt = new Map();
+const homeArtUpgraded = new Map();
+let homeArtObserver;
+
 function applyHomeFirstArt(art, nearby = false) {
-  const images = [...document.querySelectorAll('#root img[src]')];
-  const sync = new Set(nearby ? images.filter(image =>
-    image.getBoundingClientRect().top < innerHeight * 2) : []);
-  for (const image of images) {
-    const resident = art[image.getAttribute('src')];
-    if (!resident || image.naturalWidth || image.srcset.startsWith('data:')) continue;
+  for (const [path, image] of Object.entries(art)) homeFirstArt.set(path, image);
+  const root = document.getElementById('root');
+  const apply = (image, sync = false) => {
+    const path = image.getAttribute('src');
+    const resident = homeFirstArt.get(path);
+    if (!resident || image.naturalWidth || image.srcset) return;
     image.loading = 'eager';
-    image.decoding = sync.has(image) ? 'sync' : 'async';
-    image.srcset = resident + ' 1x';
+    image.decoding = sync ? 'sync' : 'async';
+    image.srcset = (homeArtUpgraded.get(path) ?? resident) + ' 1x';
+  };
+
+  for (const image of root.querySelectorAll('img[src]')) {
+    apply(image, nearby && image.getBoundingClientRect().top < innerHeight * 2);
   }
+
+  // The original components can recreate their image nodes during hydration,
+  // when a card enters view, and when returning from a project.
+  if (homeArtObserver) return;
+  homeArtObserver = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') {
+        if (record.target instanceof HTMLImageElement) apply(record.target);
+        continue;
+      }
+      for (const node of record.addedNodes) {
+        if (node instanceof HTMLImageElement) apply(node);
+        else if (node instanceof Element) node.querySelectorAll('img[src]').forEach(image => apply(image));
+      }
+    }
+  });
+  homeArtObserver.observe(root, {subtree:true, childList:true, attributes:true, attributeFilter:['src']});
 }
 
 function upgradeHomeFirstArt() {
@@ -1631,7 +1656,10 @@ function upgradeHomeFirstArt() {
       original.src = image.src;
       loading++;
       original.decode().then(() => {
-        if (image.isConnected && image.src === original.src) image.removeAttribute('srcset');
+        if (image.isConnected && image.src === original.src) {
+          homeArtUpgraded.set(image.getAttribute('src'), original.src);
+          image.srcset = original.src + ' 1x';
+        }
       }).catch(() => {}).finally(() => {
         loading--;
         upgrade();
