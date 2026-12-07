@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-entry-resident-art-2bb751ba0160.html",["/__entries/home-entry-resident-art-part-a7ba1bc50608.json", "/__entries/home-entry-resident-art-part-7fedbffe168d.json", "/__entries/home-entry-resident-art-part-8bede6da2955.json", "/__entries/home-entry-resident-art-part-028d8ef2fdbf.json", "/__entries/home-entry-resident-art-part-16fc2719c3e7.json", "/__entries/home-entry-resident-art-part-8c12084be29e.json", "/__entries/home-entry-resident-art-part-42e07259d0ce.json", "/__entries/home-entry-resident-art-part-1dc097384b13.json", "/__entries/home-entry-resident-art-part-2b757181145c.json", "/__entries/home-entry-resident-art-part-6ff5afe02e2b.json", "/__entries/home-entry-resident-art-part-a1b929ae64fc.json", "/__entries/home-entry-resident-art-part-9dac572d7f31.json", "/__entries/home-entry-resident-art-part-694368d870c9.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-entry-decoded-originals-70eb4e53b7e9.html",["/__entries/home-entry-decoded-originals-part-a7ba1bc50608.json", "/__entries/home-entry-decoded-originals-part-7fedbffe168d.json", "/__entries/home-entry-decoded-originals-part-3d37591ecd6f.json", "/__entries/home-entry-decoded-originals-part-b43cc93c5cbe.json", "/__entries/home-entry-decoded-originals-part-ccae84f7303c.json", "/__entries/home-entry-decoded-originals-part-a5adc049a90b.json", "/__entries/home-entry-decoded-originals-part-62c9e6c1ac62.json", "/__entries/home-entry-decoded-originals-part-4470b9e13be2.json", "/__entries/home-entry-decoded-originals-part-7165bad078a0.json", "/__entries/home-entry-decoded-originals-part-6312d1c1ac02.json", "/__entries/home-entry-decoded-originals-part-782738cb6586.json", "/__entries/home-entry-decoded-originals-part-07cac56b0d59.json", "/__entries/home-entry-decoded-originals-part-46fd07d4f0c5.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
   const desktop = matchMedia('(min-width: 821px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   let early;
   window.__portfolioStartEarlyHomeScroll = () => {
@@ -1599,18 +1599,45 @@ function mountFluid(canvas                   ) {
 
 const homeFirstArt = new Map();
 const homeArtUpgraded = new Map();
+const homeManagedArt = new WeakMap();
 let homeArtObserver;
+
+function setHomeFirstSource(image, path, source) {
+  const srcset = source + ' 1x';
+  image.srcset = srcset;
+  homeManagedArt.set(image, {path, srcset});
+}
+
+function homeFirstSource(path, resident) {
+  return homeArtUpgraded.get(path)?.src ?? resident;
+}
 
 function applyHomeFirstArt(art, nearby = false) {
   for (const [path, image] of Object.entries(art)) homeFirstArt.set(path, image);
   const root = document.getElementById('root');
   const apply = (image, sync = false) => {
     const path = image.getAttribute('src');
+    const recorded = homeManagedArt.get(image);
+    const changed = recorded && recorded.path !== path;
     const resident = homeFirstArt.get(path);
+    if (changed && image.getAttribute('srcset') === recorded.srcset) {
+      if (resident) {
+        setHomeFirstSource(image, path, homeFirstSource(path, resident));
+      } else if (path) {
+        const next = new Image();
+        next.src = image.src;
+        void next.decode().then(() => {
+          if (image.getAttribute('src') !== path || image.getAttribute('srcset') !== recorded.srcset) return;
+          image.removeAttribute('srcset');
+          homeManagedArt.delete(image);
+        }).catch(() => {});
+      }
+      return;
+    }
     if (!resident || image.naturalWidth || image.srcset) return;
     image.loading = 'eager';
     image.decoding = sync ? 'sync' : 'async';
-    image.srcset = (homeArtUpgraded.get(path) ?? resident) + ' 1x';
+    setHomeFirstSource(image, path, homeFirstSource(path, resident));
   };
 
   for (const image of root.querySelectorAll('img[src]')) {
@@ -1638,6 +1665,7 @@ function applyHomeFirstArt(art, nearby = false) {
 function upgradeHomeFirstArt() {
   const images = document.querySelectorAll('#root img[srcset^="data:image/avif"]');
   const pending = new Set();
+  const promoting = new Set();
   let loading = 0;
   const observer = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
@@ -1647,20 +1675,38 @@ function upgradeHomeFirstArt() {
     upgrade();
   }, {rootMargin:'280px 0px'});
 
+  async function promote(path, url) {
+    const response = await fetch(url, {priority:'low'});
+    if (!response.ok) return;
+    const source = URL.createObjectURL(await response.blob());
+    const original = new Image();
+    original.src = source;
+    try {
+      await original.decode();
+    } catch {
+      URL.revokeObjectURL(source);
+      return;
+    }
+    // Retain the decoded copy when a component recreates its image. A fresh
+    // request to the public URL can otherwise replace painted pixels with a gap.
+    homeArtUpgraded.set(path, original);
+    const matches = document.querySelectorAll('#root img[src="' + CSS.escape(path) + '"]');
+    for (const image of matches) {
+      if (image.srcset.startsWith('data:image/avif')) setHomeFirstSource(image, path, source);
+    }
+  }
+
   function upgrade() {
     for (const image of pending) {
       if (loading >= 3) break;
       pending.delete(image);
       observer.unobserve(image);
-      const original = new Image();
-      original.src = image.src;
+      const path = image.getAttribute('src');
+      if (!path || promoting.has(path) || homeArtUpgraded.has(path)) continue;
+      promoting.add(path);
       loading++;
-      original.decode().then(() => {
-        if (image.isConnected && image.src === original.src) {
-          homeArtUpgraded.set(image.getAttribute('src'), original.src);
-          image.srcset = original.src + ' 1x';
-        }
-      }).catch(() => {}).finally(() => {
+      promote(path, image.src).catch(() => {}).finally(() => {
+        promoting.delete(path);
         loading--;
         upgrade();
       });
