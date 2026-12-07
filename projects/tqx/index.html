@@ -131,8 +131,49 @@ installTqxResidentImages({"/projects/tqx/v1/21.webp":"/__entries/tqx-native-pane
     event.stopImmediatePropagation();
     if (returning) return;
     returning = true;
-    try { sessionStorage.setItem('portfolio-restore-entry', '1'); } catch {}
-    location.assign(link.href);
+    let homeEntry;
+    let adjacentHome;
+    try {
+      sessionStorage.setItem('portfolio-restore-entry', '1');
+      const fromCard = sessionStorage.getItem('portfolio-home-project-path');
+      const project = location.pathname.replace(/(?:\/index\.html|\/)?$/, '/');
+      const referrer = new URL(document.referrer);
+      const previousWasHome = fromCard === project &&
+        referrer.origin === location.origin && /^\/(?:index\.html)?$/.test(referrer.pathname);
+      adjacentHome = previousWasHome &&
+        history.length === Number(sessionStorage.getItem('portfolio-home-history-length')) + 1;
+      const key = previousWasHome && sessionStorage.getItem('portfolio-home-entry-key');
+      const navigation = window.navigation;
+      const entry = navigation?.entries().find(candidate => candidate.key === key);
+      if (entry && entry.index < navigation.currentEntry.index) {
+        const url = new URL(entry.url);
+        if (url.origin === location.origin && url.pathname === '/') homeEntry = entry;
+      }
+    } catch {}
+    const fallback = () => {
+      if (returning && /^\/projects\//.test(location.pathname)) location.assign(link.href);
+    };
+    if (!homeEntry || typeof window.navigation.traverseTo !== 'function') {
+      if (adjacentHome) {
+        history.back();
+        setTimeout(fallback, 700);
+      } else fallback();
+      return;
+    }
+    try {
+      // Traverse straight to the existing homepage even if an embedded
+      // chapter has added its own history entries since the card was opened.
+      const traversal = window.navigation.traverseTo(homeEntry.key);
+      const deadline = setTimeout(fallback, 700);
+      traversal.committed.then(entry => {
+        clearTimeout(deadline);
+        if (entry.key !== homeEntry.key || /^\/projects\//.test(location.pathname)) fallback();
+      }, () => {
+        clearTimeout(deadline);
+        fallback();
+      });
+      void traversal.finished.catch(() => {});
+    } catch { fallback(); }
   }
 
   function warmHome() {
