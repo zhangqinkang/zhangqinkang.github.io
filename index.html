@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-work-foreground-a836898e53fb.html",["/__entries/home-work-foreground-part-8c19662738d0.json", "/__entries/home-work-foreground-part-a0546dc68bdc.json", "/__entries/home-work-foreground-part-2d915dc91f3b.json", "/__entries/home-work-foreground-part-7db1deead484.json", "/__entries/home-work-foreground-part-1bf3d7ab531d.json", "/__entries/home-work-foreground-part-4741c2ae7d92.json", "/__entries/home-work-foreground-part-15b5bea1deec.json", "/__entries/home-work-foreground-part-294f300d8c11.json", "/__entries/home-work-foreground-part-34f7ca47bf1a.json", "/__entries/home-work-foreground-part-8519a5ca2359.json", "/__entries/home-work-foreground-part-a222f8f2b7f6.json", "/__entries/home-work-foreground-part-39d34a69e7ce.json", "/__entries/home-work-foreground-part-8ec95eef9672.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-work-foreground-7ab013a6e8fc.html",["/__entries/home-work-foreground-part-8c19662738d0.json", "/__entries/home-work-foreground-part-d55c69c5b472.json", "/__entries/home-work-foreground-part-b9329736bea9.json", "/__entries/home-work-foreground-part-fba26c12b27b.json", "/__entries/home-work-foreground-part-9bb94980818c.json", "/__entries/home-work-foreground-part-947fd195f245.json", "/__entries/home-work-foreground-part-8269c53eb88c.json", "/__entries/home-work-foreground-part-aa5b468fa80a.json", "/__entries/home-work-foreground-part-a5d6439b2133.json", "/__entries/home-work-foreground-part-3d927fd6d3c7.json", "/__entries/home-work-foreground-part-ffbaa1f23f28.json", "/__entries/home-work-foreground-part-ce9bc55288be.json", "/__entries/home-work-foreground-part-5b06af73f73f.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
   const desktop = matchMedia('(min-width: 821px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   let early;
   window.__portfolioStartEarlyHomeScroll = () => {
@@ -371,15 +371,22 @@ body:has(> canvas[data-home-opening-fluid]) #root .portfolio-fluid-canvas[data-h
     document.documentElement.dataset.homeReturningToWork = '';
     if (scrollY <= 4) restore(true);
   });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      const stage = document.getElementById('jack-showcase')?.getBoundingClientRect();
-      background = stage && stage.top < innerHeight && stage.bottom > 0 ? capture() : undefined;
-      return;
-    }
+  function rememberBackground() {
+    if (background) return;
+    const stage = document.getElementById('jack-showcase')?.getBoundingClientRect();
+    if (stage && stage.top < innerHeight && stage.bottom > 0) background = capture();
+  }
+  function resumeForeground() {
+    if (document.hidden) return;
     const saved = background;
     background = undefined;
     if (saved?.width === innerWidth && Math.abs(saved.y - scrollY) < innerHeight) holdWorkPosition(saved);
+  }
+  addEventListener('blur', rememberBackground);
+  addEventListener('focus', resumeForeground);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) rememberBackground();
+    else resumeForeground();
   });
 })();
 </script><script>function installHomeCertificateDialog(artwork) {
@@ -2351,7 +2358,7 @@ window.__portfolioOpeningFilm=Promise.resolve(null);
 {const script=document.createElement("script");script.src="/__entries/home-native-actions-39e905b40f7d.js";document.head.append(script);}
 window.__portfolioHomeAppMounted?.then(() => {
 const script=document.createElement("script");
-script.src="/__entries/home-card-and-certificates-d8b1d99adbc4.js";document.head.append(script);
+script.src="/__entries/home-card-and-certificates-e768076a9698.js";document.head.append(script);
 });
 {const script=document.createElement("script");script.src="/__entries/home-native-card-actions-b987a081859d.js";document.head.append(script);}
 });</script><script>
