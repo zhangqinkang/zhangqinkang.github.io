@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-authored-inter-card-navigation-1ca8bdcd7cf2.html",["/__entries/home-authored-inter-card-navigation-part-c4567458aef0.json", "/__entries/home-authored-inter-card-navigation-part-e6fbd0e71dcf.json", "/__entries/home-authored-inter-card-navigation-part-451fda0ec529.json", "/__entries/home-authored-inter-card-navigation-part-88f19f7c6ca9.json", "/__entries/home-authored-inter-card-navigation-part-7c01f8bd6da0.json", "/__entries/home-authored-inter-card-navigation-part-b0d13703fbd5.json", "/__entries/home-authored-inter-card-navigation-part-953819ac0973.json", "/__entries/home-authored-inter-card-navigation-part-6b274b25798b.json", "/__entries/home-authored-inter-card-navigation-part-13f5e0ef3bb7.json", "/__entries/home-authored-inter-card-navigation-part-afec1f23f5d1.json", "/__entries/home-authored-inter-card-navigation-part-f5939d91e1d5.json", "/__entries/home-authored-inter-card-navigation-part-7c5b1a651841.json", "/__entries/home-authored-inter-card-navigation-part-1a9b7e1c9e41.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-work-early-navigation-0fdc7e00feb3.html",["/__entries/home-work-early-navigation-part-c4567458aef0.json", "/__entries/home-work-early-navigation-part-a89e21ca6278.json", "/__entries/home-work-early-navigation-part-e33761384ad8.json", "/__entries/home-work-early-navigation-part-b49669e88cf7.json", "/__entries/home-work-early-navigation-part-d1999749336e.json", "/__entries/home-work-early-navigation-part-c3c2efa85413.json", "/__entries/home-work-early-navigation-part-a93d73022ced.json", "/__entries/home-work-early-navigation-part-a3c7ac2b18be.json", "/__entries/home-work-early-navigation-part-c4d613c4149f.json", "/__entries/home-work-early-navigation-part-5b331a57ce9f.json", "/__entries/home-work-early-navigation-part-5407010ce906.json", "/__entries/home-work-early-navigation-part-d6c18d2c750e.json", "/__entries/home-work-early-navigation-part-34ee23f213bb.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
   const desktop = matchMedia('(min-width: 821px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   let early;
   window.__portfolioStartEarlyHomeScroll = () => {
@@ -788,13 +788,29 @@ window.__portfolioBindFastProjectLinks = () => {
       worker.controller.postMessage({type:'warm-project-navigation',path,startup});
       return;
     }
+    if (startup || (!hadDocument && target === 'pandaai')) preloadProjectStartup(target);
     if (hadDocument) return;
-    preloadProjectStartup(target);
     const link = document.createElement('link');
-    link.rel = 'prefetch';
-    link.href = path;
-    document.head.append(link);
+    if (link.relList.supports('prefetch')) {
+      link.rel = 'prefetch';
+      link.href = path;
+      document.head.append(link);
+      return;
+    }
+    const transfer = new AbortController();
+    const timeout = setTimeout(() => transfer.abort(), 6000);
+    void fetch(path, {priority:'low',signal:transfer.signal}).then(response => {
+      if (response.ok) return response.arrayBuffer();
+    }).catch(() => {}).finally(() => clearTimeout(timeout));
   }
+
+  function primeSlowerProjects() {
+    if (scrollY < innerHeight * .55) return;
+    removeEventListener('scroll', primeSlowerProjects);
+    warmRoute('tqx');
+    warmRoute('llm');
+  }
+  addEventListener('scroll', primeSlowerProjects, {passive:true});
 
   function prepareTarget(event) {
     warmRoute(route(cardLink(event)),true);
@@ -804,7 +820,8 @@ window.__portfolioBindFastProjectLinks = () => {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
       nearby.unobserve(target);
-      warmRoute(route(target));
+      const project = route(target);
+      warmRoute(project, project === 'tqx');
     }
   }, {rootMargin:'1100px 500px'});
   const arriving = new IntersectionObserver(entries => {
