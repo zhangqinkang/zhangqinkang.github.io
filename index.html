@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-warm-project-visuals-65d6030da189.html",["/__entries/home-warm-project-visuals-part-c4567458aef0.json", "/__entries/home-warm-project-visuals-part-74f942b44be9.json", "/__entries/home-warm-project-visuals-part-b355fc5078f9.json", "/__entries/home-warm-project-visuals-part-93259fe3047d.json", "/__entries/home-warm-project-visuals-part-2bb7e4d77ef2.json", "/__entries/home-warm-project-visuals-part-fed5550c2a30.json", "/__entries/home-warm-project-visuals-part-db6e78b231c9.json", "/__entries/home-warm-project-visuals-part-35d5d334383a.json", "/__entries/home-warm-project-visuals-part-202e7c37bba3.json", "/__entries/home-warm-project-visuals-part-618f5373df2c.json", "/__entries/home-warm-project-visuals-part-30d57c8abab3.json", "/__entries/home-warm-project-visuals-part-8063372d0a2d.json", "/__entries/home-warm-project-visuals-part-a99057a3a5ee.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-card-stream-handoff-9729c953c54e.html",["/__entries/home-card-stream-handoff-part-c4567458aef0.json", "/__entries/home-card-stream-handoff-part-e24bb1ce654b.json", "/__entries/home-card-stream-handoff-part-87176b42fb54.json", "/__entries/home-card-stream-handoff-part-a7426b75520b.json", "/__entries/home-card-stream-handoff-part-1c8afff114ed.json", "/__entries/home-card-stream-handoff-part-934933b70544.json", "/__entries/home-card-stream-handoff-part-2d198d4e82fd.json", "/__entries/home-card-stream-handoff-part-84bcbf3ffe5f.json", "/__entries/home-card-stream-handoff-part-955485b284a0.json", "/__entries/home-card-stream-handoff-part-2cbef3c4b4bc.json", "/__entries/home-card-stream-handoff-part-70f1f4a5f41c.json", "/__entries/home-card-stream-handoff-part-f295d02df977.json", "/__entries/home-card-stream-handoff-part-91f4e8ee0fad.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><link rel="preload" href="/__entries/home-font-6ee678c33f38.woff2" as="font" crossorigin type="font/woff2"><link rel="preload" href="/__entries/home-font-60c06664b5a9.woff2" as="font" crossorigin type="font/woff2"><script>function installEarlyHomeWheel(Lenis) {
   const desktop = matchMedia('(min-width: 821px) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   let early;
   window.__portfolioStartEarlyHomeScroll = () => {
@@ -886,20 +886,27 @@ window.__portfolioBindFastProjectLinks = () => {
     }
   }, {rootMargin:'140px 180px'});
   const known = new WeakSet();
-  function watchLinks() {
-    for (const link of document.querySelectorAll(links)) {
+  function watchLinks(scope) {
+    const candidates = scope.matches?.(links) ? [scope] : scope.querySelectorAll(links);
+    for (const link of candidates) {
       if (known.has(link) || !route(link)) continue;
       known.add(link);
       nearby.observe(link);
       arriving.observe(link);
     }
   }
-  new MutationObserver(watchLinks).observe(document,{childList:true,subtree:true});
-  watchLinks();
+  new MutationObserver(records => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof Element) watchLinks(node);
+      }
+    }
+  }).observe(document,{childList:true,subtree:true});
+  watchLinks(document);
 
   function remember() {
     const y = scrollY;
-    history.replaceState({...history.state,portfolioGitHubCardPosition:y},'');
+    try { history.replaceState({...history.state,portfolioGitHubCardPosition:y},''); } catch {}
     try {
       sessionStorage.setItem('portfolio-project-entry',String(y));
       sessionStorage.removeItem('portfolio-phone-project-entry');
@@ -917,6 +924,7 @@ window.__portfolioBindFastProjectLinks = () => {
 
   addEventListener('pageshow', () => {
     entering = false;
+    window.__portfolioProjectNavigationAt = undefined;
   });
   addEventListener('popstate', () => { if (home.test(location.pathname)) entering = false; });
   addEventListener('pointerover', prepareTarget,{capture:true,passive:true});
@@ -928,6 +936,7 @@ window.__portfolioBindFastProjectLinks = () => {
     event.stopImmediatePropagation();
     if (entering) { event.preventDefault(); return; }
     entering = true;
+    window.__portfolioProjectNavigationAt = performance.now();
     remember();
     const destination = new URL(link.href);
     destination.pathname = '/projects/' + name + '/';
@@ -985,6 +994,8 @@ window.__portfolioBindFastProjectLinks();
   let origin = 0;
   let offset = NaN;
   let lastRailMovement = -Infinity;
+  let lastPhoneScroll = -Infinity;
+  let lastProjectPress = -Infinity;
   let mobileWorkVisible = false;
   let observer;
   let listening = false;
@@ -1073,6 +1084,7 @@ window.__portfolioBindFastProjectLinks();
   }
 
   function move() {
+    if (innerWidth < 768) lastPhoneScroll = performance.now();
     if (mobileWorkVisible) lastRailMovement = performance.now();
     if (!rail) return;
     if (scrollY >= origin && scrollY <= origin + travel) lastRailMovement = performance.now();
@@ -1080,19 +1092,29 @@ window.__portfolioBindFastProjectLinks();
   }
 
   function touchProject(event) {
-    if (mobileWorkVisible && event.pointerType === 'touch' &&
+    if (event.pointerType === 'touch' &&
         event.target instanceof Element && event.target.closest('.jack-showcase-card')) {
-      lastRailMovement = performance.now();
+      lastProjectPress = performance.now();
     }
+  }
+
+  function waitingForProjectInput() {
+    const now = performance.now();
+    if (now - (window.__portfolioProjectNavigationAt ?? -Infinity) < 900) return true;
+    if (now - lastRailMovement < 140 || now - lastProjectPress < 280) return true;
+    if (innerWidth >= 768 || now - lastPhoneScroll >= 280) return false;
+    if (mobileWorkVisible) return true;
+    const work = document.getElementById('jack-showcase')?.getBoundingClientRect();
+    return !!work && work.top < innerHeight + 120 && work.bottom > -120;
   }
 
   window.__portfolioShowcaseMoving = time => time - lastRailMovement < 140;
   window.__portfolioWhenShowcaseSettles = async () => {
-    if (performance.now() - lastRailMovement >= 140) return;
+    if (!waitingForProjectInput()) return;
     const deadline = performance.now() + 1200;
     do {
       await new Promise(resolve => setTimeout(resolve, 70));
-    } while (performance.now() - lastRailMovement < 140 && performance.now() < deadline);
+    } while (waitingForProjectInput() && performance.now() < deadline);
   };
 
   function schedule() {
