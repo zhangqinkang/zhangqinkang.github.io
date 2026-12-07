@@ -267,8 +267,12 @@ recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.g
     return Uint8Array.fromBase64?.(encoded)??Uint8Array.from(atob(encoded), c=>c.charCodeAt(0));
   }
   const verifyWhole=bytes=>fingerprint(bytes,asset.url.match(/-([a-f0-9]{12})\.gz$/)[1]);
-  const parts=Promise.all(asset.parts.map(readPart)).then(chunks=>new Blob(chunks).arrayBuffer());
-  return Promise.any([parts.then(verifyWhole),fetchBytes(asset.url).then(verifyWhole)]).finally(()=>{
+  let hedge;
+  const parts=new Promise(resolve=>{hedge=setTimeout(resolve,550);})
+    .then(()=>Promise.all(asset.parts.map(readPart)))
+    .then(chunks=>new Blob(chunks).arrayBuffer()).then(verifyWhole);
+  return Promise.any([fetchBytes(asset.url).then(verifyWhole),parts]).finally(()=>{
+    clearTimeout(hedge);
     clearTimeout(timeout);
     transfer.abort();
   });
