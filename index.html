@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-resident-scroll-art-b7ab820714b4.html",["/__entries/home-resident-scroll-art-part-cc8a5fb89afe.json", "/__entries/home-resident-scroll-art-part-f460fbf5f58c.json", "/__entries/home-resident-scroll-art-part-ee79e793ba26.json", "/__entries/home-resident-scroll-art-part-17057e7be417.json", "/__entries/home-resident-scroll-art-part-aba1a3675bb6.json", "/__entries/home-resident-scroll-art-part-d8ab538bb208.json", "/__entries/home-resident-scroll-art-part-aed50afc01de.json", "/__entries/home-resident-scroll-art-part-7aa3a946822c.json", "/__entries/home-resident-scroll-art-part-5d23f3a7178f.json", "/__entries/home-resident-scroll-art-part-d2885411761a.json", "/__entries/home-resident-scroll-art-part-7206c77fc745.json", "/__entries/home-resident-scroll-art-part-a7f58c072618.json", "/__entries/home-resident-scroll-art-part-af53516eb38a.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-cold-scroll-complete-86b427196ba2.html",["/__entries/home-cold-scroll-complete-part-cc8a5fb89afe.json", "/__entries/home-cold-scroll-complete-part-f06c85cdc09c.json", "/__entries/home-cold-scroll-complete-part-bd442d3075cf.json", "/__entries/home-cold-scroll-complete-part-4654113d5f89.json", "/__entries/home-cold-scroll-complete-part-38a496be6077.json", "/__entries/home-cold-scroll-complete-part-24c5daf49dc5.json", "/__entries/home-cold-scroll-complete-part-0c7d699b0412.json", "/__entries/home-cold-scroll-complete-part-4b05b0ac2455.json", "/__entries/home-cold-scroll-complete-part-5cc6ed438a19.json", "/__entries/home-cold-scroll-complete-part-d4bd708e5edb.json", "/__entries/home-cold-scroll-complete-part-65b95f62889e.json", "/__entries/home-cold-scroll-complete-part-372901827cc1.json", "/__entries/home-cold-scroll-complete-part-e9ed4850562d.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><script>(() => {
   const backForward = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
   if (!backForward && !document.referrer.startsWith(location.origin + '/projects/')) return;
   try {
@@ -256,11 +256,7 @@ body:has(> canvas[data-home-opening-fluid]) #root .portfolio-fluid-canvas[data-h
         const root = track.closest('#root');
         root.style.visibility = 'hidden';
         const show = () => root.style.removeProperty('visibility');
-        const deadline = setTimeout(show, 650);
-        Promise.allSettled(pendingArt.map(image => image.decode())).then(() => {
-          clearTimeout(deadline);
-          show();
-        });
+        Promise.allSettled(pendingArt.map(image => image.decode())).then(show);
       }
       // WebKit can apply its own history position after the authored tree is attached.
       const input = new AbortController();

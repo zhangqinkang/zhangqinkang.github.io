@@ -3,7 +3,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0a">
-<title>张勤康 · 作品集</title><script>(() => {
+<title>张勤康 · 作品集</title><script>function showLlmEntryFilms(sources) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const matches=new WeakSet();
+  const prep=[];
+  for(const [device,source] of Object.entries(sources)){
+    const video=document.createElement('video');
+    video.muted=true;
+    video.defaultMuted=true;
+    video.playsInline=true;
+    video.loop=true;
+    video.preload='auto';
+    video.dataset.llmEntryFilm=device;
+    video.setAttribute('aria-hidden','true');
+    video.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;visibility:hidden;';
+    video.src=source;
+    video.load();
+    prep.push([device,video]);
+  }
+
+  function attach(){
+    for(const [device,sample] of prep){
+      const position=device==='desktop'?'.match-screen-content':'.match-phone-page';
+      const stage=document.querySelector('#llm-exhibit');
+      const screen=stage?.querySelector(position);
+      if(!screen||matches.has(screen))continue;
+      matches.add(screen);
+      const film=sample.isConnected?sample.cloneNode():sample;
+      film.muted=true;
+      screen.prepend(film);
+      let onScreen=false;
+      function paint(){
+        const active=screen.querySelector('.match-frame-layer.is-active,.match-frame-layer.is-entering');
+        const native=active?.querySelector('video[data-live-arena], canvas') ??
+          screen.querySelector('video[data-live-arena]');
+        const live=(!active?.dataset.stageId||active.dataset.stageId==='live')&&!active?.classList.contains('is-hidden');
+        const nativeReady=native?.tagName==='VIDEO'
+          ? native.currentTime>.03&&native.readyState>=2&&Number(getComputedStyle(native).opacity)>.8
+          : Number(native?.dataset.renderedFrames)>1;
+        const use=onScreen&&live&&!nativeReady;
+        film.style.visibility=use&&film.currentTime>0&&film.readyState>=2?'visible':'hidden';
+        if(use&&film.paused)film.play().catch(()=>{});
+        if(!use&&!film.paused)film.pause();
+
+      }
+      const visible=new IntersectionObserver(([entry])=>{
+        onScreen=entry.isIntersecting;
+        paint();
+      });
+      visible.observe(screen);
+      const interval=setInterval(()=>{
+        if(!screen.isConnected){clearInterval(interval);visible.disconnect();return;}
+        paint();
+      },80);
+      film.addEventListener('playing',paint);
+    }
+  }
+  const observer=new MutationObserver(attach);
+  observer.observe(document,{childList:true,subtree:true});
+  attach();
+}
+
+showLlmEntryFilms({"desktop": "/__entries/llm-authored-arena-motion-4ce7b9d2b4fe.mp4", "phone": "/__entries/llm-authored-arena-motion-0400aad29d75.mp4"});</script><script>(() => {
   let entry;
   let observer;
   let openingChapter;
@@ -1192,64 +1253,4 @@ window.__portfolioAnimateOpeningCity(document.querySelector('[data-llm-first-fra
   .match-directory small { font-size: 8px; }
   .match-case .llm-theater { animation: auto; }
 }
-.match-case .match-story { min-height: 100lvh; margin-top: 0px; }</style><script>window.__portfolioDirectLlmReady?.();</script><script>function showLlmEntryFilms(sources) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const matches=new WeakSet();
-  const prep=[];
-  for(const [device,source] of Object.entries(sources)){
-    const video=document.createElement('video');
-    video.muted=true;
-    video.defaultMuted=true;
-    video.playsInline=true;
-    video.loop=true;
-    video.preload='auto';
-    video.dataset.llmEntryFilm=device;
-    video.setAttribute('aria-hidden','true');
-    video.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;visibility:hidden;';
-    video.src=source;
-    prep.push([device,video]);
-  }
-
-  function attach(){
-    for(const [device,sample] of prep){
-      const position=device==='desktop'?'.match-screen-content':'.match-phone-page';
-      const stage=document.querySelector('#llm-exhibit');
-      const screen=stage?.querySelector(position);
-      if(!screen||matches.has(screen))continue;
-      matches.add(screen);
-      const film=sample.isConnected?sample.cloneNode():sample;
-      film.muted=true;
-      screen.prepend(film);
-      let onScreen=false;
-      function paint(){
-        const active=screen.querySelector('.match-frame-layer.is-active,.match-frame-layer.is-entering');
-        const native=active?.querySelector('video[data-live-arena], canvas') ??
-          screen.querySelector('video[data-live-arena]');
-        const live=(!active?.dataset.stageId||active.dataset.stageId==='live')&&!active?.classList.contains('is-hidden');
-        const nativeReady=native?.tagName==='VIDEO'
-          ? native.currentTime>.03&&native.readyState>=2&&Number(getComputedStyle(native).opacity)>.8
-          : Number(native?.dataset.renderedFrames)>1;
-        const use=onScreen&&live&&!nativeReady;
-        film.style.visibility=use&&film.currentTime>0&&film.readyState>=2?'visible':'hidden';
-        if(use&&film.paused)film.play().catch(()=>{});
-        if(!use&&!film.paused)film.pause();
-
-      }
-      const visible=new IntersectionObserver(([entry])=>{
-        onScreen=entry.isIntersecting;
-        paint();
-      });
-      visible.observe(screen);
-      const interval=setInterval(()=>{
-        if(!screen.isConnected){clearInterval(interval);visible.disconnect();return;}
-        paint();
-      },80);
-      film.addEventListener('playing',paint);
-    }
-  }
-  const observer=new MutationObserver(attach);
-  observer.observe(document,{childList:true,subtree:true});
-  attach();
-}
-
-showLlmEntryFilms({"desktop": "/__entries/llm-authored-arena-motion-4ce7b9d2b4fe.mp4", "phone": "/__entries/llm-authored-arena-motion-0400aad29d75.mp4"});</script><script>window.__portfolioMountStandaloneLlm();</script><script>appendLlmContinuation(window.__portfolioLlmContinuation).catch(()=>{});</script></body></html>
+.match-case .match-story { min-height: 100lvh; margin-top: 0px; }</style><script>window.__portfolioDirectLlmReady?.();</script><script>window.__portfolioMountStandaloneLlm();</script><script>appendLlmContinuation(window.__portfolioLlmContinuation).catch(()=>{});</script></body></html>
