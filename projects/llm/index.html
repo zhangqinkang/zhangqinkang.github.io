@@ -994,13 +994,18 @@ window.__portfolioLlmContinuation ??= loadLlmContinuation("https://cdn.jsdelivr.
       const runtime = await Promise.race([started, fallback]);
       root = document.createElement('div');
       root.id = 'root';
-      root.style.cssText = 'position:absolute;inset:0 0 auto;pointer-events:none';
+      root.style.cssText = 'position:absolute;inset:0 0 auto;pointer-events:none;visibility:hidden';
       document.body.append(root);
       renderer = runtime.I(runtime.N(),1).createRoot(root);
       const jsx = runtime.j();
       runtime.P().flushSync(() => renderer.render(jsx.jsx(runtime.n,{})));
       if (!root.querySelector('.city-cover h1') || !root.querySelector('#llm-exhibit') ||
           !root.querySelector('#llm-story')) throw new Error('Incomplete LLM layout');
+      const entryArt = [...root.querySelectorAll(
+        '#llm-exhibit img:is([src*="second-screen-silver-"],[src*="phone-hardware"])'
+      )];
+      for (const image of entryArt) image.loading = 'eager';
+      await Promise.allSettled(entryArt.map(image => image.decode()));
       await new Promise(resolve => requestAnimationFrame(resolve));
 
       const canvas = root.querySelector('canvas.pixel-city');
