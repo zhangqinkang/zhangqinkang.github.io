@@ -96,9 +96,10 @@
   }, {rootMargin:'4100px 0px'});
 
   function track(image) {
-    if (tracked.has(image) || image.hasAttribute('data-panda-work-layer') ||
+    if (!(image instanceof HTMLImageElement) ||
+        tracked.has(image) || image.hasAttribute('data-panda-work-layer') ||
         !image.getAttribute('src') || image.getAttribute('src').startsWith('data:') ||
-        !image.loading.includes('lazy')) return;
+        image.getAttribute('loading') !== 'lazy') return;
     tracked.add(image);
     nearby.observe(image);
   }
@@ -511,18 +512,22 @@ addEventListener('DOMContentLoaded',()=>{
 </script><style>.tqx-sequence .panda-horizontal-phone-hardware,.tqx-panda-case :is(.panda-studio-display-hardware,.panda-static-phone-preview){will-change:transform}</style><script>(() => {
   const definition = document.getElementById('portfolio-inline-art');
   const previews = JSON.parse(definition.textContent);
-  function warmCaseArt() {
-    if (scrollY < innerHeight * .5) return;
-    removeEventListener('scroll',warmCaseArt);
-    fetch("/__entries/tqx-later-first-art-6d603f4904fd.json",{priority:'auto'}).then(response => {
+  function warmCaseArt(url, distance) {
+    function prepare() {
+      if (scrollY < innerHeight * distance) return;
+      removeEventListener('scroll',prepare);
+      fetch(url,{priority:'auto'}).then(response => {
       if (!response.ok) throw Error('Early case artwork unavailable');
       return response.json();
     }).then(images => {
       Object.assign(previews,images);
       document.querySelectorAll('img[src]').forEach(display);
-    }).catch(()=>{});
+      }).catch(()=>{});
+    }
+    addEventListener('scroll',prepare,{passive:true});
   }
-  addEventListener('scroll',warmCaseArt,{passive:true});
+  warmCaseArt("/__entries/tqx-later-first-art-6d603f4904fd.json", .5);
+  warmCaseArt("/__entries/tqx-field-first-art-941100d95af8.json", 7);
 
   fetch(definition.dataset.resident, {priority:'low'}).then(response => {
     if (!response.ok) throw new Error('TQX artwork unavailable');

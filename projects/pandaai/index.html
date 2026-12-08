@@ -102,7 +102,33 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-first-visible-4472f085c7b6.html",["/__entries/panda-first-visible-part-b887e6909244.json", "/__entries/panda-first-visible-part-5520d312ab41.json", "/__entries/panda-first-visible-part-a08b77169534.json", "/__entries/panda-first-visible-part-a529fc2bc233.json", "/__entries/panda-first-visible-part-748274e26d20.json", "/__entries/panda-first-visible-part-7d9151197181.json", "/__entries/panda-first-visible-part-eba55bfecfbd.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>window.__portfolioPandaEarlyPreface={videos:new Map(),posters:{"desktop": {"motion": "/reference-sites/foreword-frames/original-desktop-motion-f0b91889b74a.webp", "electric": "/reference-sites/foreword-frames/original-desktop-electric-cdc48797dfbc.webp"}, "phone": {"motion": "/reference-sites/foreword-frames/original-phone-motion-fbc489415d13.webp", "electric": "/reference-sites/foreword-frames/original-phone-electric-26abba1eeae4.webp"}}};addEventListener("scroll",function warmPreface(){if(scrollY<innerHeight*2)return;removeEventListener("scroll",warmPreface);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(const [key,url] of Object.entries({"motion": "/__entries/panda-preface-motion-motion-69ecc918db11.mp4", "electric": "/__entries/panda-preface-electric-motion-5ff266d07924.mp4", "source-hero": "/projects/pandaai/proof-clips/source-hero.mp4", "result-hero": "/projects/pandaai/proof-clips/result-hero.mp4"})){const video=document.createElement("video");video.muted=video.defaultMuted=video.playsInline=true;video.preload="auto";video.src=url;window.__portfolioPandaEarlyPreface.videos.set(key,video);fetch(url,{priority:key==="motion"||key==="electric"?"high":"low"}).then(response=>{if(!response.ok)throw Error("Reference video unavailable");return response.blob();}).then(blob=>{if(video.readyState>=2 || video.currentTime>0)return;const playing=!video.paused;video.src=URL.createObjectURL(blob);video.load();if(playing)video.play().catch(()=>{});}).catch(()=>{});}},{passive:true});</script><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-first-visible-3024442504a9.html",["/__entries/panda-first-visible-part-faf82fd0f997.json", "/__entries/panda-first-visible-part-4391e504763f.json", "/__entries/panda-first-visible-part-46f687a033d1.json", "/__entries/panda-first-visible-part-f6061c68b0bb.json", "/__entries/panda-first-visible-part-021c05b6ca6e.json", "/__entries/panda-first-visible-part-e941d9a59708.json", "/__entries/panda-first-visible-part-404546514f21.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><style>.panda-qs-mobile-preview>iframe{zoom:1!important;transform:scale(var(--quant-skills-device-scale, .24));}</style><script>(() => {
+  const watched = new WeakSet();
+  const size = panel => panel.style.setProperty('--quant-skills-device-scale', panel.clientWidth / 390);
+  const observer = new ResizeObserver(entries => entries.forEach(({target}) => size(target)));
+  function inspect(node) {
+    if (!(node instanceof Element)) return;
+    const panels = node.matches('.panda-qs-mobile-preview') ? [node] :
+      node.querySelectorAll('.panda-qs-mobile-preview');
+    for (const panel of panels) {
+      if (!watched.has(panel)) {
+        watched.add(panel);
+        size(panel);
+        observer.observe(panel);
+      }
+    }
+    const poster = node.matches('img') ? node : node.querySelector('.panda-qs-mobile-preview img');
+    if (poster?.closest('.panda-qs-mobile-preview') &&
+        poster.getAttribute('src') === '/projects/pandaai/quantskills-first-screen.png') {
+      poster.src = '/projects/pandaai/motion/quantskills-mobile.png';
+    }
+  }
+  new MutationObserver(records => {
+    for (const record of records) record.addedNodes.forEach(inspect);
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  inspect(document.documentElement);
+})();
+</script><script>window.__portfolioPandaEarlyPreface={videos:new Map(),posters:{"desktop": {"motion": "/reference-sites/foreword-frames/original-desktop-motion-f0b91889b74a.webp", "electric": "/reference-sites/foreword-frames/original-desktop-electric-cdc48797dfbc.webp"}, "phone": {"motion": "/reference-sites/foreword-frames/original-phone-motion-fbc489415d13.webp", "electric": "/reference-sites/foreword-frames/original-phone-electric-26abba1eeae4.webp"}}};addEventListener("scroll",function warmPreface(){if(scrollY<innerHeight*2)return;removeEventListener("scroll",warmPreface);const archive=document.createElement("link");archive.rel="prefetch";archive.href="/__entries/panda-reference-document-9b1173b2db47.gz";document.head.append(archive);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const motion=new Image();motion.fetchPriority="high";motion.src="/__entries/panda-motion-preface-opening-2dbe668c6e13.webp";window.__portfolioPandaEarlyPreface.motion=motion;for(const [key,url] of Object.entries({"motion": "/__entries/panda-preface-motion-motion-69ecc918db11.mp4", "electric": "/__entries/panda-preface-electric-motion-5ff266d07924.mp4", "source-hero": "/projects/pandaai/proof-clips/source-hero.mp4", "result-hero": "/projects/pandaai/proof-clips/result-hero.mp4"})){const video=document.createElement("video");video.muted=video.defaultMuted=video.playsInline=true;video.preload="auto";video.src=url;window.__portfolioPandaEarlyPreface.videos.set(key,video);fetch(url,{priority:key==="motion"||key==="electric"?"high":"low"}).then(response=>{if(!response.ok)throw Error("Reference video unavailable");return response.blob();}).then(blob=>{if(video.readyState>=2 || video.currentTime>0 || video.src.startsWith("blob:"))return;const playing=!video.paused;video.src=URL.createObjectURL(blob);video.load();if(playing)video.play().catch(()=>{});}).catch(()=>{});}},{passive:true});</script><script>(() => {
   const pending = new Set();
   const tracked = new WeakSet();
   let active = 0;
@@ -152,9 +178,10 @@ recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.g
   }, {rootMargin:'4100px 0px'});
 
   function track(image) {
-    if (tracked.has(image) || image.hasAttribute('data-panda-work-layer') ||
+    if (!(image instanceof HTMLImageElement) ||
+        tracked.has(image) || image.hasAttribute('data-panda-work-layer') ||
         !image.getAttribute('src') || image.getAttribute('src').startsWith('data:') ||
-        !image.loading.includes('lazy')) return;
+        image.getAttribute('loading') !== 'lazy') return;
     tracked.add(image);
     nearby.observe(image);
   }
@@ -944,7 +971,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/panda-reference-first-visible-0a2145f9c680.js","integrity":"CiFF+caACUAVr8Adtsl4YbP+iT0bArJgWwJShqnRlrU="};
+  const asset={"path":"/__entries/panda-reference-first-visible-d3fb89e4a248.js","integrity":"0/uJ5KJIvETHyuIgPwDddFPugFmGbCPM/trFHLlkoGI="};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
