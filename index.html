@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-complete-experience-ab1c0001c2ac.html",["/__entries/home-complete-experience-part-611d9f6c9054.json", "/__entries/home-complete-experience-part-caa0822d5afd.json", "/__entries/home-complete-experience-part-499be053b8a0.json", "/__entries/home-complete-experience-part-d58c794d8204.json", "/__entries/home-complete-experience-part-f313a179b661.json", "/__entries/home-complete-experience-part-39a4223a2fe0.json", "/__entries/home-complete-experience-part-60bcb77020b0.json", "/__entries/home-complete-experience-part-a5d2d6aade24.json", "/__entries/home-complete-experience-part-d6d135dc1a81.json", "/__entries/home-complete-experience-part-182d3a18e24b.json", "/__entries/home-complete-experience-part-e13f7df04c00.json", "/__entries/home-complete-experience-part-f6bb3d779771.json", "/__entries/home-complete-experience-part-4f1fd3f44797.json", "/__entries/home-complete-experience-part-9ca95a9d7cd0.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style>#experience[data-experience-index] .work-experience-step.is-active {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-panda-scan-ready-38c75e58860e.html",["/__entries/home-panda-scan-ready-part-f1a6db04fb77.json", "/__entries/home-panda-scan-ready-part-c515c134115e.json", "/__entries/home-panda-scan-ready-part-e9e9b8f2de43.json", "/__entries/home-panda-scan-ready-part-16a39cd8f7cb.json", "/__entries/home-panda-scan-ready-part-8e85392a04d2.json", "/__entries/home-panda-scan-ready-part-f807ff219d36.json", "/__entries/home-panda-scan-ready-part-151519cf324f.json", "/__entries/home-panda-scan-ready-part-025ca54b0cdd.json", "/__entries/home-panda-scan-ready-part-bf8c328dd4e9.json", "/__entries/home-panda-scan-ready-part-ea84149bd65a.json", "/__entries/home-panda-scan-ready-part-dd3915f99ccf.json", "/__entries/home-panda-scan-ready-part-9ad29e881d43.json", "/__entries/home-panda-scan-ready-part-197c77c22dca.json", "/__entries/home-panda-scan-ready-part-d3e31cd1b3ae.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style>#experience[data-experience-index] .work-experience-step.is-active {
   background: #262626 !important;
   border-color: rgba(255, 255, 255, .1) !important;
 }
@@ -270,6 +270,20 @@ window.__portfolioWatchPandaCard = () => {
     active = entry.isIntersecting;
     refresh();
   },{rootMargin:'120px 0px'}).observe(scene);
+  const prepare = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || reduced.matches) return;
+    prepare.disconnect();
+    for (const address of ["/panda-original/home-card-scan-ee2950b0ebc6.js", "/panda-original/home-cover-worker-2ce768fe5644.js"]) {
+      const link = document.createElement('link');
+      link.href = address;
+      link.crossOrigin = 'anonymous';
+      link.fetchPriority = 'low';
+      link.rel = link.relList.supports('modulepreload') ? 'modulepreload' : 'preload';
+      if (link.rel === 'preload') link.as = 'script';
+      document.head.append(link);
+    }
+  }, {rootMargin:'1900px 0px'});
+  prepare.observe(scene);
   document.addEventListener('visibilitychange',refresh);
   addEventListener('pageshow',refresh);
   reduced.addEventListener('change',refresh);
