@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="google" content="notranslate"><meta name="description" content="张勤康个人作品集网站。"><meta name="portfolio-home-release" content="original-home-direct"><title>张勤康 | 个人作品集</title><script>function recoverSlowHomeDocument(mirror, path, parts = [], options = {}) {
+<!doctype html><html lang="zh-CN" translate="no" class="notranslate"><head><meta charset="utf-8"><style>html,body{background:#0a0a0a;color-scheme:dark}</style><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0a0a"><meta name="google" content="notranslate"><meta name="description" content="张勤康个人作品集网站。"><meta name="portfolio-home-release" content="original-home-direct"><title>张勤康 | 个人作品集</title><script>function recoverSlowHomeDocument(mirror, path, parts = [], options = {}) {
   const opening = options.opening || '#root #home';
   if (!window.crypto?.subtle) return;
   const controller = new AbortController();
@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-native-first-card-bf8a3fe49edb.html",["/__entries/home-native-first-card-part-9f7fc7d00c42.json", "/__entries/home-native-first-card-part-ffd50dc2572b.json", "/__entries/home-native-first-card-part-50b2962754db.json", "/__entries/home-native-first-card-part-7f80ba8efc5c.json", "/__entries/home-native-first-card-part-2ebb9a61ab74.json", "/__entries/home-native-first-card-part-e66af64367de.json", "/__entries/home-native-first-card-part-9a74a6dded8b.json", "/__entries/home-native-first-card-part-7bfe3aaee3d1.json", "/__entries/home-native-first-card-part-d07645c13041.json", "/__entries/home-native-first-card-part-3a544bece545.json", "/__entries/home-native-first-card-part-5f2a7443802c.json", "/__entries/home-native-first-card-part-7708b7e9bbf3.json", "/__entries/home-native-first-card-part-a1098cfa7008.json", "/__entries/home-native-first-card-part-62c09287c46a.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style id="home-card-first-type">@font-face {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-authored-fluid-fc5fcf9cdc33.html",["/__entries/home-authored-fluid-part-557bcf6cd4c3.json", "/__entries/home-authored-fluid-part-1a1319a1585b.json", "/__entries/home-authored-fluid-part-f6fdd73fe32e.json", "/__entries/home-authored-fluid-part-f436ed20fb9e.json", "/__entries/home-authored-fluid-part-428991bfcaff.json", "/__entries/home-authored-fluid-part-64760a7ae82a.json", "/__entries/home-authored-fluid-part-ac17614a48c5.json", "/__entries/home-authored-fluid-part-5ff24a525b34.json", "/__entries/home-authored-fluid-part-c35b8ac722d5.json", "/__entries/home-authored-fluid-part-ec8a4c886e2f.json", "/__entries/home-authored-fluid-part-fbb990a0c850.json", "/__entries/home-authored-fluid-part-4a9c2d235452.json", "/__entries/home-authored-fluid-part-f33a0d41d2ff.json", "/__entries/home-authored-fluid-part-a2a72463f528.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style id="home-card-first-type">@font-face {
   font-family: "Instrument Serif Opening";
   font-style: normal;
   font-weight: 400;
@@ -1326,7 +1326,7 @@ window.__portfolioBindFastProjectLinks();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const prewarm = document.currentScript?.hasAttribute('data-home-fluid-prewarm');
   const nativeHome = prewarm || Boolean(document.querySelector('#root[data-home-rendered]'));
-  if (!nativeHome && navigator.userAgent.includes('Android')) return;
+  if (navigator.userAgent.includes('Android')) return;
   const vertexShader = `
 precision highp float;
 attribute vec2 aPosition;
@@ -1801,11 +1801,23 @@ function mountFluid(canvas                   ) {
     cancelAnimationFrame(monitor);
     clearTimeout(faded);
     window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('pagehide', finish);
+    window.removeEventListener('pagehide', onPageHide);
     dispose?.();
     early?.remove();
     if (window.__portfolioDisposeEarlyHomeFluid === finish) delete window.__portfolioDisposeEarlyHomeFluid;
     if (window.__portfolioTakeEarlyHomeFluid === take) delete window.__portfolioTakeEarlyHomeFluid;
+    if (window.__portfolioClaimOpeningFluid === claim) delete window.__portfolioClaimOpeningFluid;
+  }
+  function onPageHide(event) {
+    if (!event.persisted) finish();
+  }
+  function claim(placeholder) {
+    if (!nativeHome || !early?.isConnected || !dispose) return;
+    cancelAnimationFrame(monitor);
+    observer?.disconnect();
+    early.style.removeProperty('visibility');
+    placeholder.style.visibility = 'hidden';
+    return () => { placeholder.style.removeProperty('visibility'); };
   }
   function onScroll() { if (!nativeHome && scrollY >= innerHeight) finish(); }
   function take() {
@@ -1864,8 +1876,9 @@ function mountFluid(canvas                   ) {
     if (!dispose) { finish(); return; }
     window.__portfolioDisposeEarlyHomeFluid = finish;
     window.__portfolioTakeEarlyHomeFluid = take;
+    if (nativeHome) window.__portfolioClaimOpeningFluid = claim;
     window.addEventListener('scroll',onScroll,{passive:true});
-    window.addEventListener('pagehide',finish,{once:true});
+    window.addEventListener('pagehide',onPageHide);
     monitor=requestAnimationFrame(handoff);
   }
   observer=new MutationObserver(start);
@@ -2255,7 +2268,7 @@ const nativeHomeFilm=Promise.resolve(window.__portfolioDirectLlmFilm);
 const mobile = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)
   || matchMedia('(max-width: 820px) and (pointer: coarse)').matches;
 window.__portfolioMobileHome = mobile;
-const entry = {"desktop":{"modules":["/assets/home-native-desktop-d7079d60bea2.js"],"css":["/assets/home-desktop-46d8a675a4a8.css"],"fonts":["/__entries/home-font-c940764593d0.woff2"],"startup":["/__entries/home-desktop-startup-6da73264f915.bin","/__entries/home-desktop-startup-2514edaabb64.bin"]},"mobile":{"modules":["/assets/home-native-mobile-c25ea5920ca2.js","/assets/home-native-shared-443bf7742495.js","/assets/home-native-shared-f75082fed66b.js"],"css":["/assets/home-mobile-91b9595a6d5d.css","/assets/home-mobile-efdfe9b9341d.css"],"fonts":["/__entries/home-font-c940764593d0.woff2"],"support":"/__entries/home-native-mobile-effects-62bab2137f84.js","startup":["/__entries/home-mobile-startup-8dbb8878707b.bin","/__entries/home-mobile-startup-589948932159.bin","/__entries/home-mobile-startup-7272217ccd86.bin"]}}[mobile ? 'mobile' : 'desktop'];
+const entry = {"desktop":{"modules":["/assets/home-authored-desktop-fluid-cf8780b0fa94.js"],"css":["/assets/home-desktop-46d8a675a4a8.css"],"fonts":["/__entries/home-font-c940764593d0.woff2"],"startup":["/__entries/home-authored-desktop-startup-5476dadf145d.bin","/__entries/home-authored-desktop-startup-fa8602729fb0.bin"]},"mobile":{"modules":["/assets/home-authored-mobile-fluid-759a58edaeb9.js","/assets/home-native-shared-443bf7742495.js","/assets/home-native-shared-f75082fed66b.js"],"css":["/assets/home-mobile-91b9595a6d5d.css","/assets/home-mobile-efdfe9b9341d.css"],"fonts":["/__entries/home-font-c940764593d0.woff2"],"support":"/__entries/home-native-mobile-effects-62bab2137f84.js","startup":["/__entries/home-authored-mobile-startup-64bd4d9b1d0a.bin","/__entries/home-authored-mobile-startup-026e124441b7.bin","/__entries/home-authored-mobile-startup-0399b950b7a5.bin"]}}[mobile ? 'mobile' : 'desktop'];
 const canHedge = !!window.DecompressionStream && !navigator.connection?.saveData
   && document.createElement('link').relList.supports('modulepreload');
 const addLink = (rel, href) => {
