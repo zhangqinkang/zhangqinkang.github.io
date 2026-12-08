@@ -240,10 +240,6 @@ const liveParts = self.releaseConfig.liveParts || {};
 const livePartTransfers = new Map();
 const livePartCache = 'portfolio-live-part-bytes';
 const pandaPageRelease = 'panda-canonical-v3';
-const pandaPagePath = /^\/projects\/pandaai(?:\/index\.html)?\/?$/;
-const checkedPandaClients = new Set();
-
-
 const entryTransfers = new Map();
 const assetTransfers = new Map();
 const projectRoutes = new Map([
@@ -262,58 +258,8 @@ self.addEventListener('activate', event => {
       (key.startsWith('portfolio-original-assets-') && key !== assetCache) ||
       (key.startsWith('portfolio-navigation-docs-') && key !== navigationCache))
     .map(key => caches.delete(key)))).catch(() => {});
-  event.waitUntil(Promise.all([self.clients.claim().then(updateOpenPandaPages), cleanup, pruneNavigationCache().catch(() => {})]));
+  event.waitUntil(Promise.all([self.clients.claim(), cleanup, pruneNavigationCache().catch(() => {})]));
 });
-// Replace the retired Panda shell in tabs that were open during the update.
-async function updateOpenPandaPages() {
-  const key = '/__portfolio-panda-migration/' + pandaPageRelease;
-  try {
-    const versions = await caches.open('portfolio-navigation-versions');
-    if (await versions.match(key)) return;
-    await versions.put(key, new Response('applied'));
-  } catch {
-    return;
-  }
-  const pages = await self.clients.matchAll({type:'window'});
-  await Promise.all(pages.filter(page => pandaPagePath.test(new URL(page.url).pathname))
-    .map(page => updatePandaPage(page, page.url)));
-}
-
-async function updatePandaPage(page, destination) {
-  if (checkedPandaClients.has(page.id)) return;
-  checkedPandaClients.add(page.id);
-  const current = await new Promise(resolve => {
-    const channel = new MessageChannel();
-    const finish = current => {
-      clearTimeout(timer);
-      channel.port1.close();
-      resolve(current);
-    };
-    const timer = setTimeout(() => finish(false), 800);
-    channel.port1.onmessage = event => finish(event.data === pandaPageRelease);
-    try {
-      page.postMessage({type:'portfolio-panda-page-version'}, [channel.port2]);
-    } catch {
-      finish(true);
-    }
-  });
-  if (current) return;
-  // The resulting fetch must be free to run after activation finishes.
-  void page.navigate(destination).catch(() => {});
-}
-
-async function checkPandaEntry(request, clientId) {
-  const page = await self.clients.get(clientId);
-  if (page?.type !== 'window') return;
-  const address = request.referrer ? new URL(request.referrer) : null;
-  const current = new URL(page.url);
-  const panda = pandaPagePath.test(current.pathname) ? current : address;
-  if (panda?.origin !== self.location.origin || !pandaPagePath.test(panda.pathname)) return;
-  // An older homepage can write its saved project HTML without a navigation.
-  // Check that client when the PandaAI bootstrap actually runs.
-  await updatePandaPage(page, panda.href);
-}
-
 self.addEventListener('message', event => {
   if (event.data?.type === 'warm-portfolio-return' && event.source?.url) {
     const sender = new URL(event.source.url);
@@ -363,10 +309,6 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin === self.location.origin) {
     if (url.pathname === '/hk/_payload.json') return;
-    if (event.clientId && request.method === 'GET' &&
-        /^\/__entries\/pandaai-(?:bootstrap|boot-recovery)-/.test(url.pathname)) {
-      event.waitUntil(checkPandaEntry(request, event.clientId).catch(() => {}));
-    }
     const result = serve(request);
     const navigationPath = url.pathname === '/index.html' ? '/' : url.pathname.replace(/index\.html$/, '');
     if (request.mode === 'navigate' && request.method === 'GET' && !url.search &&
