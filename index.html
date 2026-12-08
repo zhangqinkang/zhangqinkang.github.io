@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-streamed-entry-4005df191291.html",["/__entries/home-streamed-entry-part-3b7e6832ba5a.json", "/__entries/home-streamed-entry-part-c4aca565863c.json", "/__entries/home-streamed-entry-part-6b4ab155823d.json", "/__entries/home-streamed-entry-part-745d32fa82fc.json", "/__entries/home-streamed-entry-part-5c8309be272b.json", "/__entries/home-streamed-entry-part-93e2af03536b.json", "/__entries/home-streamed-entry-part-8e26458ce401.json", "/__entries/home-streamed-entry-part-8cb284262f7d.json", "/__entries/home-streamed-entry-part-b917fe737d2c.json", "/__entries/home-streamed-entry-part-6b812f414a61.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-verified-route-9581fb0473a0.html",["/__entries/home-verified-route-part-3b7e6832ba5a.json", "/__entries/home-verified-route-part-c4aca565863c.json", "/__entries/home-verified-route-part-65f7c4fb7ccd.json", "/__entries/home-verified-route-part-f30d8b4e0fec.json", "/__entries/home-verified-route-part-4ea256d2ac65.json", "/__entries/home-verified-route-part-50bb1d8ed959.json", "/__entries/home-verified-route-part-448d13e90453.json", "/__entries/home-verified-route-part-804551f08687.json", "/__entries/home-verified-route-part-60e26ea1679f.json", "/__entries/home-verified-route-part-1e5e45fce796.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><script>(() => {
   const controller = new AbortController();
   const options = {passive:true,capture:true,signal:controller.signal};
   let pending = 0;
@@ -1069,6 +1069,7 @@ window.__portfolioStartHomeArtwork();</script><script>window.__portfolioTqxStart
 window.__portfolioPandaCoverHints=["/__entries/panda-project-desktop-sharp-motion-e7cc0232c860.webp", "/__entries/panda-project-phone-sharp-motion-bdb9686ee055.webp"];
 window.__portfolioTqxMotionHint="/__entries/tqx-opening-decoded-0619419d6953.js";
 window.__portfolioLlmOpeningHints=["/__entries/llm-opening-trophy-870cd23c4a5d.avif", "/__entries/llm-opening-monitor-15c8f142193e.avif", "/__entries/llm-arena-opening-desktop-8a434169d584.avif", "/__entries/llm-arena-opening-phone-15db61a57242.avif"];
+window.__portfolioTaskboardCoverHints={"phone":"/__entries/taskboard-authored-panel-ef02bb431c68.avif","desktop":"/__entries/taskboard-authored-panel-24029f15dab9.avif"};
 window.__portfolioBindFastProjectLinks = () => {
   if (window.__portfolioFastProjectDocument === document.documentElement) return;
   window.__portfolioFastProjectDocument = document.documentElement;
@@ -1148,6 +1149,20 @@ window.__portfolioBindFastProjectLinks = () => {
     }
   }
 
+  function warmTaskboardOpening() {
+    if (openingRequested.has('taskboard') || navigator.connection?.saveData) return;
+    const mode = matchMedia('(max-width: 820px)').matches ? 'phone' : 'desktop';
+    const address = window.__portfolioTaskboardCoverHints?.[mode];
+    if (!address) return;
+    openingRequested.add('taskboard');
+    const cover = document.createElement('link');
+    cover.rel = 'preload';
+    cover.as = 'image';
+    cover.href = address;
+    cover.fetchPriority = 'low';
+    document.head.append(cover);
+  }
+
   const cardLink = event => event.composedPath().find(node => node.matches?.(links));
   const simple = event => !event.button && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
 
@@ -1204,6 +1219,7 @@ window.__portfolioBindFastProjectLinks = () => {
   function prepareTarget(event) {
     const target = route(cardLink(event));
     if (target === 'llm') warmLlmOpening();
+    if (target === 'taskboard') warmTaskboardOpening();
     warmRoute(target,true);
   }
 
@@ -1221,6 +1237,7 @@ window.__portfolioBindFastProjectLinks = () => {
       arriving.unobserve(target);
       const project = route(target);
       if (project === 'llm') warmLlmOpening();
+      if (project === 'taskboard') warmTaskboardOpening();
       if (project === 'tqx') {
         warmTqxOpening();
         warmRoute(project,true);
