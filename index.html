@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-authored-first-scroll-3a9df8e90db5.html",["/__entries/home-authored-first-scroll-part-557bcf6cd4c3.json", "/__entries/home-authored-first-scroll-part-1a1319a1585b.json", "/__entries/home-authored-first-scroll-part-f6fdd73fe32e.json", "/__entries/home-authored-first-scroll-part-f436ed20fb9e.json", "/__entries/home-authored-first-scroll-part-02146951789f.json", "/__entries/home-authored-first-scroll-part-c5f14ce7f73b.json", "/__entries/home-authored-first-scroll-part-2242e2521a8d.json", "/__entries/home-authored-first-scroll-part-82553451a602.json", "/__entries/home-authored-first-scroll-part-37c09dcea20c.json", "/__entries/home-authored-first-scroll-part-a476798be998.json", "/__entries/home-authored-first-scroll-part-573e860c8682.json", "/__entries/home-authored-first-scroll-part-d932d9754dc1.json", "/__entries/home-authored-first-scroll-part-79bbe799888b.json", "/__entries/home-authored-first-scroll-part-32e3c29fb24d.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style id="home-card-first-type">@font-face {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-authored-full-viewport-8ad1545d9d9a.html",["/__entries/home-authored-full-viewport-part-557bcf6cd4c3.json", "/__entries/home-authored-full-viewport-part-1a1319a1585b.json", "/__entries/home-authored-full-viewport-part-fb401a68b560.json", "/__entries/home-authored-full-viewport-part-35f6bf603f87.json", "/__entries/home-authored-full-viewport-part-b78b3c8814fd.json", "/__entries/home-authored-full-viewport-part-80e8c69f45c9.json", "/__entries/home-authored-full-viewport-part-b60763178738.json", "/__entries/home-authored-full-viewport-part-7b9331f58dd0.json", "/__entries/home-authored-full-viewport-part-faf40dce6bde.json", "/__entries/home-authored-full-viewport-part-c506eb4cdf33.json", "/__entries/home-authored-full-viewport-part-2cbece804883.json", "/__entries/home-authored-full-viewport-part-956dc116dc32.json", "/__entries/home-authored-full-viewport-part-3ac00390264f.json", "/__entries/home-authored-full-viewport-part-e53d51ca35dc.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style id="home-card-first-type">@font-face {
   font-family: "Instrument Serif Opening";
   font-style: normal;
   font-weight: 400;
@@ -1663,7 +1663,7 @@ function mountFluid(canvas                   ) {
     // space. Keep a full, large-viewport canvas behind the clipped viewport
     // so existing ripples neither reset nor stretch as the toolbar moves.
     if (mobile && initialized && mobileCanvasWidth === window.innerWidth) return
-    canvas.style.height = ''
+    canvas.style.height = CSS.supports('height', '100lvh') ? '100lvh' : '100vh'
     const rect = canvas.getBoundingClientRect()
     const w = Math.max(1, Math.round(rect.width))
     const h = Math.max(1, Math.round(rect.height))
