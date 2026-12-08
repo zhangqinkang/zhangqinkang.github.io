@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-continuous-scan-fa53b4db0440.html",["/__entries/home-continuous-scan-part-751285bd72a2.json", "/__entries/home-continuous-scan-part-48196cda30ce.json", "/__entries/home-continuous-scan-part-fb8102e81816.json", "/__entries/home-continuous-scan-part-443920d695a1.json", "/__entries/home-continuous-scan-part-61242996cb67.json", "/__entries/home-continuous-scan-part-61a360bb5bf9.json", "/__entries/home-continuous-scan-part-b63cba4b70db.json", "/__entries/home-continuous-scan-part-422b92384eaa.json", "/__entries/home-continuous-scan-part-f31ac666b891.json", "/__entries/home-continuous-scan-part-a3d37c527231.json", "/__entries/home-continuous-scan-part-5e460114e2c6.json", "/__entries/home-continuous-scan-part-861e3d6ddf68.json", "/__entries/home-continuous-scan-part-4d1e0dcf7679.json", "/__entries/home-continuous-scan-part-407d33daaeed.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style>#jack-showcase .jack-device-scene-01[data-panda-live-scan] .panda-scanning-hero > [data-panda-authored-cycle] {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-scan-recovery-3f012f7169b1.html",["/__entries/home-scan-recovery-part-4914ee2a0a02.json", "/__entries/home-scan-recovery-part-e7ec7c5c75aa.json", "/__entries/home-scan-recovery-part-a36d31d31809.json", "/__entries/home-scan-recovery-part-c2faaf73a0cc.json", "/__entries/home-scan-recovery-part-4628f9b57889.json", "/__entries/home-scan-recovery-part-54a9cdfb13a1.json", "/__entries/home-scan-recovery-part-09973e7b8f82.json", "/__entries/home-scan-recovery-part-661e50a61ecb.json", "/__entries/home-scan-recovery-part-7a48aa4f2c74.json", "/__entries/home-scan-recovery-part-551134c8854c.json", "/__entries/home-scan-recovery-part-b433de2fcdf3.json", "/__entries/home-scan-recovery-part-6a7960ba7a53.json", "/__entries/home-scan-recovery-part-405bd2c8b6ec.json", "/__entries/home-scan-recovery-part-ca2cc2c934aa.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style>#jack-showcase .jack-device-scene-01[data-panda-live-scan] .panda-scanning-hero > [data-panda-authored-cycle] {
   visibility: hidden !important;
 }
 
@@ -239,34 +239,46 @@ window.__portfolioWatchPandaCard = () => {
   scene.dataset.pandaScanWatching = '';
   let active = false;
   let timer;
-  let initialFrames = [];
-  let deadline;
+  let previous = [];
+  let lastPaint = [];
 
   function samples() {
-    return [...scene.querySelectorAll('.panda-scanning-hero')].map(screen => [...screen.querySelectorAll('canvas')].reduce((count,canvas) => {
-      if (!canvas.dataset.graphicsBackend || !canvas.width || !canvas.height ||
-          Number(getComputedStyle(canvas).opacity) < .98) return count;
-      return Math.max(count, canvas.__pandaRenderedFrames || Number(canvas.dataset.renderedFrames) || 0);
-    },0));
+    return [...scene.querySelectorAll('.panda-scanning-hero')].map(screen => {
+      const canvas = [...screen.querySelectorAll('canvas')].find(node =>
+        /^(webgl|webgpu)$/.test(node.dataset.graphicsBackend) && node.width > 1 &&
+        node.height > 1 && Number(getComputedStyle(node).opacity) >= .98);
+      if (!canvas || (canvas.dataset.graphicsBackend === 'webgl' && canvas.dataset.scanDisplayMode !== 'worker' &&
+          canvas.getContext('webgl2')?.isContextLost())) return null;
+      return {canvas, frames:Number(canvas.__pandaRenderedFrames || canvas.dataset.renderedFrames || 0)};
+    });
   }
 
   function reveal() {
     if (!active || document.hidden || reduced.matches || !scene.isConnected) return;
+    const now = performance.now();
     const frames = samples();
-    if (frames.length === 2 && frames.every((count,i)=>count>initialFrames[i])) {
-      scene.dataset.pandaLiveScan = '';
-      window.__portfolioPandaCardPaints = frames;
-      return;
-    }
-    if (performance.now() < deadline) timer = setTimeout(reveal,70);
+    const fresh = frames.length === 2 && frames.map((sample, index) => {
+      if (!sample) {
+        lastPaint[index] = 0;
+        return false;
+      }
+      const before = previous[index];
+      if (before?.canvas === sample.canvas && sample.frames > before.frames) lastPaint[index] = now;
+      else if (before?.canvas !== sample.canvas) lastPaint[index] = 0;
+      return !!lastPaint[index] && now - lastPaint[index] < 850;
+    }).every(Boolean);
+    previous = frames;
+    scene.toggleAttribute('data-panda-live-scan',fresh);
+    if (fresh) window.__portfolioPandaCardPaints = frames.map(sample => sample.frames);
+    timer = setTimeout(reveal,125);
   }
 
   function refresh() {
     clearTimeout(timer);
     delete scene.dataset.pandaLiveScan;
     if (!active || document.hidden || reduced.matches) return;
-    initialFrames = samples();
-    deadline = performance.now() + 6500;
+    previous = samples();
+    lastPaint = [];
     reveal();
   }
 
@@ -288,6 +300,11 @@ window.__portfolioWatchPandaCard = () => {
     }
   }, {rootMargin:'1900px 0px'});
   prepare.observe(scene);
+  scene.addEventListener('webglcontextlost',event => {
+    event.preventDefault();
+    refresh();
+  },true);
+  scene.addEventListener('webglcontextrestored',refresh,true);
   document.addEventListener('visibilitychange',refresh);
   addEventListener('pageshow',refresh);
   reduced.addEventListener('change',refresh);
@@ -1006,7 +1023,7 @@ html { scroll-behavior: auto; }
   packs.filter(pack => pack.eager).forEach(receive);
 };
 
-window.__portfolioStartHomeArtwork();</script><script>window.__portfolioTqxStartupHints=["/assets/tqx-authored-wheel-a69d3a2215f6.js","/assets/pixel-city-renderer-CcLwTB12.js","/assets/src-4DghefQ5.js","/assets/src-_UQREVRZ.css","/assets/index-CJiVI02r.css"];
+window.__portfolioStartHomeArtwork();</script><script>window.__portfolioTqxStartupHints=["/assets/tqx-bounded-wheel-c7d4f75ee2bf.js","/assets/pixel-city-renderer-CcLwTB12.js","/assets/src-4DghefQ5.js","/assets/src-_UQREVRZ.css","/assets/index-CJiVI02r.css"];
 window.__portfolioPandaCoverHints=["/__entries/panda-project-desktop-sharp-motion-e7cc0232c860.webp", "/__entries/panda-project-phone-sharp-motion-bdb9686ee055.webp"];
 window.__portfolioTqxMotionHint="/__entries/tqx-opening-decoded-0619419d6953.js";
 window.__portfolioLlmOpeningHints=["/__entries/llm-opening-trophy-870cd23c4a5d.avif", "/__entries/llm-opening-monitor-15c8f142193e.avif", "/__entries/llm-arena-opening-desktop-8a434169d584.avif", "/__entries/llm-arena-opening-phone-15db61a57242.avif"];

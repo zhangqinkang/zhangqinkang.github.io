@@ -102,7 +102,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-continuous-scroll-342fe354edf6.html",["/__entries/panda-continuous-scroll-part-4720615c19ae.json", "/__entries/panda-continuous-scroll-part-44780c98fffe.json", "/__entries/panda-continuous-scroll-part-0eade202a806.json", "/__entries/panda-continuous-scroll-part-88e6fce807fe.json", "/__entries/panda-continuous-scroll-part-fe6efa014905.json", "/__entries/panda-continuous-scroll-part-6af9d360f5b8.json", "/__entries/panda-continuous-scroll-part-f097d1cbbe9e.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><link rel="modulepreload" href="/panda-original/home-card-scan-ee2950b0ebc6.js" fetchpriority="low"><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-scan-recovery-a8f9566e429c.html",["/__entries/panda-scan-recovery-part-c952508090d3.json", "/__entries/panda-scan-recovery-part-8134abf4b743.json", "/__entries/panda-scan-recovery-part-bc862d40d255.json", "/__entries/panda-scan-recovery-part-827603d34cf2.json", "/__entries/panda-scan-recovery-part-cdddc8dc15c3.json", "/__entries/panda-scan-recovery-part-c8334e744f0e.json", "/__entries/panda-scan-recovery-part-d8ab5cc3d6de.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><link rel="modulepreload" href="/panda-original/home-card-scan-ee2950b0ebc6.js" fetchpriority="low"><script>(() => {
   const artwork = {"/projects/pandaai/v3/02-home.png": "/__entries/panda-home-reference-e1cd5c74d39f.webp", "/projects/pandaai/sources/reactbits-scroll-stack.png": "/__entries/panda-scroll-stack-reference-70fdeb84870c.webp"};
   const ready = new Map();
   const binding = new WeakMap();
@@ -863,13 +863,43 @@ window.__portfolioRestorePandaReading = () => {
     resize.observe(content);
   }
 
-  function nativeCoverHasPaint(screen) {
-    return [...screen.querySelectorAll('canvas')].some(canvas => {
+  function nativeCoverFrame(screen) {
+    return [...screen.querySelectorAll('canvas')].find(canvas => {
       const frames = Number(canvas.__pandaRenderedFrames ?? canvas.dataset.renderedFrames);
       return (frames >= 2 || canvas.dataset.scanDisplayMode === 'worker') &&
-        canvas.dataset.graphicsBackend !== 'released' && canvas.style.opacity === '1' &&
+        /^(webgl|webgpu)$/.test(canvas.dataset.graphicsBackend) &&
+        !(canvas.dataset.graphicsBackend === 'webgl' && canvas.dataset.scanDisplayMode !== 'worker' &&
+          canvas.getContext('webgl2')?.isContextLost()) && canvas.style.opacity === '1' &&
         Number(getComputedStyle(canvas).opacity) > .96;
     });
+  }
+
+  function trackProjectCover(screen, image) {
+    let previous;
+    let frames = 0;
+    let lastPaint = 0;
+    const listeners = new AbortController();
+    function sync() {
+      if (!image.isConnected) {
+        listeners.abort();
+        return;
+      }
+      const now = performance.now();
+      const canvas = nativeCoverFrame(screen);
+      const count = Number(canvas?.__pandaRenderedFrames || canvas?.dataset.renderedFrames) || 0;
+      if (canvas !== previous) lastPaint = 0;
+      else if (canvas && count > frames) lastPaint = now;
+      previous = canvas;
+      frames = count;
+      const live = canvas && lastPaint && now - lastPaint < 850;
+      if (image.complete && image.naturalWidth) image.style.visibility = live ? 'hidden' : 'visible';
+      setTimeout(sync, 125);
+    }
+    screen.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      if (image.isConnected && image.naturalWidth) image.style.visibility = 'visible';
+    }, {capture:true, signal:listeners.signal});
+    setTimeout(sync, 125);
   }
 
   if (isHome) {
@@ -898,7 +928,6 @@ window.__portfolioRestorePandaReading = () => {
       if (scene.layers.length) continue;
       for (const screen of scene.screens) {
         if (!isHome && (!screen.clientWidth || !screen.clientHeight)) continue;
-        if (!isHome && nativeCoverHasPaint(screen)) continue;
         for (const previous of screen.querySelectorAll(':scope > [data-panda-authored-cycle]')) previous.remove();
         const phone = !!screen.closest('.jack-scene-screen-phone,.panda-mobile-live,.panda-mobile-preview');
         const device = phone ? 'phone' : 'desktop';
@@ -912,20 +941,13 @@ window.__portfolioRestorePandaReading = () => {
         image.dataset.pandaAuthoredCycle = device;
         image.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:4;pointer-events:none';
         if (!isHome) {
-          const releaseWhenPainted = () => {
-            if (!image.isConnected) return;
-            if (nativeCoverHasPaint(screen)) image.remove();
-            else setTimeout(releaseWhenPainted, 100);
-          };
-          setTimeout(releaseWhenPainted, 100);
-        }
-        if (!isHome) {
           image.style.visibility = 'hidden';
           image.addEventListener('load', () => {
-            if (!image.naturalWidth || !image.isConnected || nativeCoverHasPaint(screen)) return;
+            if (!image.naturalWidth || !image.isConnected) return;
             projectEpochs.set(screen, performance.now());
             image.style.visibility = 'visible';
           }, {once:true});
+          trackProjectCover(screen, image);
         }
         image.src = sources[device];
         screen.append(image);
@@ -989,7 +1011,7 @@ window.__portfolioRestorePandaReading = () => {
   window.__portfolioMountPandaOpeningMotion = scan;
   window.__portfolioPaintedPandaCover = screen => {
     const frame = screen.querySelector('[data-panda-authored-cycle]');
-    return !!(frame?.complete && frame.naturalWidth && frame.style.visibility !== "hidden") || (!isHome && nativeCoverHasPaint(screen));
+    return !!(frame?.complete && frame.naturalWidth && frame.style.visibility !== "hidden") || (!isHome && Boolean(nativeCoverFrame(screen)));
   };
   scan();
 }
