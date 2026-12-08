@@ -97,7 +97,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-authored-full-viewport-8ad1545d9d9a.html",["/__entries/home-authored-full-viewport-part-557bcf6cd4c3.json", "/__entries/home-authored-full-viewport-part-1a1319a1585b.json", "/__entries/home-authored-full-viewport-part-fb401a68b560.json", "/__entries/home-authored-full-viewport-part-35f6bf603f87.json", "/__entries/home-authored-full-viewport-part-b78b3c8814fd.json", "/__entries/home-authored-full-viewport-part-80e8c69f45c9.json", "/__entries/home-authored-full-viewport-part-b60763178738.json", "/__entries/home-authored-full-viewport-part-7b9331f58dd0.json", "/__entries/home-authored-full-viewport-part-faf40dce6bde.json", "/__entries/home-authored-full-viewport-part-c506eb4cdf33.json", "/__entries/home-authored-full-viewport-part-2cbece804883.json", "/__entries/home-authored-full-viewport-part-956dc116dc32.json", "/__entries/home-authored-full-viewport-part-3ac00390264f.json", "/__entries/home-authored-full-viewport-part-e53d51ca35dc.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style id="home-card-first-type">@font-face {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-project-navigation-849557e836f4.html",["/__entries/home-project-navigation-part-557bcf6cd4c3.json", "/__entries/home-project-navigation-part-1a1319a1585b.json", "/__entries/home-project-navigation-part-14dabfc1af35.json", "/__entries/home-project-navigation-part-0a69bba66dbc.json", "/__entries/home-project-navigation-part-247cd405d551.json", "/__entries/home-project-navigation-part-7ec497a8e3dc.json", "/__entries/home-project-navigation-part-7bd6ebaab3e1.json", "/__entries/home-project-navigation-part-86f2bb09fea4.json", "/__entries/home-project-navigation-part-8ad6b0cd4002.json", "/__entries/home-project-navigation-part-d7bf34b55720.json", "/__entries/home-project-navigation-part-7f8e3d3b7fbf.json", "/__entries/home-project-navigation-part-638b955168c8.json", "/__entries/home-project-navigation-part-3d670505f1a8.json", "/__entries/home-project-navigation-part-89016c61d336.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style id="home-card-first-type">@font-face {
   font-family: "Instrument Serif Opening";
   font-style: normal;
   font-weight: 400;
@@ -808,7 +808,7 @@ html { scroll-behavior: auto; }
 window.__portfolioStartHomeArtwork();</script><script>window.__portfolioTqxStartupHints=["/assets/tqx-authored-wheel-a69d3a2215f6.js","/assets/pixel-city-renderer-CcLwTB12.js","/assets/src-4DghefQ5.js","/assets/src-_UQREVRZ.css","/assets/index-CJiVI02r.css"];
 window.__portfolioPandaCoverHints=["/__entries/panda-project-desktop-sharp-motion-e7cc0232c860.webp", "/__entries/panda-project-phone-sharp-motion-bdb9686ee055.webp"];
 window.__portfolioTqxMotionHint="/__entries/tqx-opening-decoded-0619419d6953.js";
-window.__portfolioLlmOpeningHints=["/__entries/llm-opening-city-phone-95a418ae8593.avif", "/__entries/llm-opening-city-desktop-77013db5622a.avif", "/__entries/llm-opening-trophy-870cd23c4a5d.avif", "/__entries/llm-opening-monitor-15c8f142193e.avif", "/__entries/llm-arena-opening-desktop-8a434169d584.avif", "/__entries/llm-arena-opening-phone-15db61a57242.avif", "/__entries/llm-original-opening-city-b35923a8e0c9.js"];
+window.__portfolioLlmOpeningHints=["/__entries/llm-opening-trophy-870cd23c4a5d.avif", "/__entries/llm-opening-monitor-15c8f142193e.avif", "/__entries/llm-arena-opening-desktop-8a434169d584.avif", "/__entries/llm-arena-opening-phone-15db61a57242.avif"];
 window.__portfolioBindFastProjectLinks = () => {
   if (window.__portfolioFastProjectDocument === document.documentElement) return;
   window.__portfolioFastProjectDocument = document.documentElement;
@@ -839,7 +839,8 @@ window.__portfolioBindFastProjectLinks = () => {
         link.as = 'style';
       } else {
         link.crossOrigin = 'anonymous';
-        link.rel = 'modulepreload';
+        link.rel = link.relList.supports('modulepreload') ? 'modulepreload' : 'preload';
+        if (link.rel === 'preload') link.as = 'script';
       }
       document.head.append(link);
     }
@@ -940,14 +941,32 @@ window.__portfolioBindFastProjectLinks = () => {
     }).catch(() => {}).finally(() => clearTimeout(timeout));
   }
 
-  function primeSlowerProjects() {
+  function primeFirstProjects() {
     if (scrollY < innerHeight * .55) return;
-    removeEventListener('scroll', primeSlowerProjects);
-    warmRoute('tqx');
-    warmLlmOpening();
-    warmRoute('llm');
+    removeEventListener('scroll', primeFirstProjects);
+    warmRoute('pandaai');
+    warmRoute('tqx', true);
   }
-  addEventListener('scroll', primeSlowerProjects, {passive:true});
+  addEventListener('scroll', primeFirstProjects, {passive:true});
+
+  // Give the real TQX application a head start after the homepage is visible.
+  addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      const prepare = () => {
+        if (!entering && home.test(location.pathname)) warmRoute('tqx', true);
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(prepare, {timeout:900});
+      else prepare();
+    }, 300);
+  }, {once:true});
+
+  function primeOtherProjects() {
+    if (scrollY < innerHeight * 1.45) return;
+    removeEventListener('scroll', primeOtherProjects);
+    warmRoute('llm');
+    warmRoute('taskboard');
+  }
+  addEventListener('scroll', primeOtherProjects, {passive:true});
   function primeTqxMotion() {
     if (scrollY < innerHeight * 2) return;
     removeEventListener('scroll', primeTqxMotion);
