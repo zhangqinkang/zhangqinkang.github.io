@@ -102,7 +102,83 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-v3-warmed-pair-c678e76cb162.html",["/__entries/panda-v3-warmed-pair-part-12afa0e4825e.json", "/__entries/panda-v3-warmed-pair-part-007b4cf1b4af.json", "/__entries/panda-v3-warmed-pair-part-43bae8851f01.json", "/__entries/panda-v3-warmed-pair-part-bf5e1c283557.json", "/__entries/panda-v3-warmed-pair-part-6c64d88f7add.json", "/__entries/panda-v3-warmed-pair-part-b1ef297ea13b.json", "/__entries/panda-v3-warmed-pair-part-57142b37e718.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>window.__portfolioPandaMembershipPack=new Promise(resolve=>{function warm(){if(scrollY<innerHeight*.3&&!location.hash)return;removeEventListener('scroll',warm);fetch("/__entries/panda-membership-art-d6b20dc68453.json",{priority:'low'}).then(r=>r.ok?r.json():null).then(resolve,()=>resolve(null));}addEventListener('scroll',warm,{passive:true});warm();});</script><script>function preloadProjectArtOnScroll(files, viewportFraction, pageFraction = 0) {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-first-visible-5f85dd613833.html",["/__entries/panda-first-visible-part-d82f147ddae8.json", "/__entries/panda-first-visible-part-7673718c7af3.json", "/__entries/panda-first-visible-part-857059469022.json", "/__entries/panda-first-visible-part-e533992ba2ca.json", "/__entries/panda-first-visible-part-692bf8d3635c.json", "/__entries/panda-first-visible-part-2f21637bc719.json", "/__entries/panda-first-visible-part-40fe3e926c46.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>window.__portfolioPandaEarlyPreface={videos:new Map(),posters:{"desktop": {"motion": "/reference-sites/foreword-frames/original-desktop-motion-f0b91889b74a.webp", "electric": "/reference-sites/foreword-frames/original-desktop-electric-cdc48797dfbc.webp"}, "phone": {"motion": "/reference-sites/foreword-frames/original-phone-motion-fbc489415d13.webp", "electric": "/reference-sites/foreword-frames/original-phone-electric-26abba1eeae4.webp"}}};addEventListener("scroll",function warmPreface(){if(scrollY<innerHeight*2)return;removeEventListener("scroll",warmPreface);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(const [key,url] of Object.entries({"motion": "/__entries/panda-preface-motion-motion-69ecc918db11.mp4", "electric": "/__entries/panda-preface-electric-motion-5ff266d07924.mp4", "source-hero": "/projects/pandaai/proof-clips/source-hero.mp4", "result-hero": "/projects/pandaai/proof-clips/result-hero.mp4"})){const video=document.createElement("video");video.muted=video.defaultMuted=video.playsInline=true;video.preload="auto";video.src=url;window.__portfolioPandaEarlyPreface.videos.set(key,video);video.load();}},{passive:true});</script><script>(() => {
+  const pending = new Set();
+  const tracked = new WeakSet();
+  let active = 0;
+  let scheduled = false;
+
+  function fill() {
+    scheduled = false;
+    if (!pending.size || active >= 6) return;
+    const queue = [...pending].filter(image => {
+      if (image.isConnected) return true;
+      pending.delete(image);
+      return false;
+    }).map(image => {
+      const box = image.getBoundingClientRect();
+      return { image, distance: Math.max(0, box.top - innerHeight, -box.bottom) };
+    }).sort((first, second) => first.distance - second.distance);
+
+    for (const {image} of queue) {
+      if (active >= 6) break;
+      pending.delete(image);
+      if (image.complete && image.naturalWidth) continue;
+      active++;
+      image.loading = 'eager';
+      image.fetchPriority = 'auto';
+      image.decode().catch(() => {}).finally(() => {
+        active--;
+        schedule();
+      });
+    }
+  }
+
+  function schedule() {
+    if (scheduled || !pending.size || active >= 6) return;
+    scheduled = true;
+    requestAnimationFrame(fill);
+  }
+
+  const nearby = new IntersectionObserver(entries => {
+    for (const {isIntersecting, target} of entries) {
+      if (!isIntersecting) {
+        pending.delete(target);
+        continue;
+      }
+      pending.add(target);
+    }
+    schedule();
+  }, {rootMargin:'4100px 0px'});
+
+  function track(image) {
+    if (tracked.has(image) || image.hasAttribute('data-panda-work-layer') ||
+        !image.getAttribute('src') || image.getAttribute('src').startsWith('data:') ||
+        !image.loading.includes('lazy')) return;
+    tracked.add(image);
+    nearby.observe(image);
+  }
+
+  function inspect(node) {
+    if (node instanceof HTMLImageElement) track(node);
+    else if (node instanceof Element) node.querySelectorAll('img[loading="lazy"]').forEach(track);
+  }
+
+  const observe = () => {
+    if (!document.body) return;
+    new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'attributes') track(record.target);
+        else record.addedNodes.forEach(inspect);
+      }
+    }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['src']});
+    inspect(document.body);
+  };
+
+  if (document.body) observe();
+  else document.addEventListener('DOMContentLoaded', observe, {once:true});
+})();
+</script><script>window.__portfolioPandaMembershipPack=new Promise(resolve=>{function warm(){if(scrollY<innerHeight*.3&&!location.hash)return;removeEventListener('scroll',warm);fetch("/__entries/panda-membership-art-d6b20dc68453.json",{priority:'low'}).then(r=>r.ok?r.json():null).then(resolve,()=>resolve(null));}addEventListener('scroll',warm,{passive:true});warm();});</script><script>function preloadProjectArtOnScroll(files, viewportFraction, pageFraction = 0) {
   function warm() {
     const start = Math.max(innerHeight * viewportFraction,
       document.documentElement.scrollHeight * pageFraction);
@@ -868,7 +944,7 @@ window.__portfolioReadLivePart = async (path,index,signal,revision,priority='hig
 })();
 </script><script>
 (() => {
-  const asset={"path":"/__entries/panda-authored-wheel-a958c609fc97.js","integrity":"qVjGCfyXk3btr+DWplE1JfceitrcfsDhSh7tbLSANEc="};
+  const asset={"path":"/__entries/panda-reference-first-visible-0a2145f9c680.js","integrity":"CiFF+caACUAVr8Adtsl4YbP+iT0bArJgWwJShqnRlrU="};
   if(location.pathname==='/' && navigator.serviceWorker && !navigator.serviceWorker.controller){
     navigator.serviceWorker.register('/_pages-worker.js',{scope:'/'}).catch(()=>{});
   }
