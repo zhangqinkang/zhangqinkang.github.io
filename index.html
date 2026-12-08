@@ -97,7 +97,11 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-panda-scan-ready-38c75e58860e.html",["/__entries/home-panda-scan-ready-part-f1a6db04fb77.json", "/__entries/home-panda-scan-ready-part-c515c134115e.json", "/__entries/home-panda-scan-ready-part-e9e9b8f2de43.json", "/__entries/home-panda-scan-ready-part-16a39cd8f7cb.json", "/__entries/home-panda-scan-ready-part-8e85392a04d2.json", "/__entries/home-panda-scan-ready-part-f807ff219d36.json", "/__entries/home-panda-scan-ready-part-151519cf324f.json", "/__entries/home-panda-scan-ready-part-025ca54b0cdd.json", "/__entries/home-panda-scan-ready-part-bf8c328dd4e9.json", "/__entries/home-panda-scan-ready-part-ea84149bd65a.json", "/__entries/home-panda-scan-ready-part-dd3915f99ccf.json", "/__entries/home-panda-scan-ready-part-9ad29e881d43.json", "/__entries/home-panda-scan-ready-part-197c77c22dca.json", "/__entries/home-panda-scan-ready-part-d3e31cd1b3ae.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style>#experience[data-experience-index] .work-experience-step.is-active {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-continuous-scan-fa53b4db0440.html",["/__entries/home-continuous-scan-part-751285bd72a2.json", "/__entries/home-continuous-scan-part-48196cda30ce.json", "/__entries/home-continuous-scan-part-fb8102e81816.json", "/__entries/home-continuous-scan-part-443920d695a1.json", "/__entries/home-continuous-scan-part-61242996cb67.json", "/__entries/home-continuous-scan-part-61a360bb5bf9.json", "/__entries/home-continuous-scan-part-b63cba4b70db.json", "/__entries/home-continuous-scan-part-422b92384eaa.json", "/__entries/home-continuous-scan-part-f31ac666b891.json", "/__entries/home-continuous-scan-part-a3d37c527231.json", "/__entries/home-continuous-scan-part-5e460114e2c6.json", "/__entries/home-continuous-scan-part-861e3d6ddf68.json", "/__entries/home-continuous-scan-part-4d1e0dcf7679.json", "/__entries/home-continuous-scan-part-407d33daaeed.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style>#jack-showcase .jack-device-scene-01[data-panda-live-scan] .panda-scanning-hero > [data-panda-authored-cycle] {
+  visibility: hidden !important;
+}
+
+</style><style>#experience[data-experience-index] .work-experience-step.is-active {
   background: #262626 !important;
   border-color: rgba(255, 255, 255, .1) !important;
 }
@@ -316,10 +320,16 @@ window.__portfolioWatchPandaCard = () => {
   };
   window.__portfolioStopEarlyHomeScroll = () => {
     if (!early) return;
+    const target = early.isScrolling === 'smooth' ? early.targetScroll : scrollY;
     early.destroy();
     early = undefined;
     // Hydration's Lenis instance uses the same root marker.
-    if (window.__portfolioHomeHydrated) document.documentElement.classList.add('lenis');
+    if (window.__portfolioHomeHydrated) {
+      document.documentElement.classList.add('lenis');
+      if (desktop.matches && Math.abs(target - scrollY) > 2) {
+        window.__portfolioScrollToSmooth?.(target, {duration:.22});
+      }
+    }
   };
   desktop.addEventListener('change', () => {
     if (!desktop.matches) window.__portfolioStopEarlyHomeScroll();
@@ -338,7 +348,7 @@ window.__portfolioWatchPandaCard = () => {
   document.documentElement.dataset.homeReturningToWork = '';
   const cards = ["/__entries/home-card-pandaai-scene-v36-rigid-half-corrected-5d0136f819ac.webp","/__entries/home-card-taskboard-scene-v11-board-view-rounded-corner-c0e710859f8c.webp","/__entries/home-card-tqx-scene-v10-opposed-soft-a28ed3b2d325.webp"];
   const arena = {"desktop":"/__entries/llm-card-desktop-f8bc64ebebf2.webp","mobile":"/__entries/llm-card-mobile-ac2d0fec0a93.webp"};
-  const pandaMotion = {"desktop":"/__entries/panda-home-desktop-glass-cycle-0c0add8d8b29.webp","phone":"/__entries/panda-home-phone-glass-cycle-c322f55a9e54.webp"};
+  const pandaMotion = {"desktop":"/__entries/panda-home-desktop-glass-cycle-fcf06c9538c7.webp","phone":"/__entries/panda-home-phone-glass-cycle-da0a4d1de58d.webp"};
   const mobile = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) ||
     matchMedia('(max-width:820px) and (pointer:coarse)').matches;
   const media = matchMedia('(prefers-reduced-motion: reduce)').matches ? [] : Object.values(pandaMotion);
@@ -1535,11 +1545,11 @@ window.__portfolioBindFastProjectLinks();
 
 @media (prefers-reduced-motion: no-preference) {
   #jack-showcase .jack-device-scene-01::before {
-    --panda-scene-loop: url("/__entries/panda-home-desktop-glass-cycle-0c0add8d8b29.webp");
+    --panda-scene-loop: url("/__entries/panda-home-desktop-glass-cycle-fcf06c9538c7.webp");
   }
 
   #jack-showcase .jack-device-scene-01::after {
-    --panda-scene-loop: url("/__entries/panda-home-phone-glass-cycle-c322f55a9e54.webp");
+    --panda-scene-loop: url("/__entries/panda-home-phone-glass-cycle-da0a4d1de58d.webp");
   }
 }
 </style></head><body><script data-home-fluid-prewarm>(() => {
@@ -2675,7 +2685,7 @@ window.__portfolioOpeningFilm=Promise.resolve(null);
     document.head.append(link);
   }
 }
-  const frames = ["/__entries/panda-home-desktop-glass-cycle-0c0add8d8b29.webp", "/__entries/panda-home-phone-glass-cycle-c322f55a9e54.webp"];
+  const frames = ["/__entries/panda-home-desktop-glass-cycle-fcf06c9538c7.webp", "/__entries/panda-home-phone-glass-cycle-da0a4d1de58d.webp"];
   const warmPanda = () => {
     for (const url of frames) {
       const image = new Image();
