@@ -102,7 +102,67 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-authored-parallel-92b5b9cb638a.html",["/__entries/panda-authored-parallel-part-4c05e9f9265a.json", "/__entries/panda-authored-parallel-part-0e0cedfab780.json", "/__entries/panda-authored-parallel-part-e32b4a840d57.json", "/__entries/panda-authored-parallel-part-2fba13d0a527.json", "/__entries/panda-authored-parallel-part-e2984ca9e30c.json", "/__entries/panda-authored-parallel-part-58755c981d8b.json", "/__entries/panda-authored-parallel-part-eb5812028e61.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/panda-visible-reference-art-bd0b505f3848.html",["/__entries/panda-visible-reference-art-part-3c9507a045d4.json", "/__entries/panda-visible-reference-art-part-f55e3c493f0a.json", "/__entries/panda-visible-reference-art-part-ba3d9e8e4abf.json", "/__entries/panda-visible-reference-art-part-009557e903e8.json", "/__entries/panda-visible-reference-art-part-89af7fb085fa.json", "/__entries/panda-visible-reference-art-part-c451ea58101c.json", "/__entries/panda-visible-reference-art-part-1d5780b671be.json"],{"opening": "body > [data-project-opening], #root #top", "ready": "__portfolioDirectPandaReady"});</script><script>(() => {
+  const artwork = {"/projects/pandaai/v3/02-home.png": "/__entries/panda-home-reference-e1cd5c74d39f.webp", "/projects/pandaai/sources/reactbits-scroll-stack.png": "/__entries/panda-scroll-stack-reference-70fdeb84870c.webp"};
+  const ready = new Map();
+  const binding = new WeakMap();
+  const nearby = new IntersectionObserver(entries => {
+    for (const {target,isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      nearby.unobserve(target);
+      const source = target.getAttribute('src');
+      if (!artwork[source] || target.naturalWidth || target.srcset) continue;
+      const still = artwork[source];
+      const original = new Image();
+      original.src = source;
+      const showOriginal = original.decode();
+      showOriginal.catch(() => {});
+      warm(source).then(() => {
+        if (target.getAttribute('src') !== source || target.naturalWidth || target.srcset) return;
+        target.srcset = still + ' 1x';
+        showOriginal.then(() => {
+          if (target.getAttribute('src') === source && target.srcset === still + ' 1x') target.removeAttribute('srcset');
+        }).catch(() => {});
+      }).catch(() => {});
+    }
+  }, {rootMargin:'5000px 0px'});
+
+  function warm(source) {
+    if (!ready.has(source)) {
+      const image = new Image();
+      image.src = artwork[source];
+      ready.set(source,image.decode());
+      ready.get(source).catch(() => {});
+    }
+    return ready.get(source);
+  }
+
+  function track(node) {
+    if (!(node instanceof HTMLImageElement)) return;
+    const source = node.getAttribute('src');
+    if (!artwork[source] || binding.get(node) === source) return;
+    binding.set(node,source);
+    nearby.observe(node);
+  }
+
+  function warmOnScroll() {
+    if (scrollY < innerHeight) return;
+    removeEventListener('scroll',warmOnScroll);
+    Object.keys(artwork).forEach(warm);
+  }
+  addEventListener('scroll',warmOnScroll,{passive:true});
+  new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'attributes') track(record.target);
+      for (const child of record.addedNodes) {
+        track(child);
+        if (child instanceof Element) child.querySelectorAll('img[src]').forEach(track);
+      }
+    }
+  }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
+  document.querySelectorAll('img[src]').forEach(track);
+})();
+</script><script>
 window.__portfolioReadLivePart = async (path,index,signal,revision,priority='high') => {
   const get = async (url,controller) => {
     const headers = warm && url === direct ? {'X-Portfolio-Warm-Part':'1'} : undefined;
