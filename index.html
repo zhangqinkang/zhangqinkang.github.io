@@ -27,8 +27,10 @@
     const raw = mirror.replace(/^https:\/\/cdn\.jsdelivr\.net\/gh\/(.+)@([^/]+)$/,
       'https://raw.githubusercontent.com/$1/$2');
     const hosts = [alternate, edge, mirror, raw];
-    const addresses = [hosts[index % hosts.length] + part, part,
-      hosts[(index + 1) % hosts.length] + part];
+    const remote = hosts[index % hosts.length] + part;
+    const addresses = options.sameOrigin
+      ? [part, remote, hosts[(index + 1) % hosts.length] + part]
+      : [remote, part, hosts[(index + 1) % hosts.length] + part];
     const timers = [];
     try {
       const result = await Promise.any(addresses.map(async (address, order) => {
@@ -56,7 +58,8 @@
     if (document.querySelector(opening)) return;
     deadline = setTimeout(stop, 7000);
     try {
-      const whole = read(mirror + path).then(bytes => checked(bytes, path));
+      const whole = read(options.sameOrigin ? path : mirror + path)
+        .then(bytes => checked(bytes, path));
       const bytes = parts.length && typeof DecompressionStream === 'function'
         ? await Promise.any([whole, readParts()])
         : await whole;
@@ -88,7 +91,7 @@
     } finally {
       stop();
     }
-  }, 450);
+  }, options.delay ?? 450);
   function stop() {
     clearTimeout(delay);
     clearTimeout(deadline);
@@ -97,7 +100,7 @@
   window[options.ready || '__portfolioDirectHomeReady'] = stop;
 }
 
-recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-scroll-ready-e02b6275a5c2.html",["/__entries/home-scroll-ready-part-6cdcecdcffe4.json", "/__entries/home-scroll-ready-part-45774256af7a.json", "/__entries/home-scroll-ready-part-300adb7ac2a4.json", "/__entries/home-scroll-ready-part-a5f03845239d.json", "/__entries/home-scroll-ready-part-e4cb74964e84.json", "/__entries/home-scroll-ready-part-d430f246b980.json", "/__entries/home-scroll-ready-part-3110fdb7726e.json", "/__entries/home-scroll-ready-part-fac1b3adbee8.json", "/__entries/home-scroll-ready-part-ac3ad28fb7b5.json", "/__entries/home-scroll-ready-part-beb740cca7a8.json", "/__entries/home-scroll-ready-part-a841c187c9d4.json"],{"opening": "#root #home h1", "ready": "__portfolioDirectHomeReady"});</script><style>html[data-home-scroll-pending] :is(#home,.site-nav,canvas[data-home-opening-fluid]){visibility:hidden}</style><script>{const controller=new AbortController();window.__portfolioStopOpeningFetch=()=>controller.abort();fetch("/__entries/home-ready-first-section-166b48186c6e.js",{priority:"high",signal:controller.signal}).then(response=>{if(!response.ok)throw Error("Opening section unavailable");return response.text()}).then(source=>{if(window.__portfolioOpeningScrollReady)return;const script=document.createElement("script");script.text=source;document.head.append(script);script.remove();}).catch(()=>{});}</script><script>(() => {
+recoverSlowHomeDocument("https://cdn.jsdelivr.net/gh/zhangqinkang/zhangqinkang.github.io@main","/__entries/home-scroll-ready-e02b6275a5c2.html",["/__entries/home-scroll-ready-part-6cdcecdcffe4.json", "/__entries/home-scroll-ready-part-45774256af7a.json", "/__entries/home-scroll-ready-part-300adb7ac2a4.json", "/__entries/home-scroll-ready-part-a5f03845239d.json", "/__entries/home-scroll-ready-part-e4cb74964e84.json", "/__entries/home-scroll-ready-part-d430f246b980.json", "/__entries/home-scroll-ready-part-3110fdb7726e.json", "/__entries/home-scroll-ready-part-fac1b3adbee8.json", "/__entries/home-scroll-ready-part-ac3ad28fb7b5.json", "/__entries/home-scroll-ready-part-beb740cca7a8.json", "/__entries/home-scroll-ready-part-a841c187c9d4.json"],{"opening": "#root #jack-marquee", "ready": "__portfolioDirectHomeReady", "delay": 1300, "sameOrigin": true});</script><style>html[data-home-scroll-pending] :is(#home,.site-nav,canvas[data-home-opening-fluid]){visibility:hidden}</style><script>{const controller=new AbortController();window.__portfolioStopOpeningFetch=()=>controller.abort();fetch("/__entries/home-ready-first-section-166b48186c6e.js",{priority:"high",signal:controller.signal}).then(response=>{if(!response.ok)throw Error("Opening section unavailable");return response.text()}).then(source=>{if(window.__portfolioOpeningScrollReady)return;const script=document.createElement("script");script.text=source;document.head.append(script);script.remove();}).catch(()=>{});}</script><script>(() => {
   const controller = new AbortController();
   const options = {passive:true,capture:true,signal:controller.signal};
   let pending = 0;
